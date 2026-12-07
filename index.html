@@ -421,7 +421,7 @@ button{touch-action:manipulation}
 #netbody h3{font-size:15px;margin:14px 0 6px;color:var(--gold)}#netbody button.gold,#netbody #netBack{width:100%;margin-top:8px}
 #netbody .nl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
 #netbody .nc{display:flex;gap:8px;align-items:center;margin:6px 0}#netbody .nc input{width:18px;min-height:18px;flex:none}
-#netbody a{color:var(--gold);word-break:break-all}#netRoomCode{letter-spacing:.2em}
+#netbody a{color:var(--gold);word-break:break-all}#netRoomCode{letter-spacing:.2em;margin-right:-.15em}
 #netbody .ns{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}#netbody .ns i{width:16px;height:16px;border-radius:50%}
 /* горизонтальный телефон: поле слева на всю высоту, справа колонка действий; страница не прокручивается */
 .dfoot{display:contents}
@@ -685,7 +685,7 @@ function setDie(k,v,turns){const e=$('d'+k);if(!e)return;if(!e.firstChild)e.inne
  else{const nx=A[0]-((A[0]-x)%360+360)%360,ny=A[1]-((A[1]-y)%360+360)%360;if(nx!==A[0]||ny!==A[1]||!c.style.transform){A[0]=nx;A[1]=ny;c.style.transition='none';c.style.transform=`rotateX(${nx}deg) rotateY(${ny}deg)`;void c.offsetWidth;c.style.transition=''}}}
 function burst(txt){const box=$('dice');if(!box)return;const t=document.createElement('div');t.className='dblb';t.textContent=txt;box.appendChild(t);for(let k=0;k<16;k++){const sp=document.createElement('i');sp.className='spark';const an=k/16*6.283,r=60+Math.random()*50;sp.style.setProperty('--dx',Math.cos(an)*r+'px');sp.style.setProperty('--dy',Math.sin(an)*r+'px');box.appendChild(sp);setTimeout(()=>sp.remove(),850)}setTimeout(()=>t.remove(),1350)}
 function spin(one,cb){rolling=true;SFX.dice();const a=rnd(6),b=one?0:rnd(6);if(NET.on&&NET.host){S.dice=[a,b];S.spin={n:((S.spin&&S.spin.n)||0)+1,a,b,one:!!one};netPublish()}
- throwDice(one,a,b,()=>{if(S)cb(a,b)})}
+ throwDice(one,a,b,()=>{if(S){if(NET.on&&S.spin)S.spin.done=true;cb(a,b)}})}
 function throwDice(one,a,b,done){rolling=true;if(NET.on&&!NET.host)SFX.dice();const ks=one?[0]:[0,1];if(one)setDie(1,0);
  ks.forEach(k=>{const e=$('d'+k);e.classList.remove('throw');void e.offsetWidth;e.classList.add('throw');setDie(k,k?b:a,[2+Math.floor(Math.random()*2),2+Math.floor(Math.random()*3)])});
  setTimeout(()=>SFX.land(),520);
@@ -1024,16 +1024,17 @@ function LocalTransport(){const key=c=>'bm-room-'+c;let ch=null,h=null,code='';
   async update(c,patch){open(c);const r=Object.assign(read(c)||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
   async send(c,seat,action){open(c);ch.postMessage({k:'move',action})},
   async listen(c,handlers){open(c);h=handlers;if(h.status)h.status('в сети')},
-  close(){if(ch)ch.close();ch=null;h=null}}}
+  refresh(){if(!code)return;if(ch)ch.close();ch=null;open(code);if(h&&h.status)h.status('в сети')},
+  close(){if(ch)ch.close();ch=null}}}
 let supaLoad=null;
 function loadSupa(){if(window.supabase)return Promise.resolve();return supaLoad||(supaLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src=SUPA_JS;s.onload=ok;s.onerror=()=>{supaLoad=null;s.remove();no(new Error('не загрузилась библиотека связи'))};document.head.appendChild(s)}))}
-function SupabaseTransport(cfg){let db=null,ch=null,timer=null;
- const client=async()=>{if(db)return db;await loadSupa();return db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}})};
+function SupabaseTransport(cfg){let db=null,ch=null,timer=null,again=null;
+ const client=async()=>{if(db)return db;await loadSupa();return db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(u,o)=>fetch(u,o&&o.method==='PATCH'&&String(o.body).length<30000?Object.assign({},o,{keepalive:true}):o)}})};
  const must=r=>{if(r.error)throw new Error(r.error.message);return r.data};
  const now=()=>new Date().toISOString();
  const t={name:'supabase',got:{realtime:0,poll:0},
   async create(room){const d=await client();const r=await d.from('rooms').insert(Object.assign({updated_at:now()},room));if(r.error){if(r.error.code==='23505')return false;throw new Error(r.error.message)}return true},
-  async get(c){const d=await client();return netClean(must(await d.from('rooms').select('code,state,seats,version').eq('code',c).maybeSingle()))},
+  async get(c){const d=await client();return netClean(must(await d.from('rooms').select('code,host_token,state,seats,version').eq('code',c).maybeSingle()))},
   async update(c,patch){const d=await client();must(await d.from('rooms').update(Object.assign({updated_at:now()},patch)).eq('code',c))},
   async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat,action}))},
   /* основной канал realtime; раз в 2,5 с подстраховка запросом, если realtime молчит */
@@ -1042,21 +1043,43 @@ function SupabaseTransport(cfg){let db=null,ch=null,timer=null;
    const base=cursor;
    const move=(row,via)=>{if(row.id<=base||seen.has(row.id))return;seen.add(row.id);t.got[via]++;h.move(netClean(row.action))};
    const room=(row,via)=>{if(row&&row.seats&&row.version>h.ver()){t.got[via]++;h.room(netClean(row))}};
-   ch=d.channel('bm-'+c+'-'+netRandom(4));
-   if(h.move)ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'moves',filter:'room=eq.'+c},p=>move(p.new,'realtime'));
-   if(h.room)ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'code=eq.'+c},p=>room(p.new,'realtime'));
-   ch.subscribe(s=>{if(s==='SUBSCRIBED')h.status('в сети')});
-   timer=setInterval(async()=>{if(busy)return;busy=true;try{
+   const subscribe=()=>{if(ch)d.removeChannel(ch);const mine=ch=d.channel('bm-'+c+'-'+netRandom(4));
+    if(h.move)ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'moves',filter:'room=eq.'+c},p=>move(p.new,'realtime'));
+    if(h.room)ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'code=eq.'+c},p=>room(p.new,'realtime'));
+    mine.subscribe(s=>{if(s==='SUBSCRIBED'&&ch===mine)h.status('в сети')})};
+   const poll=async()=>{if(busy)return;busy=true;try{
      if(h.move){const rows=must(await d.from('moves').select('id,action').eq('room',c).gt('id',cursor).order('id'));for(const r of rows){cursor=r.id;move(r,'poll')}}
      if(h.room)room(must(await d.from('rooms').select('code,state,seats,version').eq('code',c).gt('version',h.ver()).maybeSingle()),'poll');
-     h.status('в сети')}catch(e){h.status('переподключение')}busy=false},2500)},
+     h.status('в сети')}catch(e){h.status('переподключение')}busy=false};
+   subscribe();timer=setInterval(poll,2500);again=()=>{subscribe();poll()}},
+  refresh(){if(again)again()},
   close(){clearInterval(timer);if(db&&ch)db.removeChannel(ch);ch=null}};
  return t}
 const netTransport=()=>netIsLocal()?LocalTransport():SupabaseTransport(window.BM_CONFIG);
 
 function netLabel(){return NET.on?' · комната '+NET.code+' · '+NET.status:''}
 function netSetStatus(s){if(NET.status===s)return;NET.status=s;const a=$('netStat');if(a)a.textContent=s;if(S&&$('rnd'))$('rnd').textContent='Круг '+S.round+(S.limit?' из '+S.limit:'')+netLabel()}
-function netMyToken(){let t='';try{t=sessionStorage.getItem('bm-token')||''}catch(e){}if(!t){t=netRandom(20);try{sessionStorage.setItem('bm-token',t)}catch(e){}}return t}
+const netRead=(store,k)=>{try{return window[store].getItem(k)||''}catch(e){return''}};
+const netWrite=(store,k,v)=>{try{v===null?window[store].removeItem(k):window[store].setItem(k,v)}catch(e){}};
+function netMyToken(){let t=netRead('sessionStorage','bm-token')||(netIsLocal()?'':netRead('localStorage','bm-token'));if(!t)t=netRandom(20);
+ netWrite('sessionStorage','bm-token',t);if(!netIsLocal()&&!netRead('localStorage','bm-token'))netWrite('localStorage','bm-token',t);return t}
+
+/* запись bm-session: куда вернуться. В sessionStorage копия этой вкладки, в localStorage последняя (для закрытой вкладки) */
+const NET_TTL=12*3600e3;
+const netParse=s=>{try{const r=JSON.parse(s);return r&&/^[A-Z2-9]{4}$/.test(r.code)&&r.token?r:null}catch(e){return null}};
+function netSaved(){const r=netParse(netRead('sessionStorage','bm-session'))||netParse(netRead('localStorage','bm-session'));
+ if(!r||!!r.local!==netIsLocal())return null;if(!(Date.now()-r.savedAt<NET_TTL)){netForget(r.token);return null}return r}
+function netForget(token){netWrite('sessionStorage','bm-session',null);const l=netParse(netRead('localStorage','bm-session'));if(!l||l.token===token)netWrite('localStorage','bm-session',null)}
+function netRemember(){if(!NET.on||NET.gone||!NET.seats)return;if(S&&S.over)return netForget(NET.token);
+ const seat=NET.seats.list.findIndex(x=>x&&x.token===NET.token);if(seat<0)return;
+ const v=JSON.stringify({code:NET.code,token:NET.token,host:NET.host,seat,savedAt:Date.now(),local:netIsLocal()});netWrite('sessionStorage','bm-session',v);netWrite('localStorage','bm-session',v)}
+/* открыта ли уже вкладка этого игрока в этом браузере: два ведущих одной комнаты быть не должно */
+const netPeer=NETWORK_ENABLED&&window.BroadcastChannel?new BroadcastChannel('bm-alive'):null;
+if(netPeer)netPeer.onmessage=e=>{const m=e.data;if(m&&m.ask&&NET.on&&!NET.gone&&m.ask===NET.code&&m.token===NET.token)netPeer.postMessage({here:m.token,code:NET.code})};
+function netAlive(code,token){return new Promise(ok=>{if(!netPeer)return ok(false);const c=new BroadcastChannel('bm-alive');const done=v=>{clearTimeout(t);c.close();ok(v)};const t=setTimeout(()=>done(false),300);
+ c.onmessage=e=>{if(e.data&&e.data.here===token&&e.data.code===code)done(true)};c.postMessage({ask:code,token})})}
+async function netTokenFor(code){const r=netSaved();const t=r&&r.code===code?r.token:netMyToken();
+ const fresh=await netAlive(code,t)?netRandom(20):t;netWrite('sessionStorage','bm-token',fresh);return fresh}
 
 /* ведущий: снимок состояния в комнату */
 let netTimer=null,netBusy=false,netAgain=false,netLast='';
@@ -1064,8 +1087,11 @@ function netSnapshot(){if(!S)return null;return JSON.parse(JSON.stringify(Object
 function netPublish(){if(!NET.host||netTimer)return;netTimer=setTimeout(netFlush,60)}
 async function netFlush(){netTimer=null;if(netBusy){netAgain=true;return}
  const state=netSnapshot(),json=JSON.stringify([state,NET.seats]);if(json===netLast)return;netBusy=true;let wait=0;
- try{await NET.t.update(NET.code,{state,seats:NET.seats,version:++NET.ver});netLast=json;netSetStatus('в сети')}catch(e){netSetStatus('переподключение');netAgain=true;wait=2000}
+ try{await NET.t.update(NET.code,{state,seats:NET.seats,version:++NET.ver});netLast=json;netSetStatus('в сети');netRemember()}catch(e){netSetStatus('переподключение');netAgain=true;wait=2000}
  netBusy=false;if(netAgain){netAgain=false;if(!netTimer)netTimer=setTimeout(netFlush,wait)}}
+
+/* ведущий уходит со страницы: дописываем то, что ещё ждёт отправки */
+function netLastWord(){if(!NET.host||NET.gone||!NET.seats)return;const state=netSnapshot();if(JSON.stringify([state,NET.seats])===netLast)return;NET.t.update(NET.code,{state,seats:NET.seats,version:++NET.ver}).catch(()=>{})}
 
 /* можно ли игроку номер from выполнить действие a прямо сейчас */
 function can(a,from){if(!S||S.over||rolling||!a)return false;const q=S.ps[from];if(!q||q.bot||q.out)return false;
@@ -1108,7 +1134,8 @@ function netSend(a){if(NET.me===null)return;const m=$('modal');if(m.dataset.kind
 function netRoom(r){if(!r||!r.seats||r.version<=NET.ver)return;NET.ver=r.version;NET.seats=r.seats;
  const s=r.seats.list.find(x=>x&&x.token===NET.token);NET.me=s&&s.pid!==undefined?s.pid:null;
  if(!r.state){netLobby();return}
- if(NET.me===null){netOpen(`<h2>Партия уже началась</h2><p>В этой комнате для вас нет места.</p><button class="alt" id="netBack">Назад</button>`);$('netBack').onclick=netLeave;return}
+ netRemember();if(r.state.over)netForget(NET.token);
+ if(NET.me===null){netForget(NET.token);netOpen(`<h2>Партия уже началась</h2><p>В этой комнате для вас нет места.</p><button class="alt" id="netBack">Назад</button>`);$('netBack').onclick=netLeave;return}
  NET.next=r.state;netTake()}
 function netTake(){if(NET.anim||!NET.next)return;const st=NET.next;
  if(S&&st.spin&&st.spin.n>NET.spin){NET.spin=st.spin.n;NET.anim=true;throwDice(st.spin.one,st.spin.a,st.spin.b,()=>{NET.anim=false;netTake()});return}
@@ -1138,7 +1165,7 @@ function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('acts');
 
 /* меню и комната ожидания */
 function netOpen(html){$('netbody').innerHTML=html;$('netov').hidden=false}
-function netLeave(){location.href=location.pathname+(new URLSearchParams(location.search).has('local')?'?local':'')}
+function netLeave(){NET.gone=true;netForget(NET.token);location.href=location.pathname+(new URLSearchParams(location.search).has('local')?'?local':'')}
 const netSavedName=()=>{try{return localStorage.getItem('bm-name')||''}catch(e){return''}};
 function netKeepName(v){try{localStorage.setItem('bm-name',v)}catch(e){}}
 function netError(t){const e=$('netErr');if(e)e.textContent=t}
@@ -1163,14 +1190,15 @@ async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netN
  try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_token:token,state:null,seats,version:1}))continue;
    Object.assign(NET,{on:true,host:true,code,token,t,seats,ver:1,status:'подключение'});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netLobby();return}
   throw new Error('не удалось подобрать свободный код')}catch(e){btn.disabled=false;netError('Не получилось: '+e.message)}}
-async function netJoin(){const btn=$('netFind'),code=$('netCode').value.trim().toUpperCase(),token=netMyToken(),t=netTransport();netName();
+async function netJoin(){const btn=$('netFind'),code=$('netCode').value.trim().toUpperCase(),t=netTransport();netName();
  if(!/^[A-Z2-9]{4}$/.test(code))return netError('Код состоит из 4 букв и цифр.');
  btn.disabled=true;netError('Ищем комнату…');
+ const token=await netTokenFor(code);
  try{const room=await t.get(code);if(!room||!room.seats)throw new Error('комната '+code+' не найдена');
   if(room.state&&!room.seats.list.some(x=>x&&x.token===token))throw new Error('партия в этой комнате уже началась');
   Object.assign(NET,{on:true,host:false,code,token,t,me:null,ver:0,status:'подключение'});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver});netRoom(room)}
  catch(e){btn.disabled=false;netError('Не получилось: '+e.message)}}
-function netLobby(){if(S)return;const L=NET.seats.list,mine=L.findIndex(x=>x&&x.token===NET.token),typed=$('netSeatName')?$('netSeatName').value:netSavedName();
+function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.findIndex(x=>x&&x.token===NET.token),typed=$('netSeatName')?$('netSeatName').value:netSavedName();
  const link=location.href.split(/[?#]/)[0]+'?room='+NET.code+(netIsLocal()?'&local':'');
  netOpen(`<h2>Комната <span id="netRoomCode">${esc(NET.code)}</span></h2>
  <p class="hint">Код или ссылка для остальных: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
@@ -1185,7 +1213,41 @@ function netStart(){const L=NET.seats.list,ps=[],used=new Set();
  L.forEach((s,k)=>{if(!s&&!NET.seats.bots)return;let name=s?s.name:NET_BOTS[k];while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s)s.pid=p.id;ps.push(p)});
  if(ps.length<2)return netError('Нужно минимум 2 игрока: дождитесь второго или включите ботов.');
  NET.me=L.find(x=>x&&x.token===NET.token).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real)}
-if(NETWORK_ENABLED){$('netBtn').hidden=false;$('netBtn').onclick=()=>netMenu();const r=new URLSearchParams(location.search).get('room');if(r)netMenu(r.toUpperCase().slice(0,4))}
+/* можно ли вернуться по записи: комната есть, партия не окончена, токен подходит */
+const netValid=(rec,room)=>!!room&&!!room.seats&&!(room.state&&room.state.over)&&(rec.host?room.host_token===rec.token:!room.state||room.seats.list.some(x=>x&&x.token===rec.token));
+async function netOffer(rec){if(await netAlive(rec.code,rec.token))return false;
+ try{if(!netValid(rec,await netTransport().get(rec.code))){netForget(rec.token);return false}}catch(e){/* нет связи: всё равно предложим, проверим при нажатии */}
+ if(S||NET.on)return true;
+ netOpen(`<h2>Вернуться в комнату <span id="netRoomCode">${esc(rec.code)}</span>?</h2><p class="hint">${rec.host?'Вы вели эту партию: она продолжится с того же места.':'Ваше место за столом сохранено.'}</p><p class="hint" id="netErr"></p><button class="gold" id="netYes">Вернуться</button><button class="alt" id="netBack">Нет</button>`);
+ $('netBack').onclick=()=>{netForget(rec.token);$('netov').hidden=true};$('netYes').onclick=()=>netReturn(rec);return true}
+async function netReturn(rec){const btn=$('netYes'),t=netTransport();btn.disabled=true;netError('Подключаемся…');
+ try{const room=await t.get(rec.code);if(!netValid(rec,room)){netForget(rec.token);btn.remove();return netError('Этой комнаты больше нет или партия окончена.')}
+  netWrite('sessionStorage','bm-token',rec.token);
+  const base={on:true,host:!!rec.host,code:rec.code,token:rec.token,t,status:'подключение'};
+  if(!rec.host){Object.assign(NET,base,{me:null,ver:0});await t.listen(rec.code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver});return netRoom(room)}
+  /* ведущий. Версию берём с запасом: запись, отправленная перед перезагрузкой, могла ещё не дойти */
+  Object.assign(NET,base,{seats:room.seats,ver:room.version+5});await t.listen(rec.code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});
+  netLast='';if(!room.state){netLobby();return netPublish()}
+  netRestore(room.state)}
+ catch(e){NET.on=false;if(btn.isConnected)btn.disabled=false;netError('Не получилось: '+e.message)}}
+function netRestore(st){st.cells.forEach(([n,rn,pn,rv,fr],i)=>Object.assign(cells[i],{n,rn,pn,rv,fresh:fr}));delete st.cells;if(st.over)st.fameDone=[];
+ S=st;rolling=false;const s=NET.seats.list.find(x=>x&&x.token===NET.token);NET.me=s&&s.pid!==undefined?s.pid:0;
+ $('setup').hidden=true;$('netov').hidden=true;buildBoard();render();netPublish();
+ /* возобновляем то, что держалось на таймерах */
+ if(S.debts&&S.debts.length)debtUI();
+ else if(S.phase==='auction'&&S.au)auNext();
+ else if(S.phase==='roll'&&S.spin&&!S.spin.done){const{one,a,b}=S.spin;S.spin.done=true;roll(one,a,b);if(alive().length<2)return over();render();if(cur().bot)setTimeout(botAct,750)}
+ else if(S.phase!=='offer'&&cur().bot)setTimeout(botAct,750)}
+/* вкладка вернулась из фона или появилась связь: переподписываемся и берём свежий снимок */
+let netSyncing=false;
+async function netSync(){if(!NET.on||NET.gone||netSyncing)return;netSyncing=true;
+ try{NET.t.refresh();if(NET.host){netLast='';netPublish()}else{const room=await NET.t.get(NET.code);if(room)netRoom(room);netSetStatus('в сети')}}catch(e){netSetStatus('переподключение')}netSyncing=false}
+async function netBoot(link){const rec=netSaved();if(rec&&(!link||rec.code===link)&&await netOffer(rec))return;if(link&&!S&&!NET.on)netMenu(link)}
+if(NETWORK_ENABLED){$('netBtn').hidden=false;$('netBtn').onclick=()=>netMenu();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')netSync()});
+ addEventListener('online',netSync);addEventListener('offline',()=>{if(NET.on)netSetStatus('переподключение')});
+ addEventListener('pageshow',e=>{if(e.persisted)netSync()});addEventListener('pagehide',()=>{netRemember();netLastWord()});
+ netBoot((new URLSearchParams(location.search).get('room')||'').toUpperCase().slice(0,4))}
 else{$('netBtn').remove();$('netov').remove()}
 
 /* human input */
