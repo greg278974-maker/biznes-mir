@@ -494,9 +494,9 @@ button{touch-action:manipulation}
 .nshare button,#netbody .nshare a{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0!important;width:auto!important;padding:6px 8px;font-size:14px;font-weight:700;line-height:1.2;text-align:center;border-radius:10px}
 #netbody .nshare a{color:var(--ink);text-decoration:none;word-break:normal;border:1px solid var(--line);background:rgba(255,255,255,.05)}
 @media (orientation:landscape) and (max-height:520px){.nshare{grid-template-columns:repeat(4,minmax(0,1fr))}.nshare button,#netbody .nshare a{font-size:13px}}
-/* ===== лента (телефон в вертикали) ===== */
+/* ===== лента (телефон) ===== */
 #tapeview,#vsw{display:none}
-@media (orientation:portrait) and (max-width:700px){
+@media (orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:500px) and (max-width:999.98px) and (pointer:coarse){
  #vsw{display:flex;align-items:center;gap:4px;pointer-events:auto;font-size:12px;font-weight:700;color:var(--soft)}
  #vsw button{min-height:44px;min-width:62px;padding:4px 8px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none}
  #vsw button.on{background:linear-gradient(180deg,#f4dc9c,#d9b25f 55%,#b8913f);color:#1d1606;border-color:transparent}
@@ -532,6 +532,8 @@ button{touch-action:manipulation}
  .tc .ttok{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:1px}
  .tc .ttok i{flex:none;width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px #0009}
  .tc .ttok i.me{width:15px;height:15px;box-shadow:0 0 0 2px #1d1606}
+}
+@media (orientation:portrait) and (max-width:700px){
  /* нижний лист: карточка клетки и кнопки хода */
  body.tape .turn.dock{max-height:calc(100dvh - 56px - env(safe-area-inset-bottom) - 256px);overflow-y:auto;overflow-x:hidden;border-radius:16px 16px 0 0}
  body.tape .turn.dock>*{flex:none}
@@ -584,6 +586,22 @@ button{touch-action:manipulation}
  body[data-tab=firms] .wrap .pl-left{grid-area:1/2/5/3;padding-bottom:42px;scroll-padding-bottom:42px}
  body[data-tab=firms] #newsbar{left:calc(var(--bs) + 10px);right:4px;bottom:42px}
  body[data-tab=firms] #newspop:not([hidden]){left:calc(var(--bs) + 10px);right:4px;bottom:84px;max-height:calc(100dvh - 90px);padding:8px 12px}
+}
+/* лента в горизонтали: левая колонка вместо поля, правая как была */
+@media (orientation:landscape) and (max-height:500px) and (max-width:999.98px) and (pointer:coarse){
+ body.tape[data-tab] .wrap .board{display:none}
+ body.tape[data-tab] #tapeview{display:flex;flex-direction:column;justify-content:center;gap:10px;grid-area:board;width:var(--bs);height:100%;min-width:0;min-height:0;padding:0;overflow:hidden}
+ body.tape #mini{position:relative;flex:none;width:116px;height:100px;margin:0}
+ body.tape #mmid{position:absolute;grid-area:auto;left:122px;top:0;width:calc(var(--bs) - 122px);height:100px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ body.tape #mrnd{grid-column:auto}
+ body.tape #tape{flex:1 1 auto;height:auto;max-height:250px}
+ .tc{transform:scale(.86);transition:transform .3s;gap:3px}.tc.sel{transform:none}
+ .tc .ts{height:16px}.tc b{font-size:14px}.tc b.lng{font-size:12px}
+ body.tape.tmoving #ccard#ccard{opacity:0;transition:none}
+ body.tape.tmoving .wrap .turn.dock .acts{opacity:.45;pointer-events:none}
+ body.tape #ccard{transition:opacity .28s}body.tape #ccard .vw button{min-height:36px}
+ body.tape #ccard .ev{margin-top:3px;font-size:12px;line-height:1.25;color:var(--gold);font-weight:700}
+ body.tape #ccard .g>span.w3{grid-column:1/-1}
 }
 </style>
 <script src="config.js"></script>
@@ -988,7 +1006,9 @@ function fullPos(i){if(i<12)return'14/'+(14-i)+'/16/'+(15-i);if(i<24)return(26-i
 const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)'),TP=matchMedia('(orientation:portrait) and (max-width:700px)');
 /* ===== лента: вид поля для телефона в вертикали. Только отображение, всё берётся из S ===== */
 let VIEW='tape';try{if(localStorage.getItem('bm-view')==='field')VIEW='field'}catch(e){}
-const tapeOn=()=>TP.matches&&VIEW==='tape';
+/* телефон горизонтально: лента занимает место квадратного поля */
+const TL=matchMedia('(orientation:landscape) and (max-height:500px) and (max-width:999.98px) and (pointer:coarse)');
+const tapeOn=()=>(TP.matches||TL.matches)&&VIEW==='tape';
 const TW=104,TH=50;/* шаг клетки в ленте и половина её ширины */
 const TAPE={S:null,i:-1,key:'',until:0,timer:0,h:[],m:[]};
 const tapeMoving=()=>tapeOn()&&document.body.classList.contains('tmoving');
@@ -997,7 +1017,8 @@ const tapeWait=()=>tapeOn()&&Date.now()<TAPE.until+450;
 const miniPos=i=>i<=12?'13/'+(13-i):i<=24?(25-i)+'/1':i<=36?'1/'+(i-23):(i-35)+'/13';
 const VSW=document.createElement('div');VSW.id='vsw';VSW.setAttribute('role','group');VSW.setAttribute('aria-label','Вид поля');
 VSW.innerHTML='<span>Вид:</span><button type="button" data-view="tape">Лента</button><button type="button" data-view="field">Поле</button>';
-VSW.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.view===VIEW)return;VIEW=b.dataset.view;try{localStorage.setItem('bm-view',VIEW)}catch(x){}mobSel=null;relayout()};
+VSW.onclick=e=>{e.stopPropagation();/* переключатель лежит поверх миникарты: нажатие не должно выбрать клетку */
+ const b=e.target.closest('button');if(!b||b.dataset.view===VIEW)return;VIEW=b.dataset.view;try{localStorage.setItem('bm-view',VIEW)}catch(x){}mobSel=null;relayout()};
 function tapeBuild(){let v=$('tapeview');if(v)return v;v=document.createElement('div');v.id='tapeview';
  v.innerHTML='<div id="mini">'+cells.map(c=>'<i data-m="'+c.i+'" style="grid-area:'+miniPos(c.i)+'"></i>').join('')+'<div id="mmid"><div id="mrnd"></div><div id="tdice"></div></div></div><div id="tape"><div id="ttrack">'+[0,1,2].map(k=>cells.map(c=>'<div class="tc" data-i="'+c.i+'" style="left:'+((k*48+c.i)*TW)+'px"></div>').join('')).join('')+'</div></div>';
  const look=i=>{if(!S)return;mobSel=i;render()};
@@ -1010,11 +1031,13 @@ function tapePlace(){const b=$('board'),t=document.querySelector('.turn'),mid=b.
  if(!v.isConnected)b.before(v);
  document.body.classList.toggle('tape',on);
  const slot=v.querySelector('#tdice'),d=on?(mid.querySelector('.dice')||slot.querySelector('.dice')):(slot.querySelector('.dice')||mid.querySelector('.dice'));
- if(on){if(d.parentNode!==slot){slot.innerHTML='';slot.appendChild(d)}v.querySelector('#mmid').appendChild(VSW);if(cc.parentNode!==t)t.prepend(cc)}
- else{if(d.parentNode!==mid)mid.insertBefore(d,$('msg'));if(TP.matches)mid.appendChild(VSW);else VSW.remove();if(cc.closest('.turn'))b.after(cc);
+ /* в вертикали карточка уезжает в нижний лист, в горизонтали остаётся в правой колонке */
+ if(on&&TP.matches){if(cc.parentNode!==t)t.prepend(cc)}else if(cc.closest('.turn'))b.after(cc);
+ if(on){if(d.parentNode!==slot){slot.innerHTML='';slot.appendChild(d)}v.querySelector('#mmid').appendChild(VSW)}
+ else{if(d.parentNode!==mid)mid.insertBefore(d,$('msg'));if(TP.matches||TL.matches)mid.appendChild(VSW);else VSW.remove();
   clearTimeout(TAPE.timer);TAPE.until=0;document.body.classList.remove('tmoving')}
  for(const x of VSW.querySelectorAll('button')){x.classList.toggle('on',x.dataset.view===VIEW);x.setAttribute('aria-pressed',x.dataset.view===VIEW)}
- TAPE.S=null}
+ const mode=on?(TL.matches?'land':'port'):'';if(mode!==TAPE.mode){TAPE.mode=mode;TAPE.S=null}}
 function tapeCell(c){const o=S.own[c.i],tk=S.ps.filter(q=>!q.out&&q.pos===c.i),cur_=cur();
  const tok=tk.length?'<div class="ttok">'+tk.map(q=>'<i class="'+(q===cur_?'me':'')+'" style="background:'+q.col+'"></i>').join('')+'</div>':'';
  if(!c.g){const k=CORNER[c.t],name=k?k.n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.amt>150?'Налог':'Роскошь',
@@ -1060,7 +1083,7 @@ if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e
  if(MQ.matches){l.onclick=()=>l.classList.toggle('open');t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
  tapePlace()}
 function relayout(){if($('board')&&$('board').firstChild){placeMobile();cornerClip();if(typeof S!=='undefined'&&S)render()}}
-MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);
+MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);TL.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
 function buildBoard(){$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div>`;
