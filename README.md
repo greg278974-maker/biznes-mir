@@ -47,6 +47,10 @@ delete from moves where created_at < now() - interval '1 day';
 delete from rooms where updated_at < now() - interval '1 day';
 ```
 
+## Смена компаний
+
+Каждые 6 кругов одна обычная компания без филиалов (из отрасли, не собранной одним игроком) уходит с рынка, а на её клетку встаёт новая из той же отрасли с ценой и арендой в пределах 10%. Владелец получает стоимость компании. Настройки в `index.html`: `ROTATE_EVERY`, `ROTATE_COUNT`, `ROTATE_PRICE_VAR`.
+
 ## Настройки
 
 `config.js` содержит адрес проекта Supabase и publishable (anon) ключ. Это публичные значения.
