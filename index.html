@@ -124,7 +124,7 @@ td.r,th.r{text-align:right}.dot{display:inline-block;width:9px;height:9px;border
 .hint{color:var(--soft);font-size:13px;margin:6px 0 0}
 </style>
 <aside class="panel pl-left">
- <div class="box"><h2>Новости недели</h2><div id="wk"></div><p class="hint"><span id="wkSrc">Реальные новости компаний на 7 декабря 2026. </span>Они меняют курс компании, а от курса зависят цена покупки и аренда.</p></div>
+ <div class="box wkbox"><h2>Новости недели</h2><div id="wk"></div><p class="hint"><span id="wkSrc">Реальные новости компаний на 7 декабря 2026. </span>Они меняют курс компании, а от курса зависят цена покупки и аренда.</p></div>
  <div class="box"><h2 id="compT">Компании игрока</h2><div id="tab"></div></div>
 </aside>
 <aside class="panel pl-right">
@@ -564,6 +564,27 @@ button{touch-action:manipulation}
 #rotnews[hidden]{display:none}#rotnews h3{margin:0 0 4px;font-size:15px;color:var(--gold)}#rotnews p{margin:4px 0;font-size:14px;font-weight:700;line-height:1.35}#rotnews button{width:100%;min-height:44px;margin-top:6px}
 .rotf{animation:rotf .5s ease-in-out 4 alternate;outline:3px solid var(--gold)!important;z-index:5}
 @keyframes rotf{from{filter:brightness(1)}to{filter:brightness(1.7) saturate(1.6)}}
+/* новости на вкладке «Компании» на телефоне: одна строка над нижней панелью */
+#newsbar,#newspop,#newsback{display:none}
+@media (max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px) and (max-width:999.98px){
+ .pl-left .wkbox{display:none}
+ body[data-tab=firms] .wrap{padding-bottom:calc(56px + env(safe-area-inset-bottom) + 48px)}
+ body[data-tab=firms] #newsbar{display:flex;align-items:center;gap:8px;position:fixed;left:8px;right:8px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:8;height:38px;min-height:38px;padding:0 10px;text-align:left;font-weight:600;background:#0d1a17;color:#fbf5e6;border:1px solid var(--line);border-radius:10px;box-shadow:0 -4px 14px #0008}
+ #newsbar>*{transition:opacity .3s,transform .3s}#newsbar.out>*{opacity:0;transform:translateY(-5px)}
+ #newsbar b{flex:none;font-size:13px;min-width:0!important}
+ #newsbar span{flex:1 1 auto;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-tab=firms] #newsback:not([hidden]){display:block;position:fixed;inset:0;z-index:8;background:#0007}
+ body[data-tab=firms] #newspop:not([hidden]){display:block;position:fixed;left:8px;right:8px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:8;max-height:min(70dvh,calc(100dvh - 112px));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;background:#0d1a17;color:#fbf5e6;border:1px solid var(--gold);border-radius:14px;box-shadow:0 -10px 40px #000c}
+ #newspop h2{font:800 15px/1.2 Unbounded,sans-serif;margin:0 0 8px}
+}
+/* горизонталь: компаниям отдаётся вся правая колонка, строка и панель не шире неё */
+@media (orientation:landscape) and (max-height:520px) and (max-width:999.98px){
+ body[data-tab=firms] .wrap{padding-bottom:4px}
+ body[data-tab=firms] .wrap .turn.dock{display:none}
+ body[data-tab=firms] .wrap .pl-left{grid-area:1/2/5/3;padding-bottom:42px;scroll-padding-bottom:42px}
+ body[data-tab=firms] #newsbar{left:calc(var(--bs) + 10px);right:4px;bottom:42px}
+ body[data-tab=firms] #newspop:not([hidden]){left:calc(var(--bs) + 10px);right:4px;bottom:84px;max-height:calc(100dvh - 90px);padding:8px 12px}
+}
 </style>
 <script src="config.js"></script>
 <script>
@@ -587,6 +608,8 @@ const PUB={
 'Pinterest':['Лайкер','ЛЙК'],'Reddit':['Сторис','СТР'],'Porsche':['Турбина','ТРБ'],'Hyundai':['Кабриолет','КБР'],'MercadoLibre':['Прилавок','ПРЛ'],'Shein':['Доставляй','ДСТ'],
 'Panasonic':['Батарейка','БТР'],'ASUS':['Штекер','ШТК'],'Salesforce':['Облакотех','ОБЛ'],'SAP':['Серверград','СРВ'],'Palantir':['Нейрошка','НЙР'],'ServiceNow':['Разумник','РЗМ']};
 const ROTATE_EVERY=6,ROTATE_COUNT=1,ROTATE_PRICE_VAR=0.1;
+/* как часто меняется новость в строке на вкладке «Компании» (телефон в вертикали) */
+const NEWS_ROTATE_MS=4500;
 {
 let snd=true;try{snd=localStorage.getItem('bm-snd')!=='0'}catch(e){}
 let AC=null;function tone(f,d,t,v,dl){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;const st=AC.currentTime+(dl||0);g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(v||.08,st+.012);g.gain.exponentialRampToValueAtTime(.0001,st+d);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+d+.03)}catch(e){}}
@@ -1039,7 +1062,7 @@ if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e
 function relayout(){if($('board')&&$('board').firstChild){placeMobile();cornerClip();if(typeof S!=='undefined'&&S)render()}}
 MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
-$('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
+$('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
 function buildBoard(){$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div>`;
  placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
 const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -1096,6 +1119,28 @@ function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!=
    const sub=short?`<small><em>Не хватает</em><em>${cmoney(value(S.offer)-q.cash)}</em></small>`:`<small><em>Капитал ${cmoney(worth(q))}</em><em>компаний ${n}</em></small>`;
    return `<div class="pc${q===p?' cur':''}${q.out?' out':''}${short?' short':''}${fl}"><i style="background:${q.col}"></i><span>${esc(q.name)}</span><b>${fmt(q.cash)}</b>${sub}</div>`}).join('');
   if(ps._h!==t){ps._h=t;ps.innerHTML=t}}}
+const newsPct=pc=>`<b class="num" style="color:${pc>0?'var(--up)':'var(--dn)'};min-width:66px">${pc>0?'▲ +':'▼ −'}${Math.abs(pc)}%</b>`;
+const newsText=(i,t)=>t.split(PUBLIC_NAMES?'@CO':cells[i].rn).join(cells[i].b.n);
+/* ===== телефон: новости одной строкой внизу вкладки «Компании» ===== */
+const NEWS={k:0,hold:false,timer:0},NEWS_MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px) and (max-width:999.98px)');
+const newsBack=document.createElement('div'),newsPop=document.createElement('div'),newsBar=document.createElement('button');
+newsBack.id='newsback';newsPop.id='newspop';newsBar.id='newsbar';newsBar.type='button';newsBack.hidden=newsPop.hidden=true;
+newsPop.setAttribute('role','dialog');newsPop.setAttribute('aria-label','Новости недели');newsBar.setAttribute('aria-expanded','false');newsBar.setAttribute('aria-controls','newspop');
+document.body.append(newsBack,newsPop,newsBar);
+function newsDraw(){const[i,pc,t]=WEEK[NEWS.k%WEEK.length],h=newsPct(pc)+'<span>'+esc(newsText(i,t))+'</span>';if(newsBar._h!==h){newsBar._h=h;newsBar.innerHTML=h}}
+function newsOpen(on){if(on){newsPop.innerHTML='<h2>Новости недели</h2>'+$('wk').innerHTML+'<p class="hint">'+esc($('wk').nextElementSibling.textContent)+'</p>';newsPop.scrollTop=0}
+ newsPop.hidden=newsBack.hidden=!on;newsBar.setAttribute('aria-expanded',on);newsPlan()}
+/* следующая новость через NEWS_ROTATE_MS; пока палец на строке или открыта панель, не листаем */
+function newsPlan(){clearTimeout(NEWS.timer);NEWS.timer=setTimeout(()=>{
+ if(!S||NEWS.hold||!newsPop.hidden||!NEWS_MQ.matches||document.body.dataset.tab!=='firms')return newsPlan();
+ newsBar.classList.add('out');setTimeout(()=>{NEWS.k=(NEWS.k+1)%WEEK.length;newsDraw();newsBar.classList.remove('out');newsPlan()},300)},NEWS_ROTATE_MS)}
+newsPlan();
+newsBar.onclick=()=>newsOpen(newsPop.hidden);newsBack.onclick=()=>newsOpen(false);
+newsBar.addEventListener('pointerdown',()=>{NEWS.hold=true});
+for(const e of['pointerup','pointercancel','pointerleave'])newsBar.addEventListener(e,()=>{if(NEWS.hold){NEWS.hold=false;newsPlan()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!newsPop.hidden)newsOpen(false)});
+/* поворот только закрывает панель: строка и таймер одни на всю игру */
+for(const q of[NEWS_MQ,matchMedia('(orientation:portrait)')])q.addEventListener('change',()=>newsOpen(false));
 let ROT={S:null,id:0,until:0,at:[],timer:0};
 function rotShow(){const N=S.rotNews;let box=$('rotnews');
  if(!box){box=document.createElement('div');box.id='rotnews';box.hidden=true;box.setAttribute('role','status');document.body.appendChild(box);box.onclick=e=>{if(e.target.closest('button'))box.hidden=true}}
@@ -1136,7 +1181,7 @@ function render(){const p=cur(),me=myTurn();saveGame();
  else{a='<button class="gold" data-a="end">Завершить ход</button>';hint.push('Если у вас вся отрасль одного цвета, стройте филиалы в блоке «Компании игрока». Потом завершите ход.')}
  $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');netActs(p);teleSync();rotShow();
  const canTrade=me&&(S.phase==='buy'||S.phase==='roll'||S.phase==='end');
- $('wk').innerHTML=WEEK.map(([i,pc,t])=>`<div style="display:flex;gap:8px;margin:6px 0;align-items:baseline"><b class="num" style="color:${pc>0?'var(--up)':'var(--dn)'};min-width:66px">${pc>0?'▲ +':'▼ −'}${Math.abs(pc)}%</b><span style="font-size:13.5px">${esc(t.split(PUBLIC_NAMES?'@CO':cells[i].rn).join(cells[i].b.n))}</span></div>`).join('');
+ $('wk').innerHTML=WEEK.map(([i,pc,t])=>`<div style="display:flex;gap:8px;margin:6px 0;align-items:baseline">${newsPct(pc)}<span style="font-size:13.5px">${esc(newsText(i,t))}</span></div>`).join('');newsDraw();
  if(!p.bot)S.lastHum=p.id;const vw=NET.on?S.ps[NET.me]:!p.bot?p:(S.ps.find(q=>q.id===S.lastHum&&!q.out)||S.ps.find(q=>!q.bot&&!q.out)||p);$('compT').textContent='Компании: '+vw.name;$('cardT').textContent='Приёмы: '+vw.name;
  const cd=$('cards');if(PICK==='frz'&&me)cd.innerHTML='<p style="margin:0 0 6px">Кого заморозить?</p><div class="acts">'+alive().filter(q=>q!==p).map(q=>`<button data-frz="${q.id}" style="background:${q.col}">${esc(q.name)}</button>`).join('')+'<button class="alt" data-a="unpick">Отмена</button></div>';
  else{const can=vw===p&&me&&(S.phase==='roll'||S.phase==='end');cd.innerHTML=(vw.cards.length?vw.cards.map((k,j)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><button class="sb" data-use="${k}" ${can&&vw.cash>=cardCost(vw)?'':'disabled'} style="flex:none;min-width:150px">${CARDS[k][0]}<br><small style="font-weight:600;opacity:.85">${fmt(cardCost(vw))}</small></button><span class="hint" style="margin:0">${CARDS[k][1]}</span></div>`).join(''):'<p class="hint" style="margin:0">Приёмов нет. Пройдите Старт, чтобы получить новый.</p>')+((vw.x2||vw.shield)?`<p style="margin:6px 0 0;font-weight:800">Сейчас действует: ${[vw.x2?'двойная аренда':'',vw.shield?'юрист':''].filter(Boolean).join(', ')}</p>`:'')}
