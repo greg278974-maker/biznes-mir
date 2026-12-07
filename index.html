@@ -625,6 +625,90 @@ button{touch-action:manipulation}
 /* блок «Партия» и подтверждение */
 #gameActs{display:flex;flex-wrap:wrap;gap:8px}#gameActs button{flex:1 1 140px;min-height:44px}#gameActs .hint{margin:0;width:100%}
 #askov{z-index:11}#askov h2{font-size:18px}#askov .acts{margin-top:12px}#askov .acts button{flex:1 1 130px;min-height:44px}
+/* ===== ничего не прыгает: у зон постоянные размеры ===== */
+.msg{flex:none;width:90%;height:2.6em;min-height:2.6em;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.turn b#turnT{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;text-align:center}
+.turn .acts{width:100%;align-content:flex-start}
+.turn .acts>.wait{display:flex;align-items:center;justify-content:center;flex:0 0 100%;box-sizing:border-box;margin:0;font-weight:700;text-align:center}
+.pl{grid-template-columns:14px minmax(0,1fr) auto}
+.pl .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl>.num{position:relative;white-space:nowrap}
+.pl>.num>b{position:absolute;right:100%;top:0;margin-right:6px;padding:0 4px;border-radius:5px;background:#0d1a17}
+.trw{flex-wrap:nowrap;height:30px}.trw .trb{flex:none;height:30px;min-height:30px}
+@media (min-width:700.02px) and (min-height:520.02px){.pl{padding:4px 8px}.trw{height:26px;margin-top:3px}.trw .trb{height:26px;min-height:26px;font-size:11px!important;padding:2px 10px!important}.trw{gap:6px}.trw .trn{font-size:10.5px;line-height:13px;max-height:26px}}.trw .trn{font-size:11px;line-height:14px;max-height:28px;overflow:hidden;min-width:0}
+.trw.off{visibility:hidden}.trw.dim .trn{opacity:.45}
+/* компьютер и планшет: зоны в центре поля идут сверху вниз */
+@media (min-width:601px) and (min-height:520.02px) and (orientation:landscape), (min-width:700.02px) and (min-height:520.02px){
+ .board .mid{justify-content:flex-start;overflow:hidden;padding:2.4cqi;gap:1.2cqi}
+ .mid>*{flex:none}
+ .mid .sub{white-space:nowrap}
+ .mid .turn{max-width:480px}
+ .mid .turn .acts{height:120px;gap:8px;justify-content:center}
+ .mid .turn .acts>button{flex:1 1 40%;min-height:36px;line-height:1.15;overflow:hidden}
+ .mid .turn .acts>button:first-of-type{flex:0 0 100%;height:46px;padding-top:2px;padding-bottom:2px}
+ .mid .turn .acts>button[data-aud]{flex:1 1 40%;height:38px}
+ .mid .turn .acts>.wait{height:46px}
+ .mid .turn p{width:92%;height:4.2em;line-height:1.4;overflow:hidden}
+ .mid .log{flex:1 1 0;height:auto;min-height:0}
+ #cards{height:124px;overflow-y:auto;overscroll-behavior:contain}
+ #cards+.hint{font-size:12px;line-height:1.35}
+ #gameActs button{min-height:34px}
+ .pl-right{padding-bottom:52px}
+ .pl-left .box{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 66px);min-height:340px}
+ #compT{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #tab{flex:1 1 0;min-height:0;overflow-y:auto}
+}
+@media (min-width:700.02px) and (min-height:520.02px) and (max-height:660px){.mid h1{display:none}}
+/* вертикальный телефон: зона кнопок и карточка клетки постоянной высоты */
+@media (orientation:portrait) and (max-width:700px), (max-width:600px) and (min-height:520.02px){
+ body .turn.dock .acts{height:104px;flex:none;gap:6px;overflow:hidden}
+ body .turn.dock .acts>button{height:44px;min-height:44px;line-height:1.15;padding-top:2px;padding-bottom:2px;overflow:hidden}
+ body .turn.dock .acts>button:first-of-type{flex:0 0 100%;height:54px;min-height:54px}
+ body .turn.dock .acts>button[data-aud]{flex:1 1 40%;height:49px;min-height:49px;font-size:14px}
+ body .turn.dock .acts>.wait{height:54px}
+ body .turn.dock .acts .hint:has(~[data-aud]){display:none}
+ body #ccard{justify-content:flex-start}
+ body:not(.tape) #ccard{height:170px;overflow-y:auto;box-sizing:border-box}
+ body.tape .turn.dock #ccard{flex:1 1 0;min-height:0}
+}
+/* горизонтальный телефон */
+@media (orientation:landscape) and (max-height:520px){
+ body[data-tab] .wrap .turn.dock{height:112px;overflow:hidden}
+ body .wrap .turn.dock .acts{height:84px;flex:none;gap:4px;overflow-y:auto;overflow-x:hidden}
+ body .wrap .turn.dock .acts>button{height:36px;min-height:36px;line-height:1.1;overflow:hidden}
+ body .wrap .turn.dock .acts>button:first-of-type{flex:0 0 100%;height:44px;min-height:44px}
+ body .wrap .turn.dock .acts>button[data-aud]{flex:1 1 40%;height:40px;min-height:40px;font-size:12px}
+ body .wrap .turn.dock .acts>.wait{height:44px}
+ body .wrap .turn.dock .acts .hint:has(~[data-aud]){display:none}
+}
+/* «Не хватает» не раздувает строку игроков: на низком телефоне встаёт вместо имени */
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){
+ body.tape #psum .pc.short>span{display:none}
+ body.tape #psum .pc.short small{grid-column:2;grid-row:1;font-size:11px;overflow:hidden;white-space:nowrap}
+ body.tape #psum .pc.short small em:first-child{display:none}
+ body.tape #psum .pc.short small em:last-child::before{content:'−'}
+}
+/* длинные подписи в кнопках на низких экранах */
+@media (min-width:700.02px) and (min-height:520.02px) and (max-height:660px){.mid .turn .acts>button[data-aud]{font-size:11px;padding:2px 4px}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:600px){body .wrap .turn.dock .acts>button:first-of-type{font-size:12.5px;padding-left:4px;padding-right:4px}}
+/* низкий телефон: карточка клетки невысокая, поэтому кнопки стоят справа от названия */
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button)){display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:8px;align-content:start}
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>*{grid-column:1}
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.vw{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:stretch;gap:4px;margin:0}
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.vw button{min-height:44px;font-size:12px;line-height:1.15;padding:2px 4px;white-space:normal}
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button)){position:relative}
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.trn{position:absolute;right:10px;top:50px;width:104px;font-size:9.5px;line-height:1.1;margin:0;text-align:center}
+ body.tape .turn.dock #ccard:has(>.vw>button+button){display:flex;flex-direction:column;justify-content:flex-start;padding-top:0;padding-bottom:0}
+ body.tape .turn.dock #ccard:has(>.vw>button+button)>.vw{flex:none;margin:0;gap:6px}
+ body.tape .turn.dock #ccard:has(>.vw>button+button)>.vw button{flex:1 1 0;min-height:44px;font-size:12px;line-height:1.1;padding:0 4px}
+ body.tape .turn.dock #ccard:has(>.vw>button+button)>.trn{flex:none;font-size:10px;line-height:11px;margin:0}
+ body.tape .turn.dock #ccard:has(>.vw>button+button)>.t{flex:none;font-size:15px;line-height:17px;margin:0}
+ body.tape .turn.dock #ccard:has(>.vw>button+button)>.g{flex:none}
+ body.tape #ccard .ev{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.tape #ccard .g>span.w3{font-size:12px;line-height:1.25}
+ body.tape #ccard:has(.w3) .ev{display:none}
+}
 </style>
 <script src="config.js"></script>
 <script>
@@ -1177,7 +1261,7 @@ function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
  if(tapeOn()&&!view&&S.msg&&S.msg!=='Ходит '+p.name&&!/ на клетке .* Купить за /.test(S.msg))h+=`<div class="ev">${esc(S.msg)}</div>`;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(mobSel!==null)$('c'+i).classList.add('sel');
- if(el._h!==h){el._h=h;el.innerHTML=h}
+ if(el._h!==h){el._h=h;el.innerHTML=h;el.scrollTop=0}
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
 function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!==S){ps._S=S;ps._l={}}const L=ps._l||(ps._l={});
   const t=S.ps.map(q=>{const l=L[q.id]||(L[q.id]={c:q.cash,t:0,u:0});if(l.c!==q.cash){l.u=q.cash>l.c?1:-1;l.t=now;l.c=q.cash}
@@ -1240,13 +1324,13 @@ function render(){const p=cur(),me=myTurn();saveGame();
  render.lp={};S.ps.forEach(q=>render.lp[q.id]=q.pos);if(!rolling)S.dice.forEach((v,k)=>setDie(k,v));
  $('rnd').textContent='Круг '+S.round+(S.limit?' из '+S.limit:'')+netLabel();$('msg').textContent=S.msg==='Ходит '+p.name||/ на клетке .* Купить за /.test(S.msg)?'':S.msg;{const lg=$('log'),h=S.log.map(t=>`<div>${esc(t)}</div>`).join('');if(lg._h!==h){const st=lg.scrollTop,sh=lg.scrollHeight;lg.innerHTML=h;lg._h=h;if(st>0)lg.scrollTop=st+(lg.scrollHeight-sh)}}
  S.ps.forEach(q=>{if(q._last!==undefined&&q.cash!==q._last){q._d=q.cash-q._last;q._t=Date.now()}q._last=q.cash});clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
- $('players').innerHTML=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><i style="background:${q.col}"></i><b>${esc(q.name)}${q.bot?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${q._t&&Date.now()-q._t<3000?`<b style="color:${q._d>0?'var(--up)':'var(--dn)'};margin-right:6px">${q._d>0?'+':'−'}${fmt(Math.abs(q._d))}</b>`:''}${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${me&&q!==p&&!q.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)?`<div class="trw"><button class="sb alt trb" data-trade="${q.id}" ${tradesLeft()?'':'disabled'}>Предложить сделку</button><span class="trn">${tradeNote()}</span></div>`:''}</div>`).join('');
- $('turnT').textContent='Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
+ $('players').innerHTML=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><i style="background:${q.col}"></i><b>${esc(q.name)}${q.bot?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${q._t&&Date.now()-q._t<3000?`<b style="color:${q._d>0?'var(--up)':'var(--dn)'};margin-right:6px">${q._d>0?'+':'−'}${fmt(Math.abs(q._d))}</b>`:''}${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');
+ $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
- if(p.bot)a='<span class="hint">Бот думает…</span>';
+ if(p.bot)a='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';
  else if(S.phase==='tele'){a='<button class="gold" data-a="telewin">Выбрать клетку</button><button class="alt" data-a="stay">Остаться на месте</button>';hint.push('Можно нажать и на подсвеченную клетку на поле.')}
  else if(S.phase==='audit'){a='<span class="hint" style="font-weight:800;width:100%">На кого сообщить? Он заплатит штраф 15% наличных.</span>'+alive().filter(q=>q!==p).map(q=>`<button data-aud="${q.id}" style="background:${q.col}">${esc(q.name)} · ${fmt(q.cash)}</button>`).join('')}
- else if(S.phase==='offer'){a='<span class="hint">Ждём ответа владельца компании.</span>'}else if(S.phase==='auction'){a='<span class="hint">Идёт аукцион.</span>'}
+ else if(S.phase==='offer'){a='<span class="hint wait">Ждём ответа владельца компании.</span>'}else if(S.phase==='auction'){a='<span class="hint wait">Идёт аукцион.</span>'}
  else if(S.phase==='buy'){const i=S.offer,cost=value(i),lack=cost-p.cash;a=`<button class="gold" data-a="buy" ${lack>0?'disabled':''}>Купить ${esc(cells[i].n.replace('­',''))} за ${fmt(cost)}</button><button class="alt" data-a="skip">Не покупать ${esc(cells[i].n.replace(/­/g,'').split(' (')[0])} (аукцион)</button>`;if(lack>0)hint.push('Не хватает '+fmt(lack)+'. Заложите компании или закройте филиалы в панели «Компании» слева, и кнопка «Купить» станет доступна.');hint.push('Соберите всю отрасль одного цвета: аренда удвоится, и можно будет строить филиалы.')}
  else if(S.phase==='roll'){a='<button class="gold" data-a="roll">Бросить 2 кубика</button>'+(p.jail?'':'<button class="alt" data-a="roll1">Бросить 1 кубик</button>');hint.push('Один кубик: ходите на 1–6 клеток, чтобы точнее попасть в нужную компанию или обойти дорогую чужую. Два кубика: 2–12 клеток.');if(p.jail){a+=`<button class="alt" data-a="bail">Заплатить ${fmt(50)}</button>`;if(p.free)a+='<button class="alt" data-a="card">Карточка выхода</button>'}}
  else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;hint.push('Владельцу придёт предложение продать компанию за полторы цены. Он может согласиться или отказаться.')}
@@ -1260,7 +1344,8 @@ function render(){const p=cur(),me=myTurn();saveGame();
  if(false){$('tab').innerHTML=`<div class="mk"><table><thead><tr><th>Компания</th><th class="r">Акция</th><th class="r">Круг</th><th class="r">У вас</th><th></th></tr></thead><tbody>${OWN.map(i=>{const c=cells[i],pr=S.price[i],ch=(pr/S.prev[i]-1)*100,o=S.own[i];const n=(me?p.sh[i]:0)||0;
   return`<tr><td><span class="dot" style="background:${G[c.g].c}"></span>${esc(c.n.replace('­',''))}${o?` <span class="dot" style="background:${S.ps[o.o].col};border-radius:50%"></span>`:''}</td><td class="r num">${fmt(pr)}</td><td class="r num ${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(1)}%</td><td class="r num">${n||''}</td><td class="r" style="white-space:nowrap"><button class="sb" data-t="${i}" data-n="1" ${canTrade&&p.cash>=pr?'':'disabled'}>+1</button> <button class="sb" data-t="${i}" data-n="10" ${canTrade&&p.cash>=pr*10?'':'disabled'}>+10</button> <button class="sb alt" data-t="${i}" data-n="-${n}" ${canTrade&&n?'':'disabled'}>Продать</button></td></tr>`}).join('')}</tbody></table></div><p class="hint">Цены меняются в конце каждого круга и после новостей. На Старте вы получаете дивиденды: 5% стоимости ваших акций.</p>`}
  else{const mine=OWN.filter(i=>S.own[i]&&S.own[i].o===vw.id);
-  $('tab').innerHTML=(mine.length?`<div class="cl">${mine.map(i=>{const c=cells[i],o=S.own[i];return`<div class="ci${o.m?' mg':''}"><div class="ch"><span><span class="dot" style="background:${G[c.g].c}"></span><b>${esc(c.n.replace('\u00ad',''))}</b>${o.br?' · '+(o.br===5?'штаб-квартира':o.br+' фил.'):''}</span><span class="num">аренда <b>${fmt(rentOfSafe(i))}</b></span></div>${c.rv?`<small style="color:var(--soft)">в жизни ${c.rv}</small>`:''}<div class="cb">${c.t==='p'?`<button class="sb" data-b="${i}" ${canTrade&&canBuild(vw,i)?'':'disabled'}>${S.built&&S.built[i]?'Уже строили в этот ход':'Филиал '+fmt(G[c.g].b)}</button>`:''}${o.br?`<button class="sb alt" data-sb="${i}" ${canTrade?'':'disabled'}>Закрыть филиал</button>`:o.m?`<button class="sb" data-um="${i}" ${canTrade&&vw.cash>=umVal(i)?'':'disabled'}>Выкупить ${fmt(umVal(i))}</button>${vw.cash<umVal(i)?`<span class="umn">Не хватает ${fmt(umVal(i)-vw.cash)}</span>`:''}`:`<button class="sb alt" data-mg="${i}" ${canTrade?'':'disabled'}>Заложить +${fmt(mgVal(i))}</button>`}</div></div>`}).join('')}</div><p class="hint">Филиалы можно открывать, когда у вас вся отрасль одного цвета: не больше одного на компанию за ход.</p>`:'<p class="hint">Пока нет компаний. Покупайте их, когда встаёте на свободную клетку.</p>')}}
+  $('tab').innerHTML=(mine.length?`<div class="cl">${mine.map(i=>{const c=cells[i],o=S.own[i];return`<div class="ci${o.m?' mg':''}"><div class="ch"><span><span class="dot" style="background:${G[c.g].c}"></span><b>${esc(c.n.replace('\u00ad',''))}</b>${o.br?' · '+(o.br===5?'штаб-квартира':o.br+' фил.'):''}</span><span class="num">аренда <b>${fmt(rentOfSafe(i))}</b></span></div>${c.rv?`<small style="color:var(--soft)">в жизни ${c.rv}</small>`:''}<div class="cb">${c.t==='p'?`<button class="sb" data-b="${i}" ${canTrade&&canBuild(vw,i)?'':'disabled'}>${S.built&&S.built[i]?'Уже строили в этот ход':'Филиал '+fmt(G[c.g].b)}</button>`:''}${o.br?`<button class="sb alt" data-sb="${i}" ${canTrade?'':'disabled'}>Закрыть филиал</button>`:o.m?`<button class="sb" data-um="${i}" ${canTrade&&vw.cash>=umVal(i)?'':'disabled'}>Выкупить ${fmt(umVal(i))}</button>${vw.cash<umVal(i)?`<span class="umn">Не хватает ${fmt(umVal(i)-vw.cash)}</span>`:''}`:`<button class="sb alt" data-mg="${i}" ${canTrade?'':'disabled'}>Заложить +${fmt(mgVal(i))}</button>`}</div></div>`}).join('')}</div><p class="hint">Филиалы можно открывать, когда у вас вся отрасль одного цвета: не больше одного на компанию за ход.</p>`:'<p class="hint">Пока нет компаний. Покупайте их, когда встаёте на свободную клетку.</p>')}
+ dockFit()}
 let teleKey='';
 function teleClose(){const m=$('modal');if(m.dataset.kind&&m.dataset.kind.startsWith('tele')){m.dataset.kind='';m.hidden=true}}
 function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'бизнес-карточка',tax:'платёж в казну'};
@@ -1330,7 +1415,7 @@ function resign(id){if(!S||S.over||NET.on&&!NET.host)return;const q=S.ps[id];if(
 function ask(text,hint,yes,run){$('askText').textContent=text;$('askHint').textContent=hint;$('askYes').textContent=yes;$('askov').hidden=false;
  $('askYes').onclick=()=>{$('askov').hidden=true;run()};$('askNo').onclick=()=>{$('askov').hidden=true}}
 function gameBox(){const el=$('gameActs');if(!el)return;let h='';
- if(!S.over){const humans=NET.on?[S.ps[NET.me]].filter(q=>q&&!q.out&&!q.bot):!cur().bot&&!cur().out?[cur()]:S.ps.filter(q=>!q.bot&&!q.out);
+ if(!S.over){const live=q=>q&&!q.out&&!q.bot,one=NET.on?S.ps[NET.me]:live(cur())?cur():S.ps.find(q=>q.id===S.lastHum&&live(q))||S.ps.find(live),humans=live(one)?[one]:[];
   h=humans.map(q=>`<button type="button" class="alt" data-resign="${q.id}">Сдаться${NET.on?'':': '+esc(q.name)}</button>`).join('');
   h+=!NET.on||NET.host?'<button type="button" class="alt" data-end="1">Завершить партию</button>':'<p class="hint">Завершить партию может только ведущий.</p>'}
  if(el._h!==h){el._h=h;el.innerHTML=h}}
@@ -1532,8 +1617,17 @@ function netModal(){if(!NET.on||!S)return;const m=$('modal'),me=NET.me,q=S.ps[me
  if(want){if(want!==NET.mkey){NET.mkey=want;m.dataset.kind=want;draw()}}
  else if(NET.mkey){NET.mkey='';if(m.dataset.kind){m.dataset.kind='';m.hidden=true}}}
 /* чужой ход: кнопки видны, но неактивны */
+function tradeRow(p,q,me){const hide=q===(NET.on?S.ps[NET.me]:p)||q.out,can=me&&!hide&&q!==p&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length);
+ return`<div class="trw${hide?' off':can?'':' dim'}"><button class="sb alt trb" data-trade="${q.id}" ${can&&tradesLeft()?'':'disabled'}>Предложить сделку</button><span class="trn">${can?tradeNote():'Осталось сделок: '+(me?tradesLeft():TRADE_LIMIT)}</span></div>`}
+/* вертикальный телефон с лентой: лист всегда одной высоты, от строки игроков до новостей */
+function dockFit(){const t=document.querySelector('.turn'),ps=$('psum');if(!t)return;
+ if(!(tapeOn()&&TP.matches)){if(t.style.height)t.style.height=t.style.maxHeight='';return}
+ if(!ps||!ps.getClientRects().length||!newsBar.getClientRects().length)return;
+ const h=Math.max(200,Math.round(newsBar.getBoundingClientRect().top-ps.getBoundingClientRect().bottom-scrollY-8))+'px';
+ if(t.style.height!==h){t.style.maxHeight='none';t.style.height=h}}
+addEventListener('resize',()=>{if(S)dockFit()});
 function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('acts');
- if(S.phase==='tele'||S.phase==='audit')a.innerHTML='<span class="hint">Ходит '+esc(p.name)+'…</span>';else a.querySelectorAll('button').forEach(b=>b.disabled=true);
+ if(S.phase==='tele'||S.phase==='audit')a.innerHTML='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';else a.querySelectorAll('button').forEach(b=>b.disabled=true);
  $('hint').textContent='Сейчас ходит '+p.name+'. Ваши кнопки станут активны в ваш ход.'}
 
 /* меню и комната ожидания */
