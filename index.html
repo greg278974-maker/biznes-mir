@@ -145,7 +145,7 @@ input,select{font:inherit;font-size:16px;padding:8px;border-radius:9px;border:1.
 <div class="ov" id="setup"><div class="dlg">
  <h2>Бизнес Мир</h2>
  <button class="alt" id="rulesBtn" type="button" aria-expanded="false" aria-controls="rules">Правила</button>
- <p id="rules"><b>Правила за минуту.</b> Бросайте кубик и покупайте компании. Соперник встал на вашу — платит аренду. Соберите всю отрасль одного цвета, и аренда удвоится, а ещё можно строить филиалы. Перед броском выбирайте: один кубик или два. Владельцу чужой компании без филиалов можно предложить продать её за полторы цены, а он решает, соглашаться ли. Особые клетки: Мальдивы переносят на любую из 12 клеток впереди, «Донос» штрафует выбранного соперника, а налоговая проверка бьёт по самому богатому. Партия 20–30 минут, побеждает самый богатый.</p>
+ <p id="rules"><b>Правила за минуту.</b> Бросайте кубик и покупайте компании. Соперник встал на вашу — платит аренду. Соберите всю отрасль одного цвета, и аренда удвоится, а ещё можно строить филиалы. Перед броском выбирайте: один кубик или два. Владельцу чужой компании без филиалов можно предложить продать её за полторы цены, а он решает, соглашаться ли. Особые клетки: на Мальдивах можно перелететь на одну из 12 случайных клеток поля, «Донос» штрафует выбранного соперника, а налоговая проверка бьёт по самому богатому. Партия 20–30 минут, побеждает самый богатый.</p>
  <div id="slots"></div>
  <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
  <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="12">Быстрая: 12 кругов, ~20 мин</option><option value="18" selected>Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
@@ -478,6 +478,22 @@ button{touch-action:manipulation}
  #psum#psum .pc{padding:2px 6px;gap:0 5px}
  .c.corner b{font-size:min(7px,1.95cqi)!important}
 }
+/* окно перелёта */
+.tp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tp-list .tp{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:62px;padding:6px 8px 6px 10px;text-align:left;background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--g);border-radius:10px;box-shadow:none;font-size:12px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.tp-list .tp b{font-size:13.5px;font-weight:800}.tp-list .tp span{color:var(--soft)}
+.tp-list .tw i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;box-shadow:0 0 0 1.5px #fff}
+.tp-list em{font-style:normal;color:var(--gold);font-size:11px}
+.dlg>.tp-foot{position:sticky;bottom:-20px;z-index:2;margin:10px -20px -20px;padding:10px 20px;background:#0d1a17;border-top:1px solid var(--line)}
+.tp-foot button{flex:1 1 0;min-height:44px}
+@media(max-width:600px){.dlg>.tp-foot{bottom:-16px;margin:8px -16px -16px;padding:8px 16px}}
+@media (orientation:landscape) and (max-height:520px){.tp-list{grid-template-columns:repeat(3,minmax(0,1fr))}.tp-list .tp{min-height:56px}.ov .dlg>.tp-foot button{min-height:44px}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:600px){.tp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* приглашение в комнату */
+.nshare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.nshare button,#netbody .nshare a{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0!important;width:auto!important;padding:6px 8px;font-size:14px;font-weight:700;line-height:1.2;text-align:center;border-radius:10px}
+#netbody .nshare a{color:var(--ink);text-decoration:none;word-break:normal;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+@media (orientation:landscape) and (max-height:520px){.nshare{grid-template-columns:repeat(4,minmax(0,1fr))}.nshare button,#netbody .nshare a{font-size:13px}}
 </style>
 <script src="config.js"></script>
 <script>
@@ -544,14 +560,19 @@ function giveCard(p){if(p.cards.length>=3)return;const k=Object.keys(CARDS)[Math
 function cardCost(p){return Math.max(20,Math.round(p.cash*.1))}
 function useCard(p,k,target){const j=p.cards.indexOf(k);if(j<0)return;const cc=cardCost(p);if(p.cash<cc){log(p.name+': не хватает денег на приём');return}p.cash-=cc;{const a=AN();if(a)a.st[p.id].cards++}SFX.card();log(p.name+' платит '+fmt(cc)+' за приём');p.cards.splice(j,1);if(k==='x2'){p.x2=true;log(p.name+' включает «Двойную аренду»')}if(k==='law'){p.shield=true;log(p.name+' нанимает юриста: следующая аренда бесплатно')}if(k==='frz'){const t=S.ps[target];t.frozen=true;log(p.name+' замораживает '+t.name+': тот пропустит ход')}PICK=null}
 const CASES=[['Венчурные инвестиции: +'+M(150),p=>gain(p,150)],['Штраф регулятора: −'+M(100),p=>pay(p,100)],
-['Деловая встреча в @47',p=>moveTo(p,47)],['Срочный перелёт: можно переместиться на любую из 12 клеток впереди',p=>{S.phase='tele'}],
+['Деловая встреча в @47',p=>moveTo(p,47)],['Срочный перелёт: можно переместиться на любую из 12 клеток впереди',p=>{S.tele=teleAhead(p);S.phase='tele'}],
 ['Хакерская атака: '+M(30)+' за каждый филиал',p=>pay(p,30*brCount(p))],['Краудфандинг: каждый игрок платит вам '+M(30),p=>alive().forEach(q=>{if(q!==p)pay(q,30,p)})],
 ['Инвестор дарит новый приём',p=>giveCard(p)],['Отступите на 3 клетки назад',p=>{p.pos=(p.pos+45)%48;land(p)}],
 ['Бесплатный филиал',p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,100);log('Отрасль не собрана, вместо филиала +'+M(100))}}],
 ['Вернитесь на Старт',p=>moveTo(p,0)],['Презентация в @44',p=>moveTo(p,44)],['Конференция в @46',p=>moveTo(p,46)],['Переговоры в @40',p=>moveTo(p,40)]];
 function richest(){return alive().slice().sort((a,b)=>worth(b)-worth(a))[0]}
 function audit(p,t){const f=Math.max(20,Math.round(t.cash*.15));log(p.name+' сообщает в налоговую про '+t.name+': штраф '+fmt(f));pay(t,f)}
-function teleTargets(p){return Array.from({length:12},(_,k)=>(p.pos+k+1)%48)}
+const teleAhead=p=>Array.from({length:12},(_,k)=>(p.pos+k+1)%48);
+function teleTargets(p){return S.tele||teleAhead(p)}
+/* Мальдивы: 12 случайных клеток всего поля, из них не меньше трёх свободных компаний. Считается только у ведущего */
+function teleRandom(p){const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+ const all=cells.map(c=>c.i).filter(i=>cells[i].t!=='park'&&i!==p.pos),free=mix(all.filter(i=>cells[i].g&&!S.own[i])).slice(0,3);
+ return free.concat(mix(all.filter(i=>!free.includes(i))).slice(0,12-free.length)).sort((a,b)=>(a-p.pos+48)%48-(b-p.pos+48)%48)}
 function teleport(p,i){if(!teleTargets(p).includes(i))return false;if(i<p.pos)passStart(p);p.pos=i;log(p.name+' перемещается на '+cells[i].n);S.phase='end';land(p);if(!['buy','take','tele','audit','auction'].includes(S.phase))afterLand()}
 
 const $=id=>document.getElementById(id);
@@ -675,7 +696,7 @@ function land(p){const i=p.pos,c=cells[i];{const a=AN();if(a)a.land[i]++}
  else if(c.t==='case'){const k=CASES[Math.floor(Math.random()*CASES.length)];log(p.name+': '+k[0].replace(/@(\d+)/,(m,x)=>cells[+x].n));k[1](p)}
  else if(c.t==='gojail'){S.phase='audit';log(p.name+' может сообщить в налоговую на соперника')}
  else if(c.t==='jail'){const r=richest();const f=Math.round(r.cash*.1);log('Налоговая проверка у самого богатого: '+r.name+' платит '+fmt(f));pay(r,f)}
- else if(c.t==='park'){S.phase='tele';log(p.name+' на Мальдивах: можно переместиться на любую из 12 клеток впереди')}
+ else if(c.t==='park'){S.tele=teleRandom(p);S.phase='tele';log(p.name+' на Мальдивах: можно переместиться на одну из 12 случайных клеток')}
  else log(p.name+': '+c.n)}
 function afterLand(){const p=cur();S.offer=null;S.phase=(S.again&&!p.jail&&!p.out)?'roll':'end';if(S.phase==='roll')S.msg+=' Дубль, бросайте ещё раз.'}
 let rolling=false;const DROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]},dang=[[0,0],[0,0]];
@@ -845,7 +866,7 @@ MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
 function buildBoard(){$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div>`;
- placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки: 12 впереди';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
+ placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
 const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function sndLabel(){const b=document.getElementById('sndBtn');if(!b)return;b.setAttribute('aria-label','Звук: '+(snd?'вкл':'выкл'));
  if(matchMedia('(max-width:600px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
@@ -856,7 +877,7 @@ const AB={'Starbucks':'SBX','McDonald’s':'MCD','Airbnb':'ABN','Pepsi':'PEP','N
 if(PUBLIC_NAMES)Object.values(PUB).forEach(([n,t])=>AB[n]=t);
 const CORNER={go:{n:'Старт',s:'+$200 000 за круг',r:'За каждый проход: $200 000 и новый приём (не больше трёх).'},
  jail:{n:'Проверка',s:'богатый платит 10%',r:'Самый богатый платит 10% наличных. Арест за три дубля: выход по дублю или за $50 000.'},
- park:{n:'Мальдивы',s:'перелёт до 12 клеток',r:'Перелёт на любую из 12 клеток впереди. Можно и остаться.'},
+ park:{n:'Мальдивы',s:'12 клеток на выбор',r:'Перелёт на одну из 12 случайных клеток поля. Можно и остаться.'},
  gojail:{n:'Донос',s:'сопернику −15%',r:'Выберите соперника: штраф 15% наличных, минимум $20 000.'}};
 const ICON={go:'<path d="M20 12H5M11 5l-7 7 7 7"/>',
  jail:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
@@ -921,14 +942,14 @@ function render(){const p=cur(),me=myTurn();saveGame();
  $('turnT').textContent='Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);playersBar(p);
  let a='';const hint=[];
  if(p.bot)a='<span class="hint">Бот думает…</span>';
- else if(S.phase==='tele'){a='<span class="hint" style="font-weight:800">Нажмите на подсвеченную клетку (до 12 шагов вперёд), чтобы туда переместиться.</span><button class="alt" data-a="stay">Остаться</button>';hint.push('Совет: свободная компания, которую можно купить, или клетка рядом с вашей отраслью.')}
+ else if(S.phase==='tele'){a='<button class="gold" data-a="telewin">Выбрать клетку</button><button class="alt" data-a="stay">Остаться на месте</button>';hint.push('Можно нажать и на подсвеченную клетку на поле.')}
  else if(S.phase==='audit'){a='<span class="hint" style="font-weight:800;width:100%">На кого сообщить? Он заплатит штраф 15% наличных.</span>'+alive().filter(q=>q!==p).map(q=>`<button data-aud="${q.id}" style="background:${q.col}">${esc(q.name)} · ${fmt(q.cash)}</button>`).join('')}
  else if(S.phase==='offer'){a='<span class="hint">Ждём ответа владельца компании.</span>'}else if(S.phase==='auction'){a='<span class="hint">Идёт аукцион.</span>'}
  else if(S.phase==='buy'){const i=S.offer,cost=value(i),lack=cost-p.cash;a=`<button class="gold" data-a="buy" ${lack>0?'disabled':''}>Купить ${esc(cells[i].n.replace('­',''))} за ${fmt(cost)}</button><button class="alt" data-a="skip">Не покупать ${esc(cells[i].n.replace(/­/g,'').split(' (')[0])} (аукцион)</button>`;if(lack>0)hint.push('Не хватает '+fmt(lack)+'. Заложите компании или закройте филиалы в панели «Компании» слева, и кнопка «Купить» станет доступна.');hint.push('Соберите всю отрасль одного цвета: аренда удвоится, и можно будет строить филиалы.')}
  else if(S.phase==='roll'){a='<button class="gold" data-a="roll">Бросить 2 кубика</button>'+(p.jail?'':'<button class="alt" data-a="roll1">Бросить 1 кубик</button>');hint.push('Один кубик: ходите на 1–6 клеток, чтобы точнее попасть в нужную компанию или обойти дорогую чужую. Два кубика: 2–12 клеток.');if(p.jail){a+=`<button class="alt" data-a="bail">Заплатить ${fmt(50)}</button>`;if(p.free)a+='<button class="alt" data-a="card">Карточка выхода</button>'}}
  else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;hint.push('Владельцу придёт предложение продать компанию за полторы цены. Он может согласиться или отказаться.')}
  else{a='<button class="gold" data-a="end">Завершить ход</button>';hint.push('Если у вас вся отрасль одного цвета, стройте филиалы в блоке «Компании игрока». Потом завершите ход.')}
- $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');netActs(p);
+ $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');netActs(p);teleSync();
  const canTrade=me&&(S.phase==='buy'||S.phase==='roll'||S.phase==='end');
  $('wk').innerHTML=WEEK.map(([i,pc,t])=>`<div style="display:flex;gap:8px;margin:6px 0;align-items:baseline"><b class="num" style="color:${pc>0?'var(--up)':'var(--dn)'};min-width:66px">${pc>0?'▲ +':'▼ −'}${Math.abs(pc)}%</b><span style="font-size:13.5px">${esc(t.split(PUBLIC_NAMES?'@CO':cells[i].rn).join(cells[i].n))}</span></div>`).join('');
  if(!p.bot)S.lastHum=p.id;const vw=NET.on?S.ps[NET.me]:!p.bot?p:(S.ps.find(q=>q.id===S.lastHum&&!q.out)||S.ps.find(q=>!q.bot&&!q.out)||p);$('compT').textContent='Компании: '+vw.name;$('cardT').textContent='Приёмы: '+vw.name;
@@ -938,6 +959,20 @@ function render(){const p=cur(),me=myTurn();saveGame();
   return`<tr><td><span class="dot" style="background:${G[c.g].c}"></span>${esc(c.n.replace('­',''))}${o?` <span class="dot" style="background:${S.ps[o.o].col};border-radius:50%"></span>`:''}</td><td class="r num">${fmt(pr)}</td><td class="r num ${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(1)}%</td><td class="r num">${n||''}</td><td class="r" style="white-space:nowrap"><button class="sb" data-t="${i}" data-n="1" ${canTrade&&p.cash>=pr?'':'disabled'}>+1</button> <button class="sb" data-t="${i}" data-n="10" ${canTrade&&p.cash>=pr*10?'':'disabled'}>+10</button> <button class="sb alt" data-t="${i}" data-n="-${n}" ${canTrade&&n?'':'disabled'}>Продать</button></td></tr>`}).join('')}</tbody></table></div><p class="hint">Цены меняются в конце каждого круга и после новостей. На Старте вы получаете дивиденды: 5% стоимости ваших акций.</p>`}
  else{const mine=OWN.filter(i=>S.own[i]&&S.own[i].o===vw.id);
   $('tab').innerHTML=(mine.length?`<div class="cl">${mine.map(i=>{const c=cells[i],o=S.own[i];return`<div class="ci${o.m?' mg':''}"><div class="ch"><span><span class="dot" style="background:${G[c.g].c}"></span><b>${esc(c.n.replace('\u00ad',''))}</b>${o.br?' · '+(o.br===5?'штаб-квартира':o.br+' фил.'):''}</span><span class="num">аренда <b>${fmt(rentOfSafe(i))}</b></span></div>${c.rv?`<small style="color:var(--soft)">в жизни ${c.rv}</small>`:''}<div class="cb">${c.t==='p'?`<button class="sb" data-b="${i}" ${canTrade&&canBuild(vw,i)?'':'disabled'}>${S.built&&S.built[i]?'Уже строили в этот ход':'Филиал '+fmt(G[c.g].b)}</button>`:''}${o.br?`<button class="sb alt" data-sb="${i}" ${canTrade?'':'disabled'}>Закрыть филиал</button>`:o.m?`<button class="sb" data-um="${i}" ${canTrade&&vw.cash>=umVal(i)?'':'disabled'}>Выкупить ${fmt(umVal(i))}</button>`:`<button class="sb alt" data-mg="${i}" ${canTrade?'':'disabled'}>Заложить +${fmt(mgVal(i))}</button>`}</div></div>`}).join('')}</div><p class="hint">Филиалы можно открывать, когда у вас вся отрасль одного цвета: не больше одного на компанию за ход.</p>`:'<p class="hint">Пока нет компаний. Покупайте их, когда встаёте на свободную клетку.</p>')}}
+let teleKey='';
+function teleClose(){const m=$('modal');if(m.dataset.kind&&m.dataset.kind.startsWith('tele')){m.dataset.kind='';m.hidden=true}}
+function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'бизнес-карточка',tax:'платёж в казну'};
+ const items=teleTargets(p).map(i=>{const c=cells[i],o=S.own[i],name=CORNER[c.t]?CORNER[c.t].n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.n.replace(/\u00ad/g,'');
+  let info=CORNER[c.t]?CORNER[c.t].s:kinds[c.t]||'',who='';
+  if(c.g){info=o?(o.o===p.id?'цена ':'аренда ')+fmt(o.o===p.id?value(i):o.m?0:rentOfSafe(i)):'цена '+fmt(value(i));
+   who=o?`<i style="background:${S.ps[o.o].col}"></i>${o.o===p.id?'ваша':esc(S.ps[o.o].name)}${o.m?' · залог':''}${o.br?' · '+(o.br===5?'штаб-квартира':'филиалов: '+o.br):''}`:'свободна'}
+  return`<button class="tp" data-tp="${i}" style="--g:${c.g&&G[c.g]?G[c.g].c:'var(--gold)'}"><b>${esc(name)}</b><span>${esc(info)}</span>${who?`<span class="tw">${who}</span>`:''}${i<p.pos?'<em>через Старт: +$200 000</em>':''}</button>`}).join('');
+ $('mbody').innerHTML=`<h2>Куда летим, ${esc(p.name)}?</h2><div class="tp-list">${items}</div><div class="acts tp-foot"><button class="gold" id="tpStay">Остаться на месте</button><button class="alt" id="tpField">Посмотреть поле</button></div>`;
+ const m=$('modal');if(!m.dataset.kind||!NET.on)m.dataset.kind='tele';m.hidden=false;m.querySelector('.dlg').scrollTop=0;
+ $('mbody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{if(!rolling)dispatch({t:'tele',i:+b.dataset.tp})});
+ $('tpStay').onclick=()=>dispatch({t:'stay'});$('tpField').onclick=()=>{m.hidden=true}}
+/* без сети окно открывается один раз на каждый перелёт; по сети им управляет netModal */
+function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}
 function rentOfSafe(i){const c=cells[i];return c.t==='ut'?rentOf(i,7):rentOf(i,0)}
 function card(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
  if(c.g){const o=S.own[i],g=G[c.g];h+=`<p>Отрасль: <b>${g.n}</b>.${c.rv?` В жизни: <b>${c.rv}</b>.`:''}${factor(i)!==1?` Курс из-за новостей: <b class="num" style="color:${factor(i)>1?'var(--up)':'var(--dn)'}">${factor(i)>1?'+':'−'}${Math.round(Math.abs(factor(i)-1)*100)}%</b>, это меняет цену и аренду.`:''}</p><p>Стоимость компании: <b class="num">${fmt(value(i))}</b>. Владелец: <b>${o?esc(S.ps[o.o].name):'никто'}</b>.</p>`;
@@ -985,8 +1020,8 @@ function apply(a){
  }
  const p=cur();
  switch(a.t){
-  case'tele':if(teleport(p,a.i)===false)return;if(alive().length<2)return over();return render();
-  case'stay':if(S.phase==='tele'){log(p.name+' остаётся на Мальдивах');afterLand()}break;
+  case'tele':if(!teleTargets(p).includes(a.i)||S.phase!=='tele')return;teleClose();teleport(p,a.i);if(alive().length<2)return over();return render();
+  case'stay':if(S.phase==='tele'){teleClose();log(p.name+' остаётся на Мальдивах');afterLand()}break;
   case'audit':if(S.phase==='audit'){audit(p,S.ps[a.id]);afterLand()}break;
   case'take':take(true);break;
   case'notake':take(false);break;
@@ -1156,6 +1191,7 @@ function netModal(){if(!NET.on||!S)return;const m=$('modal'),me=NET.me,q=S.ps[me
  else if(S.phase==='auction'&&S.au&&S.au.cur!==undefined){const A=S.au;want='au:'+[A.i,A.bid,A.cur,A.lead,A.feed.length];draw=auDraw}
  else if(S.phase==='offer'){if(S.trq){if(S.trq.to===me){want='trq:'+JSON.stringify(S.trq);draw=()=>tradeAsk(S.ps[S.trq.from],q,S.trq.T)}}
    else if(S.own[S.offer]&&S.own[S.offer].o===me){want='offer:'+S.offer+':'+S.tk;draw=askOwner}}
+ else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
  if(want){if(want!==NET.mkey){NET.mkey=want;m.dataset.kind=want;draw()}}
  else if(NET.mkey){NET.mkey='';if(m.dataset.kind){m.dataset.kind='';m.hidden=true}}}
 /* чужой ход: кнопки видны, но неактивны */
@@ -1198,15 +1234,32 @@ async function netJoin(){const btn=$('netFind'),code=$('netCode').value.trim().t
   if(room.state&&!room.seats.list.some(x=>x&&x.token===token))throw new Error('партия в этой комнате уже началась');
   Object.assign(NET,{on:true,host:false,code,token,t,me:null,ver:0,status:'подключение'});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver});netRoom(room)}
  catch(e){btn.disabled=false;netError('Не получилось: '+e.message)}}
+const netLink=()=>location.href.split(/[?#]/)[0]+'?room='+NET.code+(netIsLocal()?'&local':'');
+const netInvite=()=>'Играем в Бизнес Мир. Код комнаты: '+NET.code;
+/* копирование: буфер обмена, а где его нет, временное поле и execCommand */
+async function netCopyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){}
+ const i=document.createElement('input');i.value=text;i.readOnly=true;i.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(i);i.select();i.setSelectionRange(0,text.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}i.remove();return ok}
+/* надпись «скопирована» держится 2 секунды и переживает перерисовку комнаты */
+let netCopied={id:'',until:0};
+function netShareLabels(){for(const[id,text]of[['netShare','Поделиться'],['netCopy','Скопировать ссылку']]){const b=$(id);if(b)b.textContent=netCopied.id===id&&Date.now()<netCopied.until?'Ссылка скопирована':text}}
+async function netCopyLink(id){if(!await netCopyText(netLink()))return netError('Не удалось скопировать. Выделите ссылку ниже и скопируйте вручную.');
+ netCopied={id,until:Date.now()+2000};netShareLabels();setTimeout(netShareLabels,2050)}
+async function netShare(){if(!navigator.share)return netCopyLink('netShare');
+ try{await navigator.share({text:netInvite(),url:netLink()})}catch(e){if(!e||e.name!=='AbortError')netCopyLink('netShare')}}
+function netShareHtml(){const link=netLink(),u=encodeURIComponent(link),t=encodeURIComponent(netInvite());
+ return`<div class="nshare"><button class="gold" id="netShare">Поделиться</button><button class="alt" id="netCopy">Скопировать ссылку</button><a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a></div>`}
 function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.findIndex(x=>x&&x.token===NET.token),typed=$('netSeatName')?$('netSeatName').value:netSavedName();
- const link=location.href.split(/[?#]/)[0]+'?room='+NET.code+(netIsLocal()?'&local':'');
+ const link=netLink();
  netOpen(`<h2>Комната <span id="netRoomCode">${esc(NET.code)}</span></h2>
+ ${netShareHtml()}
  <p class="hint">Код или ссылка для остальных: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
  ${NET.host?'':`<label class="nl">Ваше имя<input id="netSeatName" maxlength="18" placeholder="Игрок" value="${esc(typed)}"></label>`}
  <div id="netSeats">${L.map((s,k)=>`<div class="ns"><i style="background:${PC[k]}"></i><span>${s?esc(s.name)+(k===mine?' (вы)':k===0?' (ведущий)':''):'свободно'}</span>${!s&&!NET.host?`<button class="sb" data-seat="${k}">${mine<0?'Занять':'Пересесть'}</button>`:''}</div>`).join('')}</div>
  ${NET.host?`<p class="hint">Партию считает ваше устройство: не закрывайте и не сворачивайте вкладку. ${NET.seats.bots?'Свободные места займут боты.':''}</p><button class="gold" id="netStart">Начать игру</button>`:`<p class="hint">${mine<0?'Выберите свободное место.':'Место занято за вами. Ждём, пока ведущий начнёт.'}</p>`}
  <p class="hint" id="netErr"></p><p class="hint">Связь: <span id="netStat">${esc(NET.status)}</span></p><button class="alt" id="netBack">Выйти из комнаты</button>`);
  $('netBack').onclick=netLeave;if($('netStart'))$('netStart').onclick=netStart;
+ $('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
  $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{const name=$('netSeatName').value.trim().slice(0,18);if(name)netKeepName(name);b.disabled=true;
   NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,token:NET.token}).catch(e=>netError('Не получилось: '+e.message))})}
 function netStart(){const L=NET.seats.list,ps=[],used=new Set();
@@ -1255,6 +1308,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))retur
  if(!myTurn())return;
  const d=b.dataset,a=d.a;
  if(a==='unpick'){PICK=null;return render()}
+ if(a==='telewin')return teleUI();
  if(d.use==='frz'){PICK='frz';return render()}
  if(d.trade)return tradeUI(p,S.ps[+d.trade]);
  if(a==='roll'||a==='roll1'){b.disabled=true;return dispatch({t:'roll',one:a==='roll1'})}
