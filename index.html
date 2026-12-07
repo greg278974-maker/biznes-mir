@@ -59,7 +59,7 @@ button:disabled{opacity:.35;cursor:default}button:focus-visible,select:focus-vis
 .debt-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .debt-row button{white-space:nowrap}
 
-.trb{grid-column:1/-1;justify-self:start;margin-top:6px;padding:4px 12px!important;font-size:12px!important}
+.trw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}.trb{padding:4px 12px!important;font-size:12px!important}.trn{font-size:12px;font-weight:600;color:var(--soft);margin:3px 0}.trw .trn{margin:0}
 .tr-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .tr-col h3{font-size:14px;margin:0 0 6px;color:var(--gold)}
 .tr-it{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
@@ -145,7 +145,7 @@ input,select{font:inherit;font-size:16px;padding:8px;border-radius:9px;border:1.
 <div class="ov" id="setup"><div class="dlg">
  <h2>Бизнес Мир</h2>
  <button class="alt" id="rulesBtn" type="button" aria-expanded="false" aria-controls="rules">Правила</button>
- <p id="rules"><b>Правила за минуту.</b> Бросайте кубик и покупайте компании. Соперник встал на вашу — платит аренду. Соберите всю отрасль одного цвета, и аренда удвоится, а ещё можно строить филиалы. Перед броском выбирайте: один кубик или два. Владельцу чужой компании без филиалов можно предложить продать её за полторы цены, а он решает, соглашаться ли. Особые клетки: на Мальдивах можно перелететь на одну из 12 случайных клеток поля, «Донос» штрафует выбранного соперника, а налоговая проверка бьёт по самому богатому. Партия 20–30 минут, побеждает самый богатый. Каждые 6 кругов одна компания может уйти с рынка: владелец получает её стоимость, а на клетке появляется новая компания той же отрасли.</p>
+ <p id="rules"><b>Правила за минуту.</b> Бросайте кубик и покупайте компании. Соперник встал на вашу — платит аренду. Соберите всю отрасль одного цвета, и аренда удвоится, а ещё можно строить филиалы. Перед броском выбирайте: один кубик или два. Владельцу чужой компании без филиалов можно предложить продать её за полторы цены, а он решает, соглашаться ли. Особые клетки: на Мальдивах можно перелететь на одну из 12 случайных клеток поля, «Донос» штрафует выбранного соперника, а налоговая проверка бьёт по самому богатому. Партия 20–30 минут, побеждает самый богатый. Каждые 6 кругов одна компания может уйти с рынка: владелец получает её стоимость, а на клетке появляется новая компания той же отрасли. Предлагать сделки можно не больше двух раз за свой ход.</p>
  <div id="slots"></div>
  <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
  <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="12">Быстрая: 12 кругов, ~20 мин</option><option value="18" selected>Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
@@ -628,6 +628,8 @@ const PUB={
 const ROTATE_EVERY=6,ROTATE_COUNT=1,ROTATE_PRICE_VAR=0.1;
 /* как часто меняется новость в строке на вкладке «Компании» (телефон в вертикали) */
 const NEWS_ROTATE_MS=4500;
+/* сколько предложений сделки игрок может отправить за свой ход */
+const TRADE_LIMIT=2;
 {
 let snd=true;try{snd=localStorage.getItem('bm-snd')!=='0'}catch(e){}
 let AC=null;function tone(f,d,t,v,dl){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;const st=AC.currentTime+(dl||0);g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(v||.08,st+.012);g.gain.exponentialRampToValueAtTime(.0001,st+d);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+d+.03)}catch(e){}}
@@ -928,7 +930,7 @@ function tradeUI(p,q,T){T=T||{a:[],b:[],ma:0,mb:0};// a: companies q gives? -> k
  const it=(i,owner,arr,key)=>{const ok=tradable(owner,i),c=cells[i];return`<label class="tr-it${ok?'':' dis'}"><input type="checkbox" data-k="${key}" value="${i}" ${arr.includes(i)?'checked':''} ${ok?'':'disabled'}><span class="dot" style="background:${G[c.g].c}"></span>${esc(c.n.replace('­',''))}${S.own[i].m?' (залог)':''}<small>${ok?fmt(coVal(i)):'филиалы'}</small></label>`};
  $('mbody').innerHTML=`<h2>Сделка с ${esc(q.name)}</h2><div class="tr-cols"><div class="tr-col"><h3>Вы отдаёте</h3>${myC.map(i=>it(i,p,T.b,'b')).join('')||'<p class="hint">Компаний нет</p>'}<div class="tr-money">Деньги: $<input type="number" min="0" step="10" id="trMb" value="${T.mb}"> тыс.</div></div>
  <div class="tr-col"><h3>Вы получаете</h3>${thC.map(i=>it(i,q,T.a,'a')).join('')||'<p class="hint">Компаний нет</p>'}<div class="tr-money">Деньги: $<input type="number" min="0" step="10" id="trMa" value="${T.ma}"> тыс.</div></div></div>
- <p class="tr-sum" id="trSum"></p><p class="hint" id="trRes" style="color:var(--gold)">${esc(T.msg||'')}</p><div class="acts" style="margin-top:10px"><button class="gold" id="trGo">Предложить</button><button class="alt" id="trX">Отмена</button></div><p class="hint">Компании из отрасли, где открыты филиалы, обменивать нельзя: сначала закройте филиалы.</p>`;
+ <p class="tr-sum" id="trSum"></p><p class="hint" id="trRes" style="color:var(--gold)">${esc(T.msg||'')}</p><p class="trn">${tradeNote()}</p><div class="acts" style="margin-top:10px"><button class="gold" id="trGo" ${tradesLeft()?'':'disabled'}>Предложить</button><button class="alt" id="trX">Отмена</button></div><p class="hint">Компании из отрасли, где открыты филиалы, обменивать нельзя: сначала закройте филиалы.</p>`;
  $('modal').dataset.kind='';$('modal').hidden=false;
  const read=()=>{T.a=[...$('mbody').querySelectorAll('[data-k=a]:checked')].map(x=>+x.value);T.b=[...$('mbody').querySelectorAll('[data-k=b]:checked')].map(x=>+x.value);T.ma=Math.max(0,Math.round((+$('trMa').value||0)/10)*10);T.mb=Math.max(0,Math.round((+$('trMb').value||0)/10)*10);
   const g=T.b.reduce((s,i)=>s+coVal(i),0)+T.mb,r=T.a.reduce((s,i)=>s+coVal(i),0)+T.ma;$('trSum').textContent='По ценам банка: отдаёте '+fmt(g)+', получаете '+fmt(r)+'.'};
@@ -939,12 +941,17 @@ function tradeUI(p,q,T){T=T||{a:[],b:[],ma:0,mb:0};// a: companies q gives? -> k
   if(NET.on&&!NET.host){dispatch(send);if(q.bot){NET.pend={q:q.id,T};$('trRes').textContent='Ждём ответа…';$('trGo').disabled=true}else $('modal').hidden=true;return}
   const r=dispatch(send);
   if(r&&(r.ok||r.pending&&NET.on))$('modal').hidden=true;else if(r&&r.msg){T.msg=r.msg;tradeUI(p,q,T)}}}
+const tradesLeft=()=>Math.max(0,TRADE_LIMIT-(S.trades||0));
+const tradeNote=()=>tradesLeft()?'Осталось сделок: '+tradesLeft():'Сделок в этот ход: '+TRADE_LIMIT+' из '+TRADE_LIMIT;
 function proposeTrade(a){const p=cur(),q=S.ps[a.to],T=a.T;
+ /* проверка здесь, а не только на кнопке: сюда же приходят действия гостей по сети */
+ if(!tradesLeft()){const r={ok:false,msg:tradeNote()};if(NET.on)S.trRes={n:((S.trRes&&S.trRes.n)||0)+1,to:p.id,ok:false,msg:r.msg};render();return r}
+ S.trades=(S.trades||0)+1;
  log(p.name+' предлагает сделку '+q.name);
  const note=r=>{if(NET.on)S.trRes={n:((S.trRes&&S.trRes.n)||0)+1,to:p.id,ok:r.ok,msg:r.msg||''};return r};
  if(q.bot){const j=botJudge(q,p,T);if(j.ok){doTrade(p,q,T);const r=note({ok:true});render();return r}
-  log(q.name+' отклоняет сделку');SFX.pay();const r=note({ok:false,msg:q.name+(j.why?': '+j.why:' отказывается.'+(j.need>0&&j.need<=p.cash-T.mb?' Согласится, если добавите ещё '+fmt(j.need)+'.':' Нужно предложить больше.'))});if(NET.on)render();return r}
- S.trq={from:p.id,to:q.id,T};if(NET.on){S.phase0=S.phase;S.phase='offer';render()}tradeAsk(p,q,T);return{pending:true}}
+  log(q.name+' отклоняет сделку');SFX.pay();const r=note({ok:false,msg:q.name+(j.why?': '+j.why:' отказывается.'+(j.need>0&&j.need<=p.cash-T.mb?' Согласится, если добавите ещё '+fmt(j.need)+'.':' Нужно предложить больше.'))});render();return r}
+ S.trq={from:p.id,to:q.id,T};if(NET.on){S.phase0=S.phase;S.phase='offer'}render();tradeAsk(p,q,T);return{pending:true}}
 function tradeAnswer(ok){const Q=S.trq;if(!Q)return;delete S.trq;const p=S.ps[Q.from],q=S.ps[Q.to],T=Q.T;if(!NET.on||Q.to===NET.me)$('modal').hidden=true;
  if(ok){if(T.mb>p.cash||T.ma>q.cash||!T.a.every(i=>tradable(q,i))||!T.b.every(i=>tradable(p,i))){log('Сделка сорвалась: не хватает денег')}else doTrade(p,q,T)}else log(q.name+' отклоняет сделку');
  if(S.phase0){S.phase=S.phase0;delete S.phase0}
@@ -955,11 +962,11 @@ function tradeAsk(p,q,T){if(NET.on&&q.id!==NET.me)return;const d=tradeDesc(T);
  $('modal').hidden=false;$('taOk').onclick=()=>dispatch({t:'tradeAns',ok:true});$('taNo').onclick=()=>dispatch({t:'tradeAns',ok:false})}
 function doTrade(p,q,T){T.a.forEach(i=>{S.own[i].o=p.id});T.b.forEach(i=>{S.own[i].o=q.id});p.cash+=T.ma-T.mb;q.cash+=T.mb-T.ma;const d=tradeDesc(T);log('Сделка: '+p.name+' отдаёт '+d.g+', '+q.name+' отдаёт '+d.r);
  if(!p.bot||!q.bot)SFX.deal();const a=AN();if(a){a.st[p.id].trades=(a.st[p.id].trades||0)+1;a.st[q.id].trades=(a.st[q.id].trades||0)+1;a.tr=a.tr||[];a.tr.push([S.round,p.id,q.id,T.b,T.a,T.mb,T.ma])}}
-function botOffer(b){if(S.lastTr&&S.lastTr[b.id]>=S.round-2)return false;
+function botOffer(b){if(!tradesLeft()||S.lastTr&&S.lastTr[b.id]>=S.round-2)return false;
  for(const g of Object.keys(G)){const grp=cells.filter(x=>x.g===g);const mine=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===b.id);if(mine.length!==grp.length-1)continue;
   const miss=grp.find(x=>!S.own[x.i]||S.own[x.i].o!==b.id);if(!S.own[miss.i])continue;const ow=S.ps[S.own[miss.i].o];if(ow.bot||ow.out||!tradable(ow,miss.i))continue;
   const price=Math.round(coVal(miss.i)*(1.35+Math.random()*.4)/10)*10;if(b.cash-price<250)continue;
-  S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};render();
+  S.trades=(S.trades||0)+1;S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};render();
   tradeAsk(b,ow,T);return true}
  return false}
 function canBuild(p,i){const o=S.own[i],c=cells[i];return o&&o.o===p.id&&c.t==='p'&&o.br<5&&groupOwned(p,c.g)&&!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].m)&&!(S.built&&S.built[i])&&p.cash>=G[c.g].b}
@@ -972,7 +979,7 @@ function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.
 function nextTurn(){S.again=false;S.dbl=0;const prev=S.turn;do S.turn=(S.turn+1)%S.ps.length;while(S.ps[S.turn].out);
  if(S.turn<=prev){anSnap();S.round++;if(S.round%3===0)anArchive(false);if(S.limit&&S.round>S.limit)return over();if((S.round-1)%ROTATE_EVERY===0&&alive().length>1)rotateRound()}
  if(alive().length<2)return over();const np=S.ps[S.turn];if(np.frozen){np.frozen=false;log(np.name+' заморожен и пропускает ход');return nextTurn()}S.phase='roll';startTurn()}
-function startTurn(){const p=cur();p.x2=false;S.built={};if(alive().length<2)return over();if(S.ps.some(q=>!q.bot)&&!S.ps.some(q=>!q.bot&&!q.out))return over();if(p.out)return nextTurn();if(!S.msg.startsWith(p.name))S.msg='Ходит '+p.name;render();if(p.bot)setTimeout(botAct,750)}
+function startTurn(){const p=cur();p.x2=false;S.built={};S.trades=0;if(alive().length<2)return over();if(S.ps.some(q=>!q.bot)&&!S.ps.some(q=>!q.bot&&!q.out))return over();if(p.out)return nextTurn();if(!S.msg.startsWith(p.name))S.msg='Ходит '+p.name;render();if(p.bot)setTimeout(botAct,750)}
 
 /* bots */
 function botAct(){if(!S||S.phase==='offer'||S.phase==='auction'||(S.debts&&S.debts.length))return;const p=cur();if(!p||!p.bot||rolling)return;
@@ -1127,8 +1134,8 @@ function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  if(c.g){const ow=o?S.ps[o.o]:null;
   h+=`<div class="t">${esc(c.n.replace(/­/g,''))} <small class="own-l">${ow?esc(ow.name)+(o.m?' (залог)':''):'свободна'}${c.rv?' · '+esc(c.rv):''}</small></div><div class="g"><span>Цена<b>${fmt(value(i))}</b></span><span>Аренда<b>${o&&o.m?'в залоге':fmt(rentFree(i,p))}</b></span><span>Филиалы<b>${o?o.br:0}</b></span></div>`;
   const bt=[];
-  if(o&&myTurn()&&o.o!==p.id&&!ow.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length))bt.push(`<button class="alt" data-act="trade" data-pl="${o.o}">Предложить сделку</button>`);
-  if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+h.slice(h.indexOf('<div class="t">'))}}
+  if(o&&myTurn()&&o.o!==p.id&&!ow.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length))bt.push(`<button class="alt" data-act="trade" data-pl="${o.o}" ${tradesLeft()?'':'disabled'}>Предложить сделку</button>`);
+  if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+`<div class="trn">${tradeNote()}</div>`+h.slice(h.indexOf('<div class="t">'))}}
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
  if(tapeOn()&&!view&&S.msg&&S.msg!=='Ходит '+p.name&&!/ на клетке .* Купить за /.test(S.msg))h+=`<div class="ev">${esc(S.msg)}</div>`;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(mobSel!==null)$('c'+i).classList.add('sel');
@@ -1191,7 +1198,7 @@ function render(){const p=cur(),me=myTurn();saveGame();
  render.lp={};S.ps.forEach(q=>render.lp[q.id]=q.pos);if(!rolling)S.dice.forEach((v,k)=>setDie(k,v));
  $('rnd').textContent='Круг '+S.round+(S.limit?' из '+S.limit:'')+netLabel();$('msg').textContent=S.msg==='Ходит '+p.name||/ на клетке .* Купить за /.test(S.msg)?'':S.msg;{const lg=$('log'),h=S.log.map(t=>`<div>${esc(t)}</div>`).join('');if(lg._h!==h){const st=lg.scrollTop,sh=lg.scrollHeight;lg.innerHTML=h;lg._h=h;if(st>0)lg.scrollTop=st+(lg.scrollHeight-sh)}}
  S.ps.forEach(q=>{if(q._last!==undefined&&q.cash!==q._last){q._d=q.cash-q._last;q._t=Date.now()}q._last=q.cash});clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
- $('players').innerHTML=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><i style="background:${q.col}"></i><b>${esc(q.name)}${q.bot?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${q._t&&Date.now()-q._t<3000?`<b style="color:${q._d>0?'var(--up)':'var(--dn)'};margin-right:6px">${q._d>0?'+':'−'}${fmt(Math.abs(q._d))}</b>`:''}${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${me&&q!==p&&!q.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)?`<button class="sb alt trb" data-trade="${q.id}">Предложить сделку</button>`:''}</div>`).join('');
+ $('players').innerHTML=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><i style="background:${q.col}"></i><b>${esc(q.name)}${q.bot?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${q._t&&Date.now()-q._t<3000?`<b style="color:${q._d>0?'var(--up)':'var(--dn)'};margin-right:6px">${q._d>0?'+':'−'}${fmt(Math.abs(q._d))}</b>`:''}${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${me&&q!==p&&!q.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)?`<div class="trw"><button class="sb alt trb" data-trade="${q.id}" ${tradesLeft()?'':'disabled'}>Предложить сделку</button><span class="trn">${tradeNote()}</span></div>`:''}</div>`).join('');
  $('turnT').textContent='Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
  if(p.bot)a='<span class="hint">Бот думает…</span>';
@@ -1234,7 +1241,8 @@ function card(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n
   if(c.t==='ut')h+=`<p class="hint">Аренда: сумма кубиков ×4, если у владельца одна компания из ${cells[33].n}, ${cells[22].n} и ${cells[14].n}, ×7 за две и ×12 за все три. Умножается на курс.</p>`}
  else h+=`<p>${CORNER[c.t]?CORNER[c.t].r:{news:'Случайное событие: деньги, штрафы или новый приём.',case:'Случайное событие для вашего бизнеса.',tax:'Обязательный платёж '+(c.amt?fmt(c.amt):'')}[c.t]}</p>`;
  const canBuyHere=S&&S.phase==='buy'&&S.offer===i&&myTurn();$('modal').dataset.kind='';$('mbody').innerHTML=h+'<div class="dfoot">'+(canBuyHere?`<button class="gold" style="width:100%;margin-top:10px" id="mbuy">Купить за ${fmt(value(i))}</button>`:'')+'<button class="alt" style="width:100%;margin-top:8px" id="mclose">Закрыть</button></div>';$('modal').hidden=false;$('mclose').onclick=()=>$('modal').hidden=true;if(canBuyHere)$('mbuy').onclick=()=>{$('modal').hidden=true;dispatch({t:'buy'})};
- {const me=S&&cur();const o=S&&S.own[i];if(me&&myTurn()&&o&&o.o!==me.id&&!S.ps[o.o].out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)){const ow=S.ps[o.o];const bt=document.createElement('button');bt.className='gold';bt.style.cssText='width:100%;margin-top:10px';bt.textContent=tradable(ow,i)?'Предложить сделку: '+ow.name:'У '+ow.name+' здесь филиалы, сделка невозможна';bt.disabled=!tradable(ow,i);bt.onclick=()=>tradeUI(me,ow,{a:[i],b:[],ma:0,mb:Math.round(coVal(i)*1.2/10)*10});$('mclose').before(bt)}}}
+ {const me=S&&cur();const o=S&&S.own[i];if(me&&myTurn()&&o&&o.o!==me.id&&!S.ps[o.o].out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)){const ow=S.ps[o.o];const bt=document.createElement('button');bt.className='gold';bt.style.cssText='width:100%;margin-top:10px';bt.textContent=tradable(ow,i)?'Предложить сделку: '+ow.name:'У '+ow.name+' здесь филиалы, сделка невозможна';bt.disabled=!tradable(ow,i)||!tradesLeft();bt.onclick=()=>tradeUI(me,ow,{a:[i],b:[],ma:0,mb:Math.round(coVal(i)*1.2/10)*10});$('mclose').before(bt);
+  const nt=document.createElement('div');nt.className='trn';nt.textContent=tradeNote();$('mclose').before(nt)}}}
 $('modal').onclick=e=>{if(e.target.id==='modal'&&S&&S.phase!=='offer'&&!$('modal').dataset.kind)$('modal').hidden=true};
 const GAME_URL='https://claude.ai/artifact/LS9Rg3BMBsbjHfsthfLhhM';
 function shareInfo(r){const me=r.find(q=>!q.bot)||r[0];const place=r.indexOf(me)+1;const bust=r.filter(q=>q.out&&q!==me).length;const own=Object.values(S.own).filter(o=>o.o===me.id).length;
