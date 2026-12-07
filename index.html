@@ -234,7 +234,7 @@ table td{border-top-color:rgba(255,255,255,.08)}
 .mnav,#mlog,#ccard{display:none}
 button{touch-action:manipulation}
 .c .ab,.c .od{display:none}
-@media(max-width:600px),(orientation:landscape) and (max-height:520px){
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
  .wrap{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;max-width:none;min-height:100dvh;box-sizing:border-box;padding:0 0 calc(var(--dock,150px) + 56px + 8px + env(safe-area-inset-bottom))}
  #ccard,#mlog,#psum{margin:0 8px}
  #ccard{display:flex;flex-direction:column;justify-content:center;flex:1 1 auto}#mlog{display:flex}
@@ -333,11 +333,11 @@ button{touch-action:manipulation}
 }
 /* углы: значок, подпись и место под фишки */
 .c .cic{display:block;line-height:0;pointer-events:none}.c .cic svg{width:clamp(14px,3cqi,26px);height:clamp(14px,3cqi,26px);stroke:#3a2c0c;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:601px) and (min-height:520.02px){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape),(min-width:700.02px) and (min-height:520.02px){
  .c.corner b{font-size:1.3em!important}.c.corner small{margin-top:1px;max-width:74%}
  #c0,#c12{padding:4px 2px 24px}#c24,#c36{padding:24px 2px 4px}
 }
-@media(max-width:600px),(orientation:landscape) and (max-height:520px){
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
  .c.corner b{display:block!important;position:absolute;left:0;right:0;font-size:7.5px!important;letter-spacing:-.02em!important;color:#2a1f05;pointer-events:none}
  .c.corner .cic{position:absolute;left:0;right:0}.c.corner .cic svg{display:block;margin:0 auto}
  #c24 b,#c36 b{top:3px}#c24 .cic,#c36 .cic{top:13px}
@@ -351,7 +351,7 @@ button{touch-action:manipulation}
 .board .lane:not(.own):not(.sp){background:transparent;box-shadow:none}
 @media(min-width:1251px) and (min-height:520.02px){#psum{display:none}}
 /* средняя ширина: компактная строка игроков, поле помещается в окно */
-@media(min-width:601px) and (min-height:520.02px) and (max-width:1250px){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px){
  .wrap{--ph:56px;grid-template-areas:"psum psum" "board board" "left right";row-gap:8px}
  .board{width:min(100%,calc(100dvh - var(--ph) - 28px));justify-self:center}
  #psum{grid-area:psum;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;height:var(--ph)}
@@ -367,16 +367,16 @@ button{touch-action:manipulation}
  #psum .pc.short{background:linear-gradient(180deg,#f2a93b,#c27c1e);border-color:#ffd58a}#psum .pc.short>*{color:#2a1700}
 }
 /* если сбоку хватает места, игроки встают колонкой слева от поля */
-@media(min-width:601px) and (min-height:520.02px) and (max-width:1250px) and (min-aspect-ratio:5/4){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px) and (min-aspect-ratio:5/4),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px) and (min-aspect-ratio:5/4){
  .wrap{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"psum board board" "left left right"}
  .board{width:min(100%,calc(100dvh - 20px))}
  #psum{grid-auto-flow:row;grid-auto-rows:var(--ph);height:auto;align-content:start}
 }
 /* стартовый экран */
 #rulesBtn{display:none}.row.len select{grid-column:2/-1}
-@media(max-width:600px),(orientation:landscape) and (max-height:520px){#rulesBtn{display:block;width:100%;margin-bottom:8px}#rules{display:none}#rules.open{display:block}}
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){#rulesBtn{display:block;width:100%;margin-bottom:8px}#rules{display:none}#rules.open{display:block}}
 /* фишки на боковых клетках не закрывают название: на компьютере лежат в цветной полосе */
-@media(min-width:601px) and (min-height:520.02px){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape),(min-width:700.02px) and (min-height:520.02px){
  .c.side-l .tok,.c.side-r .tok,.c.side-t .tok,.c.side-b .tok{width:max-content;flex-wrap:nowrap;gap:0}
  .c.side-l .tok,.c.side-r .tok{flex-direction:column;top:50%;transform:translateY(-50%)}
  .c.side-l .tok{left:auto;right:1px}.c.side-r .tok{left:1px}
@@ -386,7 +386,7 @@ button{touch-action:manipulation}
  .c.side-l .tok i+i,.c.side-r .tok i+i{margin-top:-2px}.c.side-t .tok i+i,.c.side-b .tok i+i{margin-left:-2px}
 }
 /* на телефоне фишки сдвинуты за внутренний край клетки, тикер остаётся виден */
-@media(max-width:600px),(orientation:landscape) and (max-height:520px){
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
  .c.side-l .tok{left:calc(100% - 5px);transform:translateY(-50%)}
  .c.side-r .tok{left:auto;right:calc(100% - 5px);transform:translateY(-50%)}
  .c.side-t .tok{top:calc(100% - 5px);transform:translateX(-50%)}
@@ -394,14 +394,14 @@ button{touch-action:manipulation}
  .c[class*=side-]:has(.tok) .ab{opacity:1}
 }
 /* средняя ширина: кнопка звука не закрывает поле */
-@media(min-width:601px) and (min-height:520.02px) and (max-width:1250px){.snd{position:absolute;top:10px;bottom:auto;right:8px;width:62px;height:56px;padding:4px;font-size:12px;line-height:1.2}#psum:not(:empty){margin-right:66px}}
-@media(max-width:600px),(orientation:landscape) and (max-height:520px){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px){.snd{position:absolute;top:10px;bottom:auto;right:8px;width:62px;height:56px;padding:4px;font-size:12px;line-height:1.2}#psum:not(:empty){margin-right:66px}}
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
  #ccard .t .own-l{font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
  #psum:has(.pc:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
  #psum:has(.pc:nth-child(4)) .pc{padding-left:5px;padding-right:4px}
  #psum:has(.pc:nth-child(4)) .pc>span{font-size:11px}#psum:has(.pc:nth-child(4)) .pc>b{font-size:12px}#psum:has(.pc:nth-child(4)) .pc small{font-size:9px}
 }
-@media(max-width:600px),(orientation:landscape) and (max-height:520px){
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
  #ccard{padding:5px 12px 6px}#ccard .t{margin-bottom:3px}#ccard .g{line-height:1.2}
  #ccard .vw{margin-bottom:3px}#ccard .vw button{flex:1 1 auto;min-height:32px}
 }
@@ -409,12 +409,12 @@ button{touch-action:manipulation}
 /* окна не шире экрана, даже если в них длинная строка с кнопкой */
 .ov{grid-template-columns:minmax(0,1fr);justify-items:center}.debt-row>span{min-width:0}
 /* узкая строка игроков: деньги под именем, чтобы имя не обрезалось */
-@media(min-width:601px) and (min-height:520.02px) and (max-width:960px){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:960px),(min-width:700.02px) and (min-height:520.02px) and (max-width:960px){
  #psum .pc{grid-template-columns:12px minmax(0,1fr);row-gap:0;padding:3px 8px}
  #psum .pc>b{grid-column:1/-1;line-height:1.2}#psum .pc small{font-size:10px;line-height:1.2}#psum .pc small em+em{display:none}
 }
 /* боковая раскладка: кнопка звука под колонкой игроков */
-@media(min-width:601px) and (min-height:520.02px) and (max-width:1250px) and (min-aspect-ratio:5/4){
+@media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px) and (min-aspect-ratio:5/4),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px) and (min-aspect-ratio:5/4){
  .snd{left:10px;right:auto;top:calc(var(--sh,270px) + 8px);width:200px;height:38px}#psum:not(:empty){margin-right:0}
 }
 /* сетевое меню */
@@ -486,7 +486,7 @@ button{touch-action:manipulation}
 .tp-list em{font-style:normal;color:var(--gold);font-size:11px}
 .dlg>.tp-foot{position:sticky;bottom:-20px;z-index:2;margin:10px -20px -20px;padding:10px 20px;background:#0d1a17;border-top:1px solid var(--line)}
 .tp-foot button{flex:1 1 0;min-height:44px}
-@media(max-width:600px){.dlg>.tp-foot{bottom:-16px;margin:8px -16px -16px;padding:8px 16px}}
+@media(max-width:600px),(orientation:portrait) and (max-width:700px){.dlg>.tp-foot{bottom:-16px;margin:8px -16px -16px;padding:8px 16px}}
 @media (orientation:landscape) and (max-height:520px){.tp-list{grid-template-columns:repeat(3,minmax(0,1fr))}.tp-list .tp{min-height:56px}.ov .dlg>.tp-foot button{min-height:44px}}
 @media (orientation:landscape) and (max-height:520px) and (max-width:600px){.tp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* приглашение в комнату */
@@ -494,6 +494,71 @@ button{touch-action:manipulation}
 .nshare button,#netbody .nshare a{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0!important;width:auto!important;padding:6px 8px;font-size:14px;font-weight:700;line-height:1.2;text-align:center;border-radius:10px}
 #netbody .nshare a{color:var(--ink);text-decoration:none;word-break:normal;border:1px solid var(--line);background:rgba(255,255,255,.05)}
 @media (orientation:landscape) and (max-height:520px){.nshare{grid-template-columns:repeat(4,minmax(0,1fr))}.nshare button,#netbody .nshare a{font-size:13px}}
+/* ===== лента (телефон в вертикали) ===== */
+#tapeview,#vsw{display:none}
+@media (orientation:portrait) and (max-width:700px){
+ #vsw{display:flex;align-items:center;gap:4px;pointer-events:auto;font-size:12px;font-weight:700;color:var(--soft)}
+ #vsw button{min-height:44px;min-width:62px;padding:4px 8px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+ #vsw button.on{background:linear-gradient(180deg,#f4dc9c,#d9b25f 55%,#b8913f);color:#1d1606;border-color:transparent}
+ body.tape .wrap .board{display:none}
+ body.tape[data-tab=field] #tapeview{display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:6px}
+ /* миникарта: поле 13 на 13, в середине круг, кубики и переключатель */
+ #mini{display:grid;grid-template:repeat(13,minmax(0,1fr))/repeat(13,minmax(0,1fr));gap:1px;height:104px;margin:0 8px;cursor:pointer}
+ #mini>i{position:relative;background:rgba(255,255,255,.2);border-radius:2px;box-shadow:inset 0 -2px 0 var(--oc)}
+ #mini>i.corner{background:var(--gold)}
+ #mini>i.sel{outline:2px solid #fff;z-index:2}#mini>i.tgt{outline:2px solid var(--gold);z-index:1}
+ #mini>i b{position:absolute;left:calc(50% + var(--n)*6px - 4px);top:calc(50% - 4px);width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px #fff;z-index:3;pointer-events:none}
+ #mini>i b.me{width:11px;height:11px;margin:-1.5px;box-shadow:0 0 0 2px #fff,0 0 6px 2px var(--gold);z-index:4}
+ #mmid{grid-area:2/2/13/13;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;justify-items:center;cursor:default;min-width:0;min-height:0}
+ #mrnd{grid-column:1/-1;font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ #tdice .dice{display:flex;gap:10px!important}#tdice .die{--ds:30px;--z:15px}#tdice .dblb{font-size:18px}
+ /* лента */
+ #tape{position:relative;height:132px;overflow:hidden;touch-action:pan-y}
+ #ttrack{position:absolute;left:50%;top:0;bottom:0;width:0;will-change:transform}
+ .tc{position:absolute;top:3px;bottom:3px;width:100px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 3px 18px;overflow:hidden;background:linear-gradient(180deg,#fffdf6,#efe6d0);color:#14231f;border-radius:10px;text-align:center;line-height:1.15;cursor:pointer;border:3px solid transparent}
+ .tc.own{background:linear-gradient(180deg,#fffdf6,color-mix(in srgb,var(--oc) 22%,#efe6d0))}
+ .tc.mg{filter:grayscale(.7)}
+ .tc.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 6px 16px #0008}
+ .tc.tgt{outline:3px dashed var(--gold);outline-offset:-3px}
+ .tc .ts{flex:none;align-self:stretch;height:12px;margin:0 -3px 2px}
+ .tc b{font-size:13px;font-weight:800;hyphens:manual;overflow-wrap:break-word;max-width:100%}.tc b.lng{font-size:11.5px;letter-spacing:-.02em}
+ .tc small{font-size:10px;color:#5b6a63}
+ .tc .tpz{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:auto}.tc .tpz em{display:block;font-style:normal;font-weight:600;font-size:9.5px;color:#5b6a63}
+ .tc .town{font-size:10.5px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc .town i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+ .tc .tbr{font-size:9.5px;font-weight:700;min-height:11px;white-space:nowrap}
+ .tc .tsp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:1;max-width:100%}
+ .tc .tsp svg{width:30px;height:30px;stroke:#3a2c0c;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+ .tc.corner{background:linear-gradient(180deg,#f7e3a8,#d9b25f)}
+ .tc .ttok{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:1px}
+ .tc .ttok i{flex:none;width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px #0009}
+ .tc .ttok i.me{width:15px;height:15px;box-shadow:0 0 0 2px #1d1606}
+ /* нижний лист: карточка клетки и кнопки хода */
+ body.tape .turn.dock{max-height:calc(100dvh - 56px - env(safe-area-inset-bottom) - 256px);overflow-y:auto;overflow-x:hidden;border-radius:16px 16px 0 0}
+ body.tape .turn.dock>*{flex:none}
+ body.tape .turn.dock #ccard{display:block;flex:0 1 auto;min-height:62px;overflow-y:auto;align-self:stretch;margin:0;text-align:left;transition:transform .28s ease-out,opacity .28s}
+ body.tape.tmoving .turn.dock #ccard{opacity:0;transform:translateY(28px);transition:none}
+ body.tape.tmoving .turn.dock .acts{opacity:.45;pointer-events:none}
+ body.tape #ccard .t{font-size:22px}body.tape #ccard .g b{font-size:18px}
+ body.tape #ccard .g>span.w3{grid-column:1/-1;font-size:15px;line-height:1.3;color:var(--ink)}
+ body.tape #ccard .ev{margin-top:4px;font-size:13px;line-height:1.3;color:var(--gold);font-weight:700}
+ body.tape #ccard .vw button{min-height:44px}
+}
+/* невысокий телефон: всё то же, но плотнее, чтобы лог и игроки остались на экране */
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){
+ body.tape[data-tab=field] #tapeview{gap:4px;padding-top:4px}
+ #mini{height:96px}#tape{height:120px}.tc .tbr{min-height:0}
+ body.tape .turn.dock{max-height:calc(100dvh - 56px - env(safe-area-inset-bottom) - 232px)}
+ body.tape .wrap{gap:4px}
+ body.tape #psum .pc{min-height:0;padding:4px 6px;gap:1px 5px}body.tape #psum .pc:not(.short) small{display:none}
+ body.tape #ccard{padding:4px 10px}body.tape #ccard .t{font-size:18px;margin-bottom:2px}body.tape #ccard .g{font-size:11px;gap:2px 8px}body.tape #ccard .g b{font-size:14px}
+ body.tape #ccard .k{display:none}body.tape #ccard .g>span.w3{font-size:13px}body.tape #ccard .ev{font-size:12px;margin-top:2px}
+ body.tape .turn.dock b#turnT{font-size:12px}
+ body.tape .turn.dock .acts .hint:has(~[data-aud]){display:none}body.tape #ccard:has(~.acts [data-aud]) .ev{display:none}
+ body.tape .turn.dock .acts button[data-aud],body.tape .turn.dock .acts button[data-aud]:first-of-type{flex:1 1 40%;min-height:44px;font-size:13px;padding:4px 6px}
+ body.tape .turn.dock .acts button{min-height:44px}body.tape .turn.dock .acts button:first-of-type{min-height:48px;font-size:17px}
+}
+@media (orientation:portrait) and (max-width:700px){body.tape .turn.dock .acts button{min-height:44px}}
+@media (orientation:portrait) and (max-width:700px) and (min-height:760px){#tape{height:164px}.tc{gap:3px}.tc .ts{height:16px}.tc b{font-size:14px}.tc b.lng{font-size:12px}}
 </style>
 <script src="config.js"></script>
 <script>
@@ -825,6 +890,7 @@ function startTurn(){const p=cur();p.x2=false;S.built={};if(alive().length<2)ret
 
 /* bots */
 function botAct(){if(!S||S.phase==='offer'||S.phase==='auction'||(S.debts&&S.debts.length))return;const p=cur();if(!p||!p.bot||rolling)return;
+ if(tapeWait())return setTimeout(botAct,200);
  if(S.phase==='audit'){const t=alive().filter(q=>q!==p).sort((a,b)=>b.cash-a.cash)[0];if(t)audit(p,t);afterLand();if(alive().length<2)return over();render();return setTimeout(botAct,750)}
  if(S.phase==='tele'){const T=teleTargets(p);const tg=T.filter(i=>OWN.includes(i)&&!S.own[i]&&value(i)<=p.cash-100).sort((a,b)=>cells[b].cost-cells[a].cost)[0];if(tg!==undefined)teleport(p,tg);else{log(p.name+' остаётся на месте');afterLand()}if(alive().length<2)return over();render();return setTimeout(botAct,750)}
  if(S.phase==='roll'){if(p.cards.includes('law')&&!p.shield)useCard(p,'law');if(p.cards.includes('x2')&&Object.values(S.own).filter(o=>o.o===p.id).length>=3)useCard(p,'x2');if(p.cards.includes('frz')){const t=alive().filter(q=>q!==p).sort((a,b)=>worth(b)-worth(a))[0];if(t)useCard(p,'frz',t.id)}if(p.jail&&p.free){p.free--;p.jail=0;log(p.name+' использует карточку «Аудит пройден»')}else if(p.jail&&p.cash>500){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50)}render();return spin(false,(x,y)=>{roll(false,x,y);if(alive().length<2)return over();render();setTimeout(botAct,750)})}
@@ -851,25 +917,89 @@ function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClientRect()
 function cornerClip(){for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=7;el.style.clipPath=`path('${roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r)}')`}}
 const cornerRO=new ResizeObserver(()=>cornerClip());
 function fullPos(i){if(i<12)return'14/'+(14-i)+'/16/'+(15-i);if(i<24)return(26-i)+'/1/'+(27-i)+'/3';if(i<36)return'1/'+(i-22)+'/3/'+(i-21);return(i-34)+'/14/'+(i-33)+'/16'}
-const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:landscape) and (max-height:520px)');
+const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)'),TP=matchMedia('(orientation:portrait) and (max-width:700px)');
+/* ===== лента: вид поля для телефона в вертикали. Только отображение, всё берётся из S ===== */
+let VIEW='tape';try{if(localStorage.getItem('bm-view')==='field')VIEW='field'}catch(e){}
+const tapeOn=()=>TP.matches&&VIEW==='tape';
+const TW=104,TH=50;/* шаг клетки в ленте и половина её ширины */
+const TAPE={S:null,i:-1,key:'',until:0,timer:0,h:[],m:[]};
+const tapeMoving=()=>tapeOn()&&document.body.classList.contains('tmoving');
+/* бот не ходит дальше, пока лента не доехала и клетку не успели увидеть */
+const tapeWait=()=>tapeOn()&&Date.now()<TAPE.until+450;
+const miniPos=i=>i<=12?'13/'+(13-i):i<=24?(25-i)+'/1':i<=36?'1/'+(i-23):(i-35)+'/13';
+const VSW=document.createElement('div');VSW.id='vsw';VSW.setAttribute('role','group');VSW.setAttribute('aria-label','Вид поля');
+VSW.innerHTML='<span>Вид:</span><button type="button" data-view="tape">Лента</button><button type="button" data-view="field">Поле</button>';
+VSW.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.view===VIEW)return;VIEW=b.dataset.view;try{localStorage.setItem('bm-view',VIEW)}catch(x){}mobSel=null;relayout()};
+function tapeBuild(){let v=$('tapeview');if(v)return v;v=document.createElement('div');v.id='tapeview';
+ v.innerHTML='<div id="mini">'+cells.map(c=>'<i data-m="'+c.i+'" style="grid-area:'+miniPos(c.i)+'"></i>').join('')+'<div id="mmid"><div id="mrnd"></div><div id="tdice"></div></div></div><div id="tape"><div id="ttrack">'+[0,1,2].map(k=>cells.map(c=>'<div class="tc" data-i="'+c.i+'" style="left:'+((k*48+c.i)*TW)+'px"></div>').join('')).join('')+'</div></div>';
+ const look=i=>{if(!S)return;mobSel=i;render()};
+ v.querySelector('#ttrack').onclick=e=>{const el=e.target.closest('.tc');if(el)look(+el.dataset.i)};
+ /* по миникарте попадать трудно, поэтому берём ближайшую к пальцу клетку */
+ v.querySelector('#mini').onclick=e=>{if(e.target.closest('#mmid'))return;let best=0,d=1e9;v.querySelectorAll('[data-m]').forEach(el=>{const r=el.getBoundingClientRect(),q=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(q<d){d=q;best=+el.dataset.m}});look(best)};
+ return v}
+/* расстановка при смене ориентации или вида */
+function tapePlace(){const b=$('board'),t=document.querySelector('.turn'),mid=b.querySelector('.mid'),cc=$('ccard'),v=tapeBuild(),on=tapeOn();
+ if(!v.isConnected)b.before(v);
+ document.body.classList.toggle('tape',on);
+ const slot=v.querySelector('#tdice'),d=on?(mid.querySelector('.dice')||slot.querySelector('.dice')):(slot.querySelector('.dice')||mid.querySelector('.dice'));
+ if(on){if(d.parentNode!==slot){slot.innerHTML='';slot.appendChild(d)}v.querySelector('#mmid').appendChild(VSW);if(cc.parentNode!==t)t.prepend(cc)}
+ else{if(d.parentNode!==mid)mid.insertBefore(d,$('msg'));if(TP.matches)mid.appendChild(VSW);else VSW.remove();if(cc.closest('.turn'))b.after(cc);
+  clearTimeout(TAPE.timer);TAPE.until=0;document.body.classList.remove('tmoving')}
+ for(const x of VSW.querySelectorAll('button')){x.classList.toggle('on',x.dataset.view===VIEW);x.setAttribute('aria-pressed',x.dataset.view===VIEW)}
+ TAPE.S=null}
+function tapeCell(c){const o=S.own[c.i],tk=S.ps.filter(q=>!q.out&&q.pos===c.i),cur_=cur();
+ const tok=tk.length?'<div class="ttok">'+tk.map(q=>'<i class="'+(q===cur_?'me':'')+'" style="background:'+q.col+'"></i>').join('')+'</div>':'';
+ if(!c.g){const k=CORNER[c.t],name=k?k.n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.amt>150?'Налог':'Роскошь',
+   sub=c.t==='tax'?'−'+fmt(c.amt):c.t==='go'?'+'+fmt(200):k?k.s:c.t==='news'?'событие рынка':'бизнес-карточка';
+  return'<div class="tsp">'+iconSvg(c.t)+'<b>'+name+'</b><small>'+sub+'</small></div>'+tok}
+ const[main,sub]=c.n.split(' ('),ow=o?S.ps[o.o]:null;
+ return'<i class="ts" style="background:'+G[c.g].c+'"></i><b class="'+(main.replace(/\u00ad/g,'').length>10?'lng':'')+'">'+esc(main)+'</b>'+(sub?'<small>'+esc(sub.replace(')',''))+'</small>':'')
+  +'<span class="tpz">'+(o?(o.m?'залог':'<em>аренда</em>'+fmt(rentOfSafe(c.i))):'<em>цена</em>'+fmt(value(c.i)))+'</span>'
+  +'<span class="town">'+(ow?'<i style="background:'+ow.col+'"></i>'+esc(ow.name):'свободна')+'</span>'
+  +'<span class="tbr">'+(o&&o.br?(o.br===5?'штаб-квартира':'филиалов: '+o.br):'')+'</span>'+tok}
+function tapeSync(p){if(!tapeOn()||!$('tapeview'))return;
+ const fresh=TAPE.S!==S;if(fresh){TAPE.S=S;TAPE.h=[];TAPE.m=[];TAPE.i=-1;TAPE.key='';TAPE.until=0;clearTimeout(TAPE.timer);document.body.classList.remove('tmoving')}
+ const track=$('ttrack'),kids=track.children,mini=$('mini').children,sel=mobSel!==null?mobSel:p.pos,tg=S.phase==='tele'&&myTurn()?teleTargets(p):[];
+ for(const c of cells){const i=c.i,o=S.own[i],html=tapeCell(c),cls='tc'+(c.g?'':' sp'+(CORNER[c.t]?' corner':''))+(o?' own':'')+(o&&o.m?' mg':'')+(i===sel?' sel':'')+(tg.includes(i)?' tgt':'');
+  const key=cls+html+(o?S.ps[o.o].col:'');if(TAPE.h[i]!==key){TAPE.h[i]=key;for(let k=0;k<3;k++){const el=kids[k*48+i];el.className=cls;el.innerHTML=html;el.style.setProperty('--oc',o?S.ps[o.o].col:'transparent')}}
+  const tk=S.ps.filter(q=>!q.out&&q.pos===i),mk=(i===sel?'1':'')+(tg.includes(i)?'2':'')+(o?S.ps[o.o].col:'')+tk.map(q=>q.col+(q===p?'*':'')).join();
+  if(TAPE.m[i]!==mk){TAPE.m[i]=mk;const el=mini[i];el.className=(CORNER[c.t]?'corner ':'')+(i===sel?'sel ':'')+(tg.includes(i)?'tgt':'');
+   el.style.background=c.g?G[c.g].c:'';el.style.setProperty('--oc',o?S.ps[o.o].col:'transparent');
+   el.innerHTML=tk.map((q,n)=>'<b class="'+(q===p?'me':'')+'" style="background:'+q.col+';--n:'+(n-(tk.length-1)/2)+'"></b>').join('')}}
+ $('mrnd').textContent=$('rnd').textContent;
+ const key=p.id+':'+p.pos,real=mobSel===null&&TAPE.key!==key;TAPE.key=key;
+ if(sel!==TAPE.i){TAPE.i=sel;tapeGo(sel,fresh,real&&!fresh)}}
+/* прокрутка кратчайшим путём; новый приказ перебивает старый с того места, где лента сейчас */
+function tapeGo(i,jump,real){const t=$('ttrack'),at=v=>'translateX('+(-(v*TW+TH))+'px)';
+ if(jump||matchMedia('(prefers-reduced-motion:reduce)').matches){t.style.transition='none';t.style.transform=at(48+i);return}
+ const m=getComputedStyle(t).transform,now=m&&m!=='none'?(-new DOMMatrix(m).m41-TH)/TW:48+i,base=((now%48)+48)%48+48;
+ let d=((i-base)%48+48)%48;if(d>24)d-=48;
+ const ms=Math.round(800+600*Math.min(Math.abs(d),12)/12);
+ t.style.transition='none';t.style.transform=at(base);void t.offsetWidth;
+ t.style.transition='transform '+ms+'ms cubic-bezier(.15,.65,.25,1)';t.style.transform=at(base+d);
+ if(!real)return;
+ TAPE.until=Date.now()+ms;document.body.classList.add('tmoving');clearTimeout(TAPE.timer);
+ TAPE.timer=setTimeout(()=>{document.body.classList.remove('tmoving');if(S&&!S.over)render()},ms)}
 function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.length===2)n=[n[0],n[1],n[0]+1,n[1]+1];const T=j=>j<=2?j:j<=13?j+1:j===14?16:17;
  const ax=(a,e)=>corner?(a===1?[1,4]:[15,18]):[T(a),T(e-1)+1];const[rs,re]=ax(n[0],n[2]),[cs,ce]=ax(n[1],n[3]);return rs+'/'+cs+'/'+re+'/'+ce}
 function placeMobile(fresh){const b=$('board');
+ {const cc=$('ccard');if(cc&&cc.closest('.turn'))b.after(cc);if(fresh&&$('tdice'))$('tdice').innerHTML=''}
  b.querySelectorAll('.c,.lane').forEach(el=>{if(el.dataset.ga===undefined)el.dataset.ga=el.style.gridArea;el.style.gridArea=MQ.matches?mapMob(el.dataset.ga,el.classList.contains('corner')):el.dataset.ga});
 if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e.remove()});
  let ml=$('mlog');if(!ml){ml=document.createElement('div');ml.id='mlog';b.after(ml);const ps=document.createElement('div');ps.id='psum';ml.after(ps);const cc=document.createElement('div');cc.id='ccard';b.after(cc);cc.onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;const p=cur();if(b.dataset.act==='back'){mobSel=null;render()}else if(b.dataset.act==='trade'){tradeUI(p,S.ps[+b.dataset.pl])}}}
  const t=document.querySelector('.turn'),l=$('log'),mid=b.querySelector('.mid');if(!t||!l||!mid)return;
  {const sb=$('sndBtn');if(MQ.matches)ml.appendChild(sb);else document.body.appendChild(sb);sndLabel()}
- if(MQ.matches){l.onclick=()=>l.classList.toggle('open');t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}}
+ if(MQ.matches){l.onclick=()=>l.classList.toggle('open');t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
+ tapePlace()}
 function relayout(){if($('board')&&$('board').firstChild){placeMobile();cornerClip();if(typeof S!=='undefined'&&S)render()}}
-MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);
+MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
 function buildBoard(){$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div>`;
  placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
 const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function sndLabel(){const b=document.getElementById('sndBtn');if(!b)return;b.setAttribute('aria-label','Звук: '+(snd?'вкл':'выкл'));
- if(matchMedia('(max-width:600px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
+ if(matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
  else b.textContent='Звук: '+(snd?'вкл':'выкл')}
 function saveGame(){if(NET.on){if(NET.host)netPublish();setTimeout(netModal,0);return}try{if(S&&!S.fameDone)localStorage.setItem('bm-save',JSON.stringify({v:1,pub:PUBLIC_NAMES,t:Date.now(),S,cells:cells.map(c=>[c.n,c.rn,c.pn,c.rv,!!c.fresh])}))}catch(e){}}
 function clearSave(){if(NET.on)return;try{localStorage.removeItem('bm-save')}catch(e){}}
@@ -909,6 +1039,7 @@ function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
   if(o&&myTurn()&&o.o!==p.id&&!ow.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length))bt.push(`<button class="alt" data-act="trade" data-pl="${o.o}">Предложить сделку</button>`);
   if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+h.slice(h.indexOf('<div class="t">'))}}
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
+ if(tapeOn()&&!view&&S.msg&&S.msg!=='Ходит '+p.name&&!/ на клетке .* Купить за /.test(S.msg))h+=`<div class="ev">${esc(S.msg)}</div>`;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(mobSel!==null)$('c'+i).classList.add('sel');
  if(el._h!==h){el._h=h;el.innerHTML=h}
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
@@ -939,7 +1070,7 @@ function render(){const p=cur(),me=myTurn();saveGame();
  $('rnd').textContent='Круг '+S.round+(S.limit?' из '+S.limit:'')+netLabel();$('msg').textContent=S.msg==='Ходит '+p.name||/ на клетке .* Купить за /.test(S.msg)?'':S.msg;{const lg=$('log'),h=S.log.map(t=>`<div>${esc(t)}</div>`).join('');if(lg._h!==h){const st=lg.scrollTop,sh=lg.scrollHeight;lg.innerHTML=h;lg._h=h;if(st>0)lg.scrollTop=st+(lg.scrollHeight-sh)}}
  S.ps.forEach(q=>{if(q._last!==undefined&&q.cash!==q._last){q._d=q.cash-q._last;q._t=Date.now()}q._last=q.cash});clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
  $('players').innerHTML=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><i style="background:${q.col}"></i><b>${esc(q.name)}${q.bot?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${q._t&&Date.now()-q._t<3000?`<b style="color:${q._d>0?'var(--up)':'var(--dn)'};margin-right:6px">${q._d>0?'+':'−'}${fmt(Math.abs(q._d))}</b>`:''}${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${me&&q!==p&&!q.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)?`<button class="sb alt trb" data-trade="${q.id}">Предложить сделку</button>`:''}</div>`).join('');
- $('turnT').textContent='Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);playersBar(p);
+ $('turnT').textContent='Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
  if(p.bot)a='<span class="hint">Бот думает…</span>';
  else if(S.phase==='tele'){a='<button class="gold" data-a="telewin">Выбрать клетку</button><button class="alt" data-a="stay">Остаться на месте</button>';hint.push('Можно нажать и на подсвеченную клетку на поле.')}
@@ -972,7 +1103,7 @@ function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'б
  $('mbody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{if(!rolling)dispatch({t:'tele',i:+b.dataset.tp})});
  $('tpStay').onclick=()=>dispatch({t:'stay'});$('tpField').onclick=()=>{m.hidden=true}}
 /* без сети окно открывается один раз на каждый перелёт; по сети им управляет netModal */
-function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}
+function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){if(tapeMoving())return;const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}
 function rentOfSafe(i){const c=cells[i];return c.t==='ut'?rentOf(i,7):rentOf(i,0)}
 function card(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
  if(c.g){const o=S.own[i],g=G[c.g];h+=`<p>Отрасль: <b>${g.n}</b>.${c.rv?` В жизни: <b>${c.rv}</b>.`:''}${factor(i)!==1?` Курс из-за новостей: <b class="num" style="color:${factor(i)>1?'var(--up)':'var(--dn)'}">${factor(i)>1?'+':'−'}${Math.round(Math.abs(factor(i)-1)*100)}%</b>, это меняет цену и аренду.`:''}</p><p>Стоимость компании: <b class="num">${fmt(value(i))}</b>. Владелец: <b>${o?esc(S.ps[o.o].name):'никто'}</b>.</p>`;
@@ -1191,7 +1322,7 @@ function netModal(){if(!NET.on||!S)return;const m=$('modal'),me=NET.me,q=S.ps[me
  else if(S.phase==='auction'&&S.au&&S.au.cur!==undefined){const A=S.au;want='au:'+[A.i,A.bid,A.cur,A.lead,A.feed.length];draw=auDraw}
  else if(S.phase==='offer'){if(S.trq){if(S.trq.to===me){want='trq:'+JSON.stringify(S.trq);draw=()=>tradeAsk(S.ps[S.trq.from],q,S.trq.T)}}
    else if(S.own[S.offer]&&S.own[S.offer].o===me){want='offer:'+S.offer+':'+S.tk;draw=askOwner}}
- else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
+ else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot&&!tapeMoving()){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
  if(want){if(want!==NET.mkey){NET.mkey=want;m.dataset.kind=want;draw()}}
  else if(NET.mkey){NET.mkey='';if(m.dataset.kind){m.dataset.kind='';m.hidden=true}}}
 /* чужой ход: кнопки видны, но неактивны */
