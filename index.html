@@ -174,6 +174,7 @@ input,select{font:inherit;font-size:16px;padding:8px;border-radius:9px;border:1.
 <button class="alt snd" id="sndBtn">Звук: вкл</button>
 <div class="ov" id="pickov" hidden></div>
 <div class="ov" id="modal" hidden><div class="dlg" id="mbody"></div></div>
+<div class="ov" id="peek" hidden></div>
 <div class="ov" id="netov" hidden><div class="dlg" id="netbody"></div></div>
 <div class="ov" id="askov" hidden><div class="dlg" role="alertdialog" aria-labelledby="askText"><h2 id="askText"></h2><p class="hint" id="askHint"></p><div class="acts"><button class="gold" id="askYes"></button><button class="alt" id="askNo">Продолжить</button></div></div></div>
 
@@ -630,7 +631,7 @@ button{touch-action:manipulation}
 }
 /* блок «Партия» и подтверждение */
 #gameActs{display:flex;flex-wrap:wrap;gap:8px}#gameActs button{flex:1 1 140px;min-height:44px}#gameActs .hint{margin:0;width:100%}
-#askov{z-index:11}#askov h2{font-size:18px}#askov .acts{margin-top:12px}#askov .acts button{flex:1 1 130px;min-height:44px}
+#peek{z-index:10;background:#0006}#askov{z-index:11}#askov h2{font-size:18px}#askov .acts{margin-top:12px}#askov .acts button{flex:1 1 130px;min-height:44px}
 /* ===== ничего не прыгает: у зон постоянные размеры ===== */
 .msg{flex:none;width:90%;height:2.6em;min-height:2.6em;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .turn b#turnT{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;text-align:center}
@@ -1244,7 +1245,7 @@ function devPanel(){let arr=[];try{arr=JSON.parse(localStorage.getItem('bm-arch'
  <p><b>Самые доходные клетки</b><br>${top.map(([i,v])=>esc(cells[i].n.replace('­',''))+' '+fmt(v)).join(', ')||'нет данных'}</p>
  <table><tbody>${arr.slice(0,12).map(g=>`<tr><td>${new Date(g.t0).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${g.rounds} кр.</td><td>${g.fin?'победил '+esc((g.pn||[])[g.winner]||'?'):'не закончена'}${g.players.some(x=>!x.bot&&x.out)?' · человек выбыл в '+(g.st[g.players.findIndex(x=>!x.bot&&x.out)]||{}).outR+' кр.':''}</td></tr>`).join('')}</tbody></table>
  <div class="acts" style="margin-top:12px"><button class="alt" id="devX">Закрыть</button></div>`;
- $('modal').hidden=false;$('devX').onclick=()=>{$('modal').hidden=true};}
+ $('modal').hidden=false;$('devX').onclick=modalClose;}
 document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&&e.code==='KeyS')){e.preventDefault();devPanel()}});
 {let n=0,t=0;document.addEventListener('click',e=>{if(!e.target.closest('.mid h1'))return;const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;devPanel()}})}
 if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
@@ -1340,6 +1341,16 @@ function answer(ok){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],waited=S.phase==
 function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
  $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
  $('modal').hidden=false;$('offOk').onclick=()=>dispatch({t:'offer',ok:true});$('offNo').onclick=()=>dispatch({t:'offer',ok:false})}
+/* окно, ответа в котором ждёт игра (на этом устройстве): определяется по состоянию, а не по тому, что нарисовано */
+function waiting(){if(!S||S.over)return null;const mine=q=>!!q&&!q.bot&&!q.out&&(!NET.on||q.id===NET.me);
+ if(S.debts&&S.debts.length)return mine(S.ps[S.debts[0]])?['Вернуться к долгу',debtUI]:null;
+ if(S.trq){const q=S.ps[S.trq.to];return mine(q)?['Вернуться к сделке',()=>tradeAsk(S.ps[S.trq.from],q,S.trq.T)]:null}
+ if(S.phase==='auction')return S.au&&S.au.cur!==undefined&&S.ps.some(x=>!x.bot&&!x.out)?['Вернуться к аукциону',auDraw]:null;
+ if(S.phase==='offer')return S.own[S.offer]&&mine(S.ps[S.own[S.offer].o])?['Вернуться к предложению',askOwner]:null;
+ if(S.phase==='tele'&&myTurn())return['',teleUI];
+ return null}
+/* закрытие информационного окна: если игра ждёт ответа, возвращаем нужное окно */
+function modalClose(){$('modal').hidden=true;const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}}
 /* auction */
 function auStep(){return 10}
 function auMax(q,i){const c=cells[i],v=value(i);const others=cells.filter(x=>x.g===c.g&&x.i!==i);const mine=others.filter(x=>S.own[x.i]&&S.own[x.i].o===q.id).length;const blocks=others.some(x=>S.own[x.i]&&S.own[x.i].o!==q.id);
@@ -1396,7 +1407,7 @@ function tradeUI(p,q,T){T=T||{a:[],b:[],ma:0,mb:0};// a: companies q gives? -> k
  const read=()=>{T.a=[...$('mbody').querySelectorAll('[data-k=a]:checked')].map(x=>+x.value);T.b=[...$('mbody').querySelectorAll('[data-k=b]:checked')].map(x=>+x.value);T.ma=Math.max(0,Math.round((+$('trMa').value||0)/10)*10);T.mb=Math.max(0,Math.round((+$('trMb').value||0)/10)*10);
   const g=T.b.reduce((s,i)=>s+coVal(i),0)+T.mb,r=T.a.reduce((s,i)=>s+coVal(i),0)+T.ma;$('trSum').textContent='По ценам банка: отдаёте '+fmt(g)+', получаете '+fmt(r)+'.'};
  read();$('mbody').querySelectorAll('input').forEach(x=>x.oninput=read);
- $('trX').onclick=()=>{$('modal').hidden=true};
+ $('trX').onclick=modalClose;
  $('trGo').onclick=()=>{read();if(!T.a.length&&!T.b.length&&!T.ma&&!T.mb)return;if(T.mb>p.cash){$('trRes').textContent='У вас нет '+fmt(T.mb)+' наличными.';return}if(T.ma>q.cash){$('trRes').textContent='У '+q.name+' только '+fmt(q.cash)+' наличными.';return}
   const send={t:'trade',to:q.id,T:{a:T.a,b:T.b,ma:T.ma,mb:T.mb}};
   if(NET.on&&!NET.host){dispatch(send);if(q.bot){NET.pend={q:q.id,T};$('trRes').textContent='Ждём ответа…';$('trGo').disabled=true}else $('modal').hidden=true;return}
@@ -1692,7 +1703,9 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
  {const el=$('players'),h=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${tokPic(tokenOf(q),q.col,initial(q))}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${q.bot&&!/^Бот /.test(q.name)?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
  $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
- if(p.bot)a='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';
+ const w=waiting();
+ if(w&&w[0])a='<button class="gold" data-a="auback">'+w[0]+'</button>';
+ else if(p.bot)a='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';
  else if(S.phase==='tele'){a='<button class="gold" data-a="telewin">Выбрать клетку</button><button class="alt" data-a="stay">Остаться на месте</button>';hint.push('Можно нажать и на подсвеченную клетку на поле.')}
  else if(S.phase==='audit'){a='<span class="hint" style="font-weight:800;width:100%">На кого сообщить? Он заплатит штраф 15% наличных.</span>'+alive().filter(q=>q!==p).map(q=>`<button data-aud="${q.id}" style="background:${q.col}">${esc(q.name)} · ${fmt(q.cash)}</button>`).join('')}
  else if(S.phase==='offer'){a='<span class="hint wait">Ждём ответа владельца компании.</span>'}else if(S.phase==='auction'){a='<span class="hint wait">Идёт аукцион.</span>'}
@@ -1724,20 +1737,31 @@ function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'б
  $('mbody').innerHTML=`<h2>Куда летим, ${esc(p.name)}?</h2><div class="tp-list">${items}</div><div class="acts tp-foot"><button class="gold" id="tpStay">Остаться на месте</button><button class="alt" id="tpField">Посмотреть поле</button></div>`;
  const m=$('modal');if(!m.dataset.kind||!NET.on)m.dataset.kind='tele';m.hidden=false;m.querySelector('.dlg').scrollTop=0;
  $('mbody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{if(!rolling)dispatch({t:'tele',i:+b.dataset.tp})});
- $('tpStay').onclick=()=>dispatch({t:'stay'});$('tpField').onclick=()=>{m.hidden=true}}
+ $('tpStay').onclick=()=>dispatch({t:'stay'});$('tpField').onclick=()=>{m.hidden=true;NET.hid=NET.mkey}}
 /* без сети окно открывается один раз на каждый перелёт; по сети им управляет netModal */
 function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){if(tapeMoving()||fxBusy())return;const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}
 function rentOfSafe(i){const c=cells[i];return c.t==='ut'?rentOf(i,7):rentOf(i,0)}
-function card(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
+function cardBody(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
  if(c.g){const o=S.own[i],g=G[c.g];h+=`<div class="mbd">${bldBox(i)}</div><p>Отрасль: <b>${g.n}</b>.${c.rv?` В жизни: <b>${c.rv}</b>.`:''}${factor(i)!==1?` Курс из-за новостей: <b class="num" style="color:${factor(i)>1?'var(--up)':'var(--dn)'}">${factor(i)>1?'+':'−'}${Math.round(Math.abs(factor(i)-1)*100)}%</b>, это меняет цену и аренду.`:''}</p><p>Стоимость компании: <b class="num">${fmt(value(i))}</b>. Владелец: <b>${o?esc(S.ps[o.o].name):'никто'}</b>.</p>`;
   if(c.t==='p')h+=`<table><tbody>${['Без филиалов','1 филиал','2 филиала','3 филиала','4 филиала','Штаб-квартира'].map((l,k)=>`<tr><td>${l}</td><td class="r num">${fmt(money(c.rent[k]*factor(i)))}</td></tr>`).join('')}</tbody></table><p class="hint">Если у владельца вся отрасль, аренда без филиалов вдвое выше. Филиал стоит ${fmt(g.b)}.</p>`;
   if(c.t==='tr')h+='<p class="hint">Аренда $25 000, $50 000, $100 000 или $200 000 в зависимости от того, сколько у владельца транспортных компаний.</p>';
   if(c.t==='ut')h+=`<p class="hint">Аренда: сумма кубиков ×4, если у владельца одна компания из ${cells[33].n}, ${cells[22].n} и ${cells[14].n}, ×7 за две и ×12 за все три. Умножается на курс.</p>`}
  else h+=`<p>${CORNER[c.t]?CORNER[c.t].r:{news:'Случайное событие: деньги, штрафы или новый приём.',case:'Случайное событие для вашего бизнеса.',tax:'Обязательный платёж '+(c.amt?fmt(c.amt):'')}[c.t]}</p>`;
- const canBuyHere=S&&S.phase==='buy'&&S.offer===i&&myTurn();$('modal').dataset.kind='';$('mbody').innerHTML=h+'<div class="dfoot">'+(canBuyHere?`<button class="gold" style="width:100%;margin-top:10px" id="mbuy">Купить за ${fmt(value(i))}</button>`:'')+'<button class="alt" style="width:100%;margin-top:8px" id="mclose">Закрыть</button></div>';$('modal').hidden=false;$('mclose').onclick=()=>$('modal').hidden=true;if(canBuyHere)$('mbuy').onclick=()=>{$('modal').hidden=true;dispatch({t:'buy'})};
+ return h}
+/* лёгкое окно поверх: содержимое #modal не трогает */
+function peek(i){const e=$('peek');e.innerHTML='<div class="dlg" role="dialog">'+cardBody(i)+'<div class="dfoot"><button class="alt" id="peekX" style="width:100%;margin-top:8px">Закрыть</button></div></div>';e.hidden=false;$('peekX').onclick=peekClose}
+function peekClose(){$('peek').hidden=true;const w=waiting();if(w){if(NET.on){NET.mkey='';netModal()}else if($('modal').hidden)w[1]()}}
+function card(i){if(waiting())return peek(i);const h=cardBody(i);
+ const canBuyHere=S&&S.phase==='buy'&&S.offer===i&&myTurn();$('modal').dataset.kind='';$('mbody').innerHTML=h+'<div class="dfoot">'+(canBuyHere?`<button class="gold" style="width:100%;margin-top:10px" id="mbuy">Купить за ${fmt(value(i))}</button>`:'')+'<button class="alt" style="width:100%;margin-top:8px" id="mclose">Закрыть</button></div>';$('modal').hidden=false;$('mclose').onclick=modalClose;if(canBuyHere)$('mbuy').onclick=()=>{$('modal').hidden=true;dispatch({t:'buy'})};
  {const me=S&&cur();const o=S&&S.own[i];if(me&&myTurn()&&o&&o.o!==me.id&&!S.ps[o.o].out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)){const ow=S.ps[o.o];const bt=document.createElement('button');bt.className='gold';bt.style.cssText='width:100%;margin-top:10px';bt.textContent=tradable(ow,i)?'Предложить сделку: '+ow.name:'У '+ow.name+' здесь филиалы, сделка невозможна';bt.disabled=!tradable(ow,i)||!tradesLeft();bt.onclick=()=>tradeUI(me,ow,{a:[i],b:[],ma:0,mb:Math.round(coVal(i)*1.2/10)*10});$('mclose').before(bt);
   const nt=document.createElement('div');nt.className='trn';nt.textContent=tradeNote();$('mclose').before(nt)}}}
-$('modal').onclick=e=>{if(e.target.id==='modal'&&S&&S.phase!=='offer'&&!$('modal').dataset.kind)$('modal').hidden=true};
+/* фоном и Escape закрываются только информационные окна (карточка клетки, статистика) */
+const modalInfo=()=>!!$('mbody').querySelector('#mclose,#devX');
+$('modal').onclick=e=>{if(e.target.id!=='modal'||!S)return;if(modalInfo())return modalClose();if(S.over)return;
+ /* окно ждёт ответа и закрывает всё поле: нажатие по затемнению над клеткой показывает её карточку */
+ for(const x of document.elementsFromPoint(e.clientX,e.clientY)){const c=x.closest('.c,.lane,.tc');if(c&&c.dataset.i!==undefined)return peek(+c.dataset.i)}};
+$('peek').onclick=e=>{if(e.target.id==='peek')peekClose()};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('askov').hidden)$('askov').hidden=true;else if(!$('pickov').hidden)$('pickov').hidden=true;else if(!$('peek').hidden)peekClose();else if(!$('modal').hidden&&modalInfo())modalClose()});
 const GAME_URL='https://claude.ai/artifact/LS9Rg3BMBsbjHfsthfLhhM';
 function shareInfo(r){const me=r.find(q=>!q.bot)||r[0];const place=r.indexOf(me)+1;const bust=r.filter(q=>q.out&&q!==me).length;const own=Object.values(S.own).filter(o=>o.o===me.id).length;
  const txt=`Я сыграл в «Бизнес Мир»: ${place===1?'победил':place+'-е место'} и сколотил ${fmt(worth(me))}`+(bust?`, обанкротив ${bust} ${bust===1?'соперника':'соперников'}`:'')+(own?`, ${own} компаний в портфеле`:'')+`. Сможешь лучше?`;return{me,place,txt,own,bust}}
@@ -1750,11 +1774,11 @@ function shareImg(r,info){const c=document.createElement('canvas');c.width=1200;
  x.fillStyle='#c9d2c9';x.font='600 30px Manrope, sans-serif';x.fillText([info.own?`Компаний: ${info.own}`:'',info.bust?`Обанкротил соперников: ${info.bust}`:''].filter(Boolean).join(' · '),600,420);
  x.font='600 26px Manrope, sans-serif';x.fillStyle='#a9b3ab';x.fillText(r.slice(0,4).map((q,k)=>(k+1)+'. '+q.name+' '+(q.out?'банкрот':fmt(worth(q)))).join('   '),600,490);
  x.fillStyle='#f3eee2';x.font='700 28px Manrope, sans-serif';x.fillText('Сможешь лучше?',600,560);return c.toDataURL('image/png')}
-function over(){S.over=true;$('askov').hidden=true;if(!S.fameDone){anSnap();anArchive(true)}clearSave();SFX.win();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
+function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.fameDone){anSnap();anArchive(true)}clearSave();SFX.win();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
  if(!S.fameDone){S.fameDone=[];const f=fameLoad();r.forEach((q,k)=>{if(q.bot)return;const key=fkey(q.name);const x=f[key]||{name:q.name,total:0,wins:0,games:0};const add=q.out?0:worth(q);const before=titleOf(x.total);x.total+=add;x.games++;if(k===0)x.wins++;x.name=q.name;f[key]=x;const after=titleOf(x.total);const nt=nextTitle(x.total);S.fameDone.push(`<p style="margin:6px 0"><b>${esc(q.name)}</b>: +${fmt(add)} к состоянию, всего <b class="num">${fmt(x.total)}</b>. ${after!==before?'Новый титул: <b>'+after+'</b>!':'Титул: '+after+'.'}${nt?' До титула «'+nt[1]+'» осталось '+fmt(nt[0]-x.total)+'.':''}</p>`)});fameSave(f);drawFame()}
  $('mbody').innerHTML=`<h2>Игра окончена</h2><p>Побеждает <b>${esc(r[0].name)}</b>!</p>${S.fameDone.join('')}<table><tbody>${r.map((q,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${q.col};border-radius:50%"></span>${esc(q.name)}</td><td class="r num">${q.out?'банкрот':fmt(worth(q))}</td></tr>`).join('')}</tbody></table><div class="share"><p style="margin:12px 0 6px;font-weight:800">Поделиться результатом</p><img id="shImg" alt="Карточка с итогами партии" style="width:100%;border-radius:10px;border:1px solid var(--line)"><p class="hint" style="margin:4px 0 8px">Картинку можно сохранить: правой кнопкой мыши или долгим нажатием на телефоне.</p><div class="acts"><a class="btnl" id="shTg" target="_blank" rel="noopener">Telegram</a><a class="btnl" id="shVk" target="_blank" rel="noopener">ВКонтакте</a><button class="alt" id="shCp">Скопировать текст</button></div></div><button class="gold" style="width:100%;margin-top:12px" id="again">Новая игра</button>`;
  {const info=shareInfo(r);try{$('shImg').src=shareImg(r,info)}catch(e){}const u=encodeURIComponent(GAME_URL),t=encodeURIComponent(info.txt);$('shTg').href='https://t.me/share/url?url='+u+'&text='+t;$('shVk').href='https://vk.com/share.php?url='+u+'&title='+t;$('shCp').onclick=async()=>{try{await navigator.clipboard.writeText(info.txt+' '+GAME_URL);$('shCp').textContent='Скопировано'}catch(e){$('shCp').textContent='Не удалось скопировать'}}}
- $('modal').dataset.kind='over';if(NET.on)NET.mkey='over';
+ $('modal').dataset.kind='over';if(NET.on){NET.mkey='over';NET.node=$('mbody').firstChild}
  $('modal').hidden=false;render();$('again').onclick=()=>{if(NET.on)return netLeave();$('modal').dataset.kind='';S=null;$('modal').hidden=true;$('setup').hidden=false;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}}
 
 /* ===== досрочный конец партии и «Сдаться» ===== */
@@ -1981,7 +2005,7 @@ function netModal(){if(!NET.on||!S)return;const m=$('modal'),me=NET.me,q=S.ps[me
  else if(S.phase==='offer'){if(S.trq){if(S.trq.to===me){want='trq:'+JSON.stringify(S.trq);draw=()=>tradeAsk(S.ps[S.trq.from],q,S.trq.T)}}
    else if(S.own[S.offer]&&S.own[S.offer].o===me){want='offer:'+S.offer+':'+S.tk;draw=askOwner}}
  else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot&&!tapeMoving()&&!fxBusy()){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
- if(want){if(want!==NET.mkey){NET.mkey=want;m.dataset.kind=want;draw()}}
+ if(want){if(want!==NET.mkey||NET.hid!==want&&(m.hidden||$('mbody').firstChild!==NET.node)){NET.mkey=want;NET.hid='';m.dataset.kind=want;draw();NET.node=$('mbody').firstChild}}
  else if(NET.mkey){NET.mkey='';if(m.dataset.kind){m.dataset.kind='';m.hidden=true}}}
 /* чужой ход: кнопки видны, но неактивны */
 function tradeRow(p,q,me){const hide=q===(NET.on?S.ps[NET.me]:p)||q.out,can=me&&!hide&&q!==p&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length);
@@ -1994,7 +2018,7 @@ function dockFit(){const t=document.querySelector('.turn'),ps=$('psum');if(!t)re
  if(t.style.height!==h){t.style.maxHeight='none';t.style.height=h}}
 addEventListener('resize',()=>{if(S)dockFit()});
 function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('acts');
- if(S.phase==='tele'||S.phase==='audit')a.innerHTML='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';else a.querySelectorAll('button').forEach(b=>b.disabled=true);
+ if(S.phase==='tele'||S.phase==='audit')a.innerHTML='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';else a.querySelectorAll('button:not([data-a=auback])').forEach(b=>b.disabled=true);
  $('hint').textContent='Сейчас ходит '+p.name+'. Ваши кнопки станут активны в ваш ход.'}
 
 /* меню и комната ожидания */
@@ -2108,7 +2132,7 @@ if(NETWORK_ENABLED){$('netBtn').hidden=false;$('netBtn').onclick=()=>netMenu();
 else{$('netBtn').remove();$('netov').remove()}
 
 /* human input */
-document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))return;const b=e.target.closest('button');if(!b||!S||b.disabled||rolling)return;if(S.debts&&S.debts.length){if(!NET.on)return debtUI();NET.mkey='';return netModal()}const p=cur();
+document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))return;const b=e.target.closest('button');if(!b||!S||b.disabled||rolling)return;if(b.dataset.a==='auback'){const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}return}if(S.debts&&S.debts.length){if(!NET.on)return debtUI();NET.mkey='';return netModal()}const p=cur();
  if(!myTurn())return;
  const d=b.dataset,a=d.a;
  if(a==='unpick'){PICK=null;return render()}
