@@ -1004,6 +1004,29 @@ p.crow{align-items:center}
  .pl-right #gameActs{flex-wrap:nowrap}.pl-right #gameActs button{flex:1 1 0;min-height:34px;font-size:12px;padding:2px 6px;line-height:1.15}
 }
 @media (min-width:1251px) and (min-height:520.02px) and (max-height:680px){.pl-right #me#me{height:200px}.pl-right #me .ava{--s:92px!important}.cl.tiles .cb button{height:20px;min-height:20px}}
+/* ===== объём поля (компьютер) ===== */
+@media (min-width:601px) and (min-height:520.02px) and (orientation:landscape),(min-width:700.02px) and (min-height:520.02px){
+ body.b3d .board .c,body:not(.b3d) .board .c{z-index:var(--z,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 4px 5px -3px rgba(255,255,255,.8),0 5px 0 var(--edge,#a8976f),0 8px 8px rgba(0,0,0,.45)}
+ body.b3d .board .c.spc,body:not(.b3d) .board .c.spc{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 0 rgba(0,0,0,.45),0 8px 8px rgba(0,0,0,.4)}
+ body.b3d .board .c.owned,body:not(.b3d) .board .c.owned{transform:translateY(calc(var(--up) * -1px));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 4px 5px -3px rgba(255,255,255,.8),0 calc(var(--up) * 1px + 5px) 0 var(--edge),0 calc(var(--up) * 1px + 8px) 8px rgba(0,0,0,.5)}
+ body.b3d .board .c.tgt,body:not(.b3d) .board .c.tgt{box-shadow:inset 0 0 0 3px var(--gold),0 5px 0 var(--edge,#a8976f),0 0 14px 3px var(--gold)}
+ body.b3d .board .c.corner,body:not(.b3d) .board .c.corner{box-shadow:inset 0 -6px 0 #a8976f,inset 0 2px 0 rgba(255,255,255,.8)}
+ .board .lane{z-index:16}.board .lane.own{z-index:17}
+ .bxl{z-index:40}.board .mid>*{z-index:50}.fxl{z-index:60}
+ .bxl .bd{transform-origin:50% 100%}.bxl .bd::before{bottom:-7%;box-shadow:0 5px 7px rgba(0,0,0,.45)}
+ .fxl>.tk::before{box-shadow:0 4px 6px rgba(0,0,0,.55)}
+ /* центр утоплен, рамка поля с фаской */
+ .board .mid{box-shadow:inset 0 9px 18px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45),inset 0 -2px 0 rgba(255,255,255,.12)}
+ body:not(.b3d) .board,body.b3d .board{box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25),0 12px 0 -2px #04100d,0 30px 40px rgba(0,0,0,.5)}
+ body.b3d .board .mid{padding:5.4cqi 14px 7.2cqi;gap:4px}
+ body.b3d .mid h1{display:none}
+}
+@media (min-width:701px) and (min-height:520.02px){@container (max-width:719px){body.b3d .board .mid{padding:3.8cqi 12px 5.8cqi;gap:3px}body.b3d .mid .die{--ds:clamp(32px,6.6cqi,52px)}}}
+@media (min-width:700.02px) and (min-height:520.02px){body:not(.b3d) .board .mid{padding:5.4cqi 2.4cqi 7.6cqi}body:not(.b3d) .mid h1{display:none}}
+/* слои поля не вылезают поверх окон */
+.board{isolation:isolate}
+.logh,.logh:not(.gold):not(.alt){background:none!important}
+body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .bxl .bd::before,body.lite .fxl>.tk::before{box-shadow:none}
 </style>
 <script src="config.js"></script>
 <script>
@@ -1204,13 +1227,17 @@ function bldBox(i){const o=S.own[i];if(!o)return'';return'<u class="bd'+(o.m?' m
 /* на поле: один постоянный элемент на купленную клетку, основание на дорожке у клетки */
 function bldDraw(){const l=$('bxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;
  if(MQ.matches){l.textContent='';FX.bd={};FX.build={};return}
- const base=c1.offsetWidth*.65,top=$('c25'),lim=top.offsetTop+top.offsetHeight-11;
+ const base=c1.offsetWidth*.98,top=$('c25'),lim=top.offsetTop+top.offsetHeight-11,board=$('board'),b3=document.body.classList.contains('b3d'),
+  /* высокие башни ограничены, чтобы не накрывать центр с кнопками */
+  cap=c1.offsetWidth*(!b3?1.35:board.offsetWidth>=720?1.9:1.25),tan=Math.tan(18*Math.PI/180),persp=innerHeight*2.5;
  for(const i of OWN){const o=S.own[i];let e=FX.bd[i];
   if(!o){if(e){delete FX.bd[i];bldGone(e)}continue}
   if(!e||!e.isConnected){e=FX.bd[i]=document.createElement('u');e.className='bd';l.appendChild(e)}
   const pic=bldPic(i);if(e._h!==pic){e._h=pic;e.innerHTML=pic}
-  const id=bldId(i),[sw,sh]=bSize(id),w=id[0]==='f'?base*1.12:base,h=w*sh/sw,ln=$('l'+i),y=Math.max(ln.offsetTop+ln.offsetHeight-2,lim+h);
-  e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+w+'px;height:'+h+'px;left:'+(ln.offsetLeft+ln.offsetWidth/2-w/2)+'px;top:'+(y-h)+'px;z-index:'+Math.round(y);
+  const id=bldId(i),[sw,sh]=bSize(id),wide=id[0]==='f'?base*1.05:base,h=Math.min(cap,wide*sh/sw),w=h*sw/sh,ln=$('l'+i),y=Math.max(ln.offsetTop+ln.offsetHeight-2,lim+h),
+  /* контр-поворот к наклону: высота без сжатия, вертикаль без завала к середине */
+  up=b3?';transform:skewX('+(-Math.atan((ln.offsetLeft+ln.offsetWidth/2-board.clientWidth/2)*tan/persp)).toFixed(4)+'rad) scaleY(1.05)':'';
+  e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+w+'px;height:'+h+'px;left:'+(ln.offsetLeft+ln.offsetWidth/2-w/2)+'px;top:'+(y-h)+'px;z-index:'+Math.round(y)+up;
   if(FX.build[i])bldBuild(e,FX.build[i])}
  FX.build={}}
 /* стройка: полная c1, c2, c3 и здание за 1,2 с; короткая c3 и здание за 0,5 с */
@@ -1260,11 +1287,11 @@ function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animate([{opa
 /* где стоит фишка: середина всегда внутри своей клетки. Угол — центр; обычная клетка — цветная полоса, где нет названия и цены.
    k и n: место в веере, когда фишек на клетке несколько. Возвращает [x, y] середины */
 function fxSpot(i,k,n){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
- const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0;
- if(s==='corner')return[L+W/2+fan(W,.56),T+H/2+Math.abs(d)*3];
+ const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0,up=lift(i);
+ if(s==='corner')return[L+W/2+fan(W,.56),T+H/2+Math.abs(d)*3-up];
  const e=m?4:9;
- if(s==='b'||s==='t')return[L+W/2+fan(W,.76),s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2];
- return[s==='l'?L+W-e-Math.abs(d)*2:L+e+Math.abs(d)*2,T+H/2+fan(H,.76)]}
+ if(s==='b'||s==='t')return[L+W/2+fan(W,.76),(s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2)-up];
+ return[s==='l'?L+W-e-Math.abs(d)*2:L+e+Math.abs(d)*2,T+H/2+fan(H,.76)-up]}
 /* конец render: по одному постоянному элементу на игрока; движение анимирует его же */
 function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
@@ -1630,6 +1657,9 @@ function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClientRect()
 function cornerClip(){if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=7;el.style.clipPath=`path('${roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r)}')`}}
 const cornerRO=new ResizeObserver(()=>{b3dSet();cornerClip()});
 function b3dSet(){const b=$('board'),on=innerWidth>=900&&!MQ.matches&&b.offsetWidth>=640;if(document.body.classList.contains('b3d')===on)return;document.body.classList.toggle('b3d',on);cornerClip()}
+const rowOf=i=>i<=12?14:i<24?26-i:i<=36?1:i-34;
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=c=>Math.round(k<0?c*(1+k):c+(255-c)*k);return'rgb('+f(n>>16)+','+f(n>>8&255)+','+f(n&255)+')'};
+const lift=i=>S&&S.own[i]&&!MQ.matches?2+S.own[i].br*1.2:0;
 function fullPos(i){if(i<12)return'14/'+(14-i)+'/16/'+(15-i);if(i<24)return(26-i)+'/1/'+(27-i)+'/3';if(i<36)return'1/'+(i-22)+'/3/'+(i-21);return(i-34)+'/14/'+(i-33)+'/16'}
 const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)'),TP=matchMedia('(orientation:portrait) and (max-width:700px)');
 /* ===== лента: вид поля для телефона в вертикали. Только отображение, всё берётся из S ===== */
@@ -1869,7 +1899,7 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own'+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.title=S.ps[o.o].name+(o.br?', филиалов: '+o.br:'')}else{ln.className='lane'+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.innerHTML='';ln.title=''}}
   {const ab=abbr(c),ic=CORNER[c.t]?'':iconSvg(c.t);if(ic)h+=`<span class="ab ic">${ic}</span>`;else if(ab)h+=`<span class="ab">${esc(ab)}</span>`}
   if(o)h+=`<i class="od" style="background:${S.ps[o.o].col}"></i>`;
-  {const el=$('c'+c.i);if(el._h!==h){el._h=h;el.innerHTML=h}}$('c'+c.i).classList.toggle('mg',!!(o&&o.m));$('c'+c.i).classList.toggle('tgt',S.phase==='tele'&&me&&teleTargets(p).includes(c.i));$('c'+c.i).title=CORNER[c.t]?CORNER[c.t].n+'. '+CORNER[c.t].r:c.n.replace('­','')+(c.g?'. Цена '+fmt(value(c.i))+', аренда '+(o&&o.m?'не берётся (залог)':fmt(rentFree(c.i,p))+(c.t==='ut'?' при сумме кубиков 7':'')):'')+(c.rv?' — в жизни '+c.rv:'')}
+  {const el=$('c'+c.i);if(el._h!==h){el._h=h;el.innerHTML=h}el.style.setProperty('--z',rowOf(c.i));el.style.setProperty('--up',lift(c.i));el.classList.toggle('owned',!!o);if(o)el.style.setProperty('--edge',shade(S.ps[o.o].col,-.2));else el.style.removeProperty('--edge')}$('c'+c.i).classList.toggle('mg',!!(o&&o.m));$('c'+c.i).classList.toggle('tgt',S.phase==='tele'&&me&&teleTargets(p).includes(c.i));$('c'+c.i).title=CORNER[c.t]?CORNER[c.t].n+'. '+CORNER[c.t].r:c.n.replace('­','')+(c.g?'. Цена '+fmt(value(c.i))+', аренда '+(o&&o.m?'не берётся (залог)':fmt(rentFree(c.i,p))+(c.t==='ut'?' при сумме кубиков 7':'')):'')+(c.rv?' — в жизни '+c.rv:'')}
  if(!rolling)S.dice.forEach((v,k)=>setDie(k,v));
  $('rnd').textContent=roundText()+netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),b3=document.body.classList.contains('b3d');$('msg').textContent=!quiet(S.msg)?S.msg:b3?S.log.find(t=>!quiet(t))||'':'';if(b3)centreInfo()}{const lg=$('log'),h='<button type="button" class="logh">Журнал: все записи</button>'+S.log.slice(0,4).map(t=>`<div title="${esc(t)}">${esc(t)}</div>`).join('');if(lg._h!==h){lg.innerHTML=h;lg._h=h}}
  clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
