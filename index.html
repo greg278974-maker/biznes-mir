@@ -1105,13 +1105,14 @@ function startTurn(){const p=cur();p.x2=false;S.built={};S.trades=0;if(alive().l
 
 /* bots */
 function botAct(){if(!S||S.over||S.phase==='offer'||S.phase==='auction'||(S.debts&&S.debts.length))return;const p=cur();if(!p||!p.bot||rolling)return;
- if(tapeWait())return setTimeout(botAct,200);
+ if(botAct.end)return;
+ if(tapeWait()){clearTimeout(botAct.w);botAct.w=setTimeout(botAct,200);return}
  if(S.phase==='audit'){const t=alive().filter(q=>q!==p).sort((a,b)=>b.cash-a.cash)[0];if(t)audit(p,t);afterLand();if(alive().length<2)return over();render();return setTimeout(botAct,750)}
  if(S.phase==='tele'){const T=teleTargets(p);const tg=T.filter(i=>OWN.includes(i)&&!S.own[i]&&value(i)<=p.cash-100).sort((a,b)=>cells[b].cost-cells[a].cost)[0];if(tg!==undefined)teleport(p,tg);else{log(p.name+' остаётся на месте');afterLand()}if(alive().length<2)return over();render();return setTimeout(botAct,750)}
  if(S.phase==='roll'){if(p.cards.includes('law')&&!p.shield)useCard(p,'law');if(p.cards.includes('x2')&&Object.values(S.own).filter(o=>o.o===p.id).length>=3)useCard(p,'x2');if(p.cards.includes('frz')){const t=alive().filter(q=>q!==p).sort((a,b)=>worth(b)-worth(a))[0];if(t)useCard(p,'frz',t.id)}if(p.jail&&p.free){p.free--;p.jail=0;log(p.name+' использует карточку «Аудит пройден»')}else if(p.jail&&p.cash>500){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50)}render();return spin(false,(x,y)=>{roll(false,x,y);if(alive().length<2)return over();render();setTimeout(botAct,750)})}
  else if(S.phase==='take'){const i=S.offer,c=cells[i];const completes=cells.filter(x=>x.g===c.g&&x.i!==i).every(x=>S.own[x.i]&&S.own[x.i].o===p.id);take(completes||(p.cash-S.tk>400&&Math.random()<.5))}
  else if(S.phase==='buy'){const i=S.offer,cost=value(i),c=cells[i];const completes=cells.filter(x=>x.g===c.g&&x.i!==i).every(x=>S.own[x.i]&&S.own[x.i].o===p.id);buy(p.cash-cost>=(completes?40:150)||(S.price[i]<S.ipo[i]*.8&&p.cash-cost>60))}
- else{if(botOffer(p))return;botManage(p);render();return setTimeout(()=>{if(S)nextTurn()},650)}
+ else{if(botOffer(p))return;botManage(p);render();botAct.end=setTimeout(()=>{botAct.end=0;if(S)nextTurn()},650);return}
  if(alive().length<2)return over();render();setTimeout(botAct,750)}
 function botManage(p){for(const[i,o]of Object.entries(S.own))if(o.o===p.id&&o.m&&p.cash-umVal(+i)>=350)unmortgage(p,+i);
  for(const[i,n]of Object.entries(p.sh))if(S.price[i]>S.ipo[i]*1.3||p.cash<120){trade(p,+i,-n);log(p.name+' продаёт '+n+' акц. '+cells[i].n.replace('­',''))}
