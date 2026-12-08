@@ -136,12 +136,12 @@ td.r,th.r{text-align:right}.dot{display:inline-block;width:9px;height:9px;border
 .up{color:var(--up)}.dn{color:var(--dn)}
 .hint{color:var(--soft);font-size:13px;margin:6px 0 0}
 </style>
-<aside class="panel pl-left">
+<aside class="panel pl-left" data-hold>
  <div class="box"><h2 id="compT">Компании игрока</h2><div id="tab"></div></div>
 </aside>
 <aside class="panel pl-right">
- <div class="box"><h2>Игроки</h2><div id="players"></div></div>
- <div class="box"><h2 id="cardT">Приёмы</h2><div id="cards"></div><p class="hint">Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p></div>
+ <div class="box" data-hold><h2>Игроки</h2><div id="players"></div></div>
+ <div class="box" data-hold><h2 id="cardT">Приёмы</h2><div id="cards"></div><p class="hint">Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p></div>
  <div class="box" id="gamebox"><h2>Партия</h2><div id="gameActs"></div><div class="opts"></div></div>
 </aside>
 </div>
@@ -1054,8 +1054,10 @@ function pickToken(now,taken,done){let tab=now[0];const box=$('pickov');
 function drawSlots(){for(let k=0;k<4;k++){const b=$('tk'+k);if(!b)return;const man=$('ty'+k).value==='h',t=COS.slots[k];b.disabled=!man;b.innerHTML=man?tokPic(t,PC[k]):'бот';b.setAttribute('aria-label','Фишка: '+(man?CAT.find(c=>c.id===t).name:'случайная'))}}
 /* ===== настройки анимаций: f полная, s короткая, o выкл ===== */
 const OPT={move:'s',dice:'s',build:'s'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('bm-anim')))}catch(e){}
+const autoOn=()=>{try{return localStorage.getItem('bm-auto')!=='0'}catch(e){return true}};
 const OPT_N={move:'Анимация хода',dice:'Анимация кубиков',build:'Анимация стройки'};
-function drawOpts(){const h=Object.entries(OPT_N).map(([k,n])=>'<label>'+n+'<select data-opt="'+k+'">'+[['f','полная'],['s','короткая'],['o','выкл']].map(([v,t])=>'<option value="'+v+'"'+(OPT[k]===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('');const th='<label>Тема<select data-skin-theme="1">'+THEMES.map(([v,t])=>'<option value="'+v+'"'+(themeNow()===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';document.querySelectorAll('.opts').forEach(e=>e.innerHTML=th+h)}
+function drawOpts(){const h=Object.entries(OPT_N).map(([k,n])=>'<label>'+n+'<select data-opt="'+k+'">'+[['f','полная'],['s','короткая'],['o','выкл']].map(([v,t])=>'<option value="'+v+'"'+(OPT[k]===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('');const th='<label>Тема<select data-skin-theme="1">'+THEMES.map(([v,t])=>'<option value="'+v+'"'+(themeNow()===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';const au='<label>Автозавершение хода<select data-auto="1"><option value="1"'+(autoOn()?' selected':'')+'>вкл</option><option value="0"'+(autoOn()?'':' selected')+'>выкл</option></select></label>';document.querySelectorAll('.opts').forEach(e=>e.innerHTML=th+h+au)}
+document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.auto)return;try{localStorage.setItem('bm-auto',e.target.value)}catch(x){}drawOpts();if(S&&!S.over)render()});
 document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.skinTheme)return;document.documentElement.dataset.bm=e.target.value;try{localStorage.setItem('bm-theme',e.target.value)}catch(x){}drawOpts()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k)return;OPT[k]=e.target.value;try{localStorage.setItem('bm-anim',JSON.stringify(OPT))}catch(x){}drawOpts()});
 
@@ -1725,7 +1727,7 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
   return`<tr><td><span class="dot" style="background:${G[c.g].c}"></span>${esc(c.n.replace('­',''))}${o?` <span class="dot" style="background:${S.ps[o.o].col};border-radius:50%"></span>`:''}</td><td class="r num">${fmt(pr)}</td><td class="r num ${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(1)}%</td><td class="r num">${n||''}</td><td class="r" style="white-space:nowrap"><button class="sb" data-t="${i}" data-n="1" ${canTrade&&p.cash>=pr?'':'disabled'}>+1</button> <button class="sb" data-t="${i}" data-n="10" ${canTrade&&p.cash>=pr*10?'':'disabled'}>+10</button> <button class="sb alt" data-t="${i}" data-n="-${n}" ${canTrade&&n?'':'disabled'}>Продать</button></td></tr>`}).join('')}</tbody></table></div><p class="hint">Цены меняются в конце каждого круга и после новостей. На Старте вы получаете дивиденды: 5% стоимости ваших акций.</p>`}
  else{const mine=OWN.filter(i=>S.own[i]&&S.own[i].o===vw.id);
   $('tab').innerHTML=(mine.length?`<div class="cl">${mine.map(i=>{const c=cells[i],o=S.own[i];return`<div class="ci${o.m?' mg':''}"><div class="ch"><span><span class="dot" style="background:${G[c.g].c}"></span><b>${esc(c.n.replace('\u00ad',''))}</b>${o.br?' · '+(o.br===5?'штаб-квартира':o.br+' фил.'):''}</span><span class="num">аренда <b>${fmt(rentOfSafe(i))}</b></span></div>${c.rv?`<small style="color:var(--soft)">в жизни ${c.rv}</small>`:''}<div class="cb">${c.t==='p'?`<button class="sb" data-b="${i}" ${canTrade&&canBuild(vw,i)?'':'disabled'}>${S.built&&S.built[i]?'Уже строили в этот ход':'Филиал '+fmt(G[c.g].b)}</button>`:''}${o.br?`<button class="sb alt" data-sb="${i}" ${canTrade?'':'disabled'}>Закрыть филиал</button>`:o.m?`<button class="sb" data-um="${i}" ${canTrade&&vw.cash>=umVal(i)?'':'disabled'}>Выкупить ${fmt(umVal(i))}</button>${vw.cash<umVal(i)?`<span class="umn">Не хватает ${fmt(umVal(i)-vw.cash)}</span>`:''}`:`<button class="sb alt" data-mg="${i}" ${canTrade?'':'disabled'}>Заложить +${fmt(mgVal(i))}</button>`}</div></div>`}).join('')}</div><p class="hint">Филиалы можно открывать, когда у вас вся отрасль одного цвета: не больше одного на компанию за ход.</p>`:'<p class="hint">Пока нет компаний. Покупайте их, когда встаёте на свободную клетку.</p>')}
- dockFit();fxRun()}
+ dockFit();fxRun();autoSync()}
 let teleKey='';
 function teleClose(){const m=$('modal');if(m.dataset.kind&&m.dataset.kind.startsWith('tele')){m.dataset.kind='';m.hidden=true}}
 function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'бизнес-карточка',tax:'платёж в казну'};
@@ -1820,7 +1822,7 @@ function dispatch(a){if(a.t==='resign'){if(!NET.on)return resign(a.id);if(!NET.h
 function apply(a){
  switch(a.t){
   case'roll':return spin(a.one,(x,y)=>{roll(a.one,x,y);if(alive().length<2)return over();render()});
-  case'end':return nextTurn();
+  case'end':if(S.phase!=='end'||a.k&&a.k!==turnKey())return;return nextTurn();
   case'offer':return answer(a.ok);
   case'bid':return auRaise(S.au.cur,a.amt);
   case'pass':return auPass(S.au.cur);
@@ -2131,6 +2133,33 @@ if(NETWORK_ENABLED){$('netBtn').hidden=false;$('netBtn').onclick=()=>netMenu();
  netBoot((new URLSearchParams(location.search).get('room')||'').toUpperCase().slice(0,4))}
 else{$('netBtn').remove();$('netov').remove()}
 
+/* ===== автозавершение хода: только у человека, чей ход, в фазе «конец хода» ===== */
+const AUTO_IDLE=1200,AUTO_WAIT=8000;
+const turnKey=()=>(S.gid||0)+':'+S.round+':'+S.turn;
+const AUTO={key:'',sig:'',left:0,at:0,sent:0,mouse:false,touch:false};
+const autoCan=()=>!!S&&!S.over&&autoOn()&&S.phase==='end'&&!S.again&&!S.trq&&!(S.debts&&S.debts.length)&&myTurn()&&!cur().out;
+/* есть ли чем заняться: построить, выкупить, сыграть приём, предложить сделку */
+const autoMoves=p=>OWN.some(i=>canBuild(p,i)||S.own[i]&&S.own[i].o===p.id&&S.own[i].m&&p.cash>=umVal(i))||p.cards.length>0||tradesLeft()>0&&alive().some(q=>q!==p);
+/* открытое окно или курсор (палец) над «Компаниями», «Приёмами», «Игроками» ставят отсчёт на паузу */
+const autoHold=()=>AUTO.mouse||AUTO.touch||['modal','peek','askov','pickov'].some(id=>$(id)&&!$(id).hidden);
+function autoSync(){if(!autoCan()){AUTO.key='';return}
+ const p=cur(),key=turnKey(),sig=JSON.stringify([p.cash,p.cards,S.trades,Object.entries(S.own).filter(([,o])=>o.o===p.id)]),total=autoMoves(p)?AUTO_WAIT:AUTO_IDLE;
+ /* новый ход или любое действие: отсчёт заново */
+ if(AUTO.key!==key||AUTO.sig!==sig){if(AUTO.key!==key)AUTO.sent=0;Object.assign(AUTO,{key,sig,left:total,at:Date.now()})}
+ autoPaint()}
+function autoPaint(){const b=document.querySelector('#acts [data-a=end]');if(!b)return;const t='Завершить ход'+(AUTO.key&&autoMoves(cur())?' ('+Math.max(1,Math.ceil(AUTO.left/1000))+')':'');if(b.textContent!==t)b.textContent=t}
+setInterval(()=>{if(!S||!AUTO.key)return;const now=Date.now(),dt=now-AUTO.at;AUTO.at=now;
+ if(!autoCan()||turnKey()!==AUTO.key)return autoSync();
+ /* без дел отсчёт начинается после анимаций */
+ if(rolling||tapeMoving()||fxBusy()){if(!autoMoves(cur()))AUTO.left=AUTO_IDLE;return}
+ if(autoHold())return;AUTO.left-=dt;autoPaint();
+ /* гостю повторяем, только если ведущий не ответил за 6 секунд: лишний «конец хода» он отбросит по ключу */
+ if(AUTO.left<=0&&now-AUTO.sent>6000){AUTO.sent=now;dispatch({t:'end',k:AUTO.key})}},200);
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')AUTO.mouse=!!(e.target.closest&&e.target.closest('[data-hold]'))},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{AUTO.mouse=false});
+addEventListener('touchstart',e=>{AUTO.touch=!!(e.target.closest&&e.target.closest('[data-hold]'))},{passive:true});
+for(const k of['touchend','touchcancel'])addEventListener(k,e=>{if(!e.touches.length)AUTO.touch=false},{passive:true});
+
 /* human input */
 document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))return;const b=e.target.closest('button');if(!b||!S||b.disabled||rolling)return;if(b.dataset.a==='auback'){const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}return}if(S.debts&&S.debts.length){if(!NET.on)return debtUI();NET.mkey='';return netModal()}const p=cur();
  if(!myTurn())return;
@@ -2140,7 +2169,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))retur
  if(d.use==='frz'){PICK='frz';return render()}
  if(d.trade)return tradeUI(p,S.ps[+d.trade]);
  if(a==='roll'||a==='roll1'){b.disabled=true;return dispatch({t:'roll',one:a==='roll1'})}
- if(['stay','take','notake','buy','skip','bail','card','end'].includes(a))return dispatch({t:a});
+ if(a==='end')return dispatch({t:'end',k:turnKey()});
+ if(['stay','take','notake','buy','skip','bail','card'].includes(a))return dispatch({t:a});
  if(d.aud)return dispatch({t:'audit',id:+d.aud});
  if(d.use)return dispatch({t:'use',k:d.use});
  if(d.frz)return dispatch({t:'use',k:'frz',id:+d.frz});
