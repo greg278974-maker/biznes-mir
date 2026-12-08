@@ -731,6 +731,58 @@ button{touch-action:manipulation}
 /* подсветка кубиков при дубле */
 .dice.dblg .die::before{content:'';position:absolute;inset:-12%;border-radius:24%;box-shadow:0 0 0 3px #ffd770,0 0 18px 6px #ffb700;pointer-events:none;opacity:0;animation:dglow .9s ease-out}
 @keyframes dglow{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+/* ===== наклонное поле: класс b3d ставится, когда поле достаточно крупное ===== */
+.cinfo{display:none}
+body.b3d .board{grid-template:2fr .6fr repeat(11,minmax(0,1fr)) .6fr 2fr/2fr .6fr repeat(11,minmax(0,1fr)) .6fr 2fr;transform:perspective(250vh) rotateX(18deg) scale(.955);box-shadow:0 0 0 5px rgba(226,194,122,.1),0 12px 0 -2px #04100d,0 34px 44px rgba(0,0,0,.55)}
+body.b3d .board .c{font-size:clamp(11px,1.75cqi,17px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 0 #a99a76,0 5px 5px rgba(0,0,0,.45)}
+body.b3d .board .c.spc{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.45),0 5px 5px rgba(0,0,0,.4)}
+body.b3d .board .c.tgt{box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 #a99a76,0 0 14px 3px var(--gold)}
+body.b3d .board .c.corner{box-shadow:none}
+body.b3d .c .st{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+body.b3d .c .st::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.5),transparent 50%,rgba(0,0,0,.22))}
+body.b3d .c.side-b .st,body.b3d .c.side-t .st{height:12px}
+body.b3d .c.side-l .st,body.b3d .c.side-r .st{width:15px}
+body.b3d .board .c.side-b{padding:13px 1px 1px!important}
+body.b3d .board .c.side-t{padding:1px 1px 13px!important}
+body.b3d .board .c.side-l{padding:1px 16px 1px 1px!important}
+body.b3d .board .c.side-r{padding:1px 1px 1px 16px!important}
+body.b3d .c b{font-size:1em;letter-spacing:-.025em;line-height:1.02}
+body.b3d .c b.lng{font-size:max(11px,.92em);letter-spacing:-.045em}
+body.b3d .c small,body.b3d .c small.pz,body.b3d .c small.pr,body.b3d .c small.pz.rnt{font-size:max(9px,.7em);margin-top:1px;line-height:1.05}
+body.b3d .c small.rnt i{display:none}
+/* на верхней и нижней сторонах клетки узкие: названия идут вдоль клетки */
+body.b3d .c.side-t,body.b3d .c.side-b{flex-direction:row;gap:1px}
+body.b3d .c.side-t>b,body.b3d .c.side-b>b,body.b3d .c.side-t>small,body.b3d .c.side-b>small{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;max-height:100%}
+body.b3d .c.corner b{font-size:1.12em!important}
+body.b3d .c.corner small{font-size:max(9px,.72em);max-width:86%}
+body.lite.b3d .board .c:not(.tgt):not(.corner){box-shadow:0 3px 0 #a99a76}
+body.lite .spark{display:none}
+/* центр поля: круг, лидер, последнее событие */
+body.b3d .board .mid{padding:10px 14px;gap:6px}
+body.b3d .mid h1{font-size:clamp(18px,3.2cqi,32px)}
+body.b3d .mid .die{--ds:clamp(36px,7.4cqi,64px)}
+body.b3d .cinfo{display:flex;flex-direction:column;gap:4px;width:100%;max-width:480px;height:30px;overflow:hidden}
+.cbar{height:6px;flex:none;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.cbar i{display:block;height:100%;background:linear-gradient(90deg,#b8913f,#f4dc9c);transform-origin:left;transform:scaleX(0);transition:transform .4s ease-out}
+.clead{display:flex;align-items:center;justify-content:center;gap:6px;height:20px;font-size:13px;white-space:nowrap;overflow:hidden}
+.clead i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+.clead b{overflow:hidden;text-overflow:ellipsis}
+body.b3d .mid .msg{width:100%;max-width:480px;font-size:13.5px;padding:0 10px;box-sizing:border-box;border-left:3px solid var(--gold);border-right:3px solid transparent;background:rgba(0,0,0,.22);border-radius:6px;align-content:center}
+body.b3d .mid .turn p{height:2.8em;-webkit-line-clamp:2}
+@container (max-width:660px){body.b3d .mid h1,body.b3d .mid .turn p{display:none}}
+/* ===== активный игрок выделен, остальные спокойнее ===== */
+.pl{position:relative}
+.pl.cur{background:linear-gradient(90deg,rgba(226,194,122,.3),rgba(226,194,122,.08));border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 16px rgba(226,194,122,.35)}
+.pl:not(.cur)>b{font-weight:600}
+#psum .pc.cur{box-shadow:inset 0 0 0 2px var(--gold),0 0 14px rgba(226,194,122,.45)}
+/* ===== телефон: крупнее текст ===== */
+@media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
+ .tc small{font-size:11px}.tc .town{font-size:11.5px}.tc .tbr{font-size:10.5px}.tc .tpz{font-size:13px}.tc .tpz em{font-size:10.5px}
+}
+@media (orientation:portrait) and (max-width:700px) and (min-height:760px){
+ .tc b{font-size:15px}.tc b.lng{font-size:12.5px}.tc .tpz{font-size:14px}
+ body #ccard .k{font-size:13px}body #ccard .g{font-size:14px}
+}
 /* длинные подписи в кнопках на низких экранах */
 @media (min-width:700.02px) and (min-height:520.02px) and (max-height:660px){.mid .turn .acts>button[data-aud]{font-size:11px;padding:2px 4px}}
 @media (orientation:landscape) and (max-height:520px) and (max-width:600px){body .wrap .turn.dock .acts>button:first-of-type{font-size:12.5px;padding-left:4px;padding-right:4px}}
@@ -1300,7 +1352,8 @@ function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClientRect()
  el.style.clipPath=`path('M${f(X(0))} ${f(Y(0))}L${f(X(B))} ${f(Y(0))}L${f(X(B))} ${f(Y(B-rho))}A${f(rho)} ${f(rho)} 0 0 ${sw} ${f(X(B-rho))} ${f(Y(B))}L${f(X(0))} ${f(Y(B))}Z')`;
  el.style.setProperty('--tx',f(X(B*.5))+'px');el.style.setProperty('--ty',f(Y(B*.58))+'px')}
 function cornerClip(){if(S&&FX.S===S&&!Object.keys(FX.run).length&&$('fxl'))fxTokens();for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=7;el.style.clipPath=`path('${roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r)}')`}}
-const cornerRO=new ResizeObserver(()=>cornerClip());
+const cornerRO=new ResizeObserver(()=>{b3dSet();cornerClip()});
+function b3dSet(){const b=$('board'),on=innerWidth>=900&&!MQ.matches&&b.offsetWidth>=640;if(document.body.classList.contains('b3d')===on)return;document.body.classList.toggle('b3d',on);cornerClip()}
 function fullPos(i){if(i<12)return'14/'+(14-i)+'/16/'+(15-i);if(i<24)return(26-i)+'/1/'+(27-i)+'/3';if(i<36)return'1/'+(i-22)+'/3/'+(i-21);return(i-34)+'/14/'+(i-33)+'/16'}
 const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)'),TP=matchMedia('(orientation:portrait) and (max-width:700px)');
 /* ===== лента: вид поля для телефона в вертикали. Только отображение, всё берётся из S ===== */
@@ -1392,12 +1445,12 @@ if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e
  {const sb=$('sndBtn');if(MQ.matches)ml.appendChild(sb);else document.body.appendChild(sb);sndLabel()}
  if(MQ.matches){l.onclick=()=>l.classList.toggle('open');t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
  tapePlace()}
-function relayout(){if($('board')&&$('board').firstChild){for(const id of Object.keys(FX.run)){fxStop(id);fxReveal(id)}placeMobile();cornerClip();if(typeof S!=='undefined'&&S)render()}}
+function relayout(){if($('board')&&$('board').firstChild){for(const id of Object.keys(FX.run)){fxStop(id);fxReveal(id)}placeMobile();b3dSet();cornerClip();if(typeof S!=='undefined'&&S)render()}}
 MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);TL.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
-function buildBoard(){preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="fxl" id="fxl"></div>`;
- placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
+function buildBoard(){preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="cinfo"><div class="cbar"><i id="cbar"></i></div><div class="clead" id="clead"></div></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="fxl" id="fxl"></div>`;
+ placeMobile(1);b3dSet();cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
 const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function sndLabel(){const b=document.getElementById('sndBtn');if(!b)return;b.setAttribute('aria-label','Звук: '+(snd?'вкл':'выкл'));
  if(matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
@@ -1452,6 +1505,9 @@ function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!=
    const sub=short?`<small><em>Не хватает</em><em>${cmoney(value(S.offer)-q.cash)}</em></small>`:`<small><em>Капитал ${cmoney(worth(q))}</em><em>компаний ${n}</em></small>`;
    return `<div class="pc${q===p?' cur':''}${q.out?' out':''}${short?' short':''}${fl}"><i style="background:${q.col}"></i><span>${esc(q.name)}</span><b>${fmt(q.cash)}</b>${sub}</div>`}).join('');
   if(ps._h!==t){ps._h=t;ps.innerHTML=t}}}
+/* прогресс партии (без лимита: круга) и лидер по капиталу */
+function centreInfo(){const k=S.limit?(S.round-1+S.turn/S.ps.length)/S.limit:S.turn/S.ps.length;$('cbar').style.transform='scaleX('+Math.min(1,k).toFixed(3)+')';
+ const r=richest(),h=r?'Лидер: <i style="background:'+r.col+'"></i><b>'+esc(r.name)+'</b><span class="num">'+fmt(worth(r))+'</span>':'';const e=$('clead');if(e._h!==h){e._h=h;e.innerHTML=h}}
 const newsPct=pc=>`<b class="num" style="color:${pc>0?'var(--up)':'var(--dn)'}">${pc>0?'▲ +':'▼ −'}${Math.abs(pc)}%</b>`;
 /* ===== новости одной строкой: над полем, на телефоне над нижней панелью ===== */
 const NEWS={k:0,n:0,hold:false,timer:0,fade:0};
@@ -1491,7 +1547,7 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
  for(const c of cells){const o=S.own[c.i];const g=c.g?G[c.g]:null;let h='';
   if(g)h+=`<div class="st" style="background:${g.c}"></div>`;
   {const LB={news:['Новости','событие рынка'],case:['Случай','бизнес-карточка']};
-  if(c.g){const [mn,sub]=c.n.split(' (');h+=`<b class="${mn.length>9?'lng':''}">${esc(mn)}</b>`+(sub?`<small class="pr">${esc(sub.replace(')',''))}</small>`:'')}
+  if(c.g){const [mn,sub]=c.n.split(' (');h+=`<b class="${mn.length>8?'lng':''}">${esc(mn)}</b>`+(sub?`<small class="pr">${esc(sub.replace(')',''))}</small>`:'')}
   else if(c.t==='tax'){h+=`<b>${c.amt>150?'Налог':'Роскошь'}</b><small>−${fmt(c.amt)}</small>`}
   else if(CORNER[c.t]){const k=CORNER[c.t];h+=`<span class="cic">${iconSvg(c.t)}</span><b>${k.n}</b><small>${c.t==='go'?'+'+fmt(200):k.s}</small>`}
   else{const l=LB[c.t]||[c.n,''];h+=`<b>${l[0]}</b><small>${l[1]}</small>`}}
@@ -1500,9 +1556,9 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own'+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.innerHTML=o.br===5?'<i class="hq"></i>':'<i></i>'.repeat(o.br);ln.title=S.ps[o.o].name+(o.br?', филиалов: '+o.br:'')}else{ln.className='lane'+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.innerHTML='';ln.title=''}}
   {const ab=abbr(c),ic=CORNER[c.t]?'':iconSvg(c.t);if(ic)h+=`<span class="ab ic">${ic}</span>`;else if(ab)h+=`<span class="ab">${esc(ab)}</span>`}
   if(o)h+=`<i class="od" style="background:${S.ps[o.o].col}"></i>`;
-  $('c'+c.i).innerHTML=h;$('c'+c.i).classList.toggle('mg',!!(o&&o.m));$('c'+c.i).classList.toggle('tgt',S.phase==='tele'&&me&&teleTargets(p).includes(c.i));$('c'+c.i).title=CORNER[c.t]?CORNER[c.t].n+'. '+CORNER[c.t].r:c.n.replace('­','')+(c.g?'. Цена '+fmt(value(c.i))+', аренда '+(o&&o.m?'не берётся (залог)':fmt(rentFree(c.i,p))+(c.t==='ut'?' при сумме кубиков 7':'')):'')+(c.rv?' — в жизни '+c.rv:'')}
+  {const el=$('c'+c.i);if(el._h!==h){el._h=h;el.innerHTML=h}}$('c'+c.i).classList.toggle('mg',!!(o&&o.m));$('c'+c.i).classList.toggle('tgt',S.phase==='tele'&&me&&teleTargets(p).includes(c.i));$('c'+c.i).title=CORNER[c.t]?CORNER[c.t].n+'. '+CORNER[c.t].r:c.n.replace('­','')+(c.g?'. Цена '+fmt(value(c.i))+', аренда '+(o&&o.m?'не берётся (залог)':fmt(rentFree(c.i,p))+(c.t==='ut'?' при сумме кубиков 7':'')):'')+(c.rv?' — в жизни '+c.rv:'')}
  if(!rolling)S.dice.forEach((v,k)=>setDie(k,v));
- $('rnd').textContent='Круг '+S.round+(S.limit?' из '+S.limit:'')+netLabel();$('msg').textContent=S.msg==='Ходит '+p.name||/ на клетке .* Купить за /.test(S.msg)?'':S.msg;{const lg=$('log'),h=S.log.map(t=>`<div>${esc(t)}</div>`).join('');if(lg._h!==h){const st=lg.scrollTop,sh=lg.scrollHeight;lg.innerHTML=h;lg._h=h;if(st>0)lg.scrollTop=st+(lg.scrollHeight-sh)}}
+ $('rnd').textContent='Круг '+S.round+(S.limit?' из '+S.limit:'')+netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),b3=document.body.classList.contains('b3d');$('msg').textContent=!quiet(S.msg)?S.msg:b3?S.log.find(t=>!quiet(t))||'':'';if(b3)centreInfo()}{const lg=$('log'),h=S.log.map(t=>`<div>${esc(t)}</div>`).join('');if(lg._h!==h){const st=lg.scrollTop,sh=lg.scrollHeight;lg.innerHTML=h;lg._h=h;if(st>0)lg.scrollTop=st+(lg.scrollHeight-sh)}}
  clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
  {const el=$('players'),h=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${tokPic(tokenOf(q),q.col,initial(q))}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${q.bot&&!/^Бот /.test(q.name)?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':titleOf((fameLoad()[fkey(q.name)]||{total:0}).total)+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
  $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
