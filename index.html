@@ -1669,7 +1669,9 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
  else if(S.phase==='roll'){a='<button class="gold" data-a="roll">Бросить 2 кубика</button>'+(p.jail?'':'<button class="alt" data-a="roll1">Бросить 1 кубик</button>');hint.push('Один кубик: ходите на 1–6 клеток, чтобы точнее попасть в нужную компанию или обойти дорогую чужую. Два кубика: 2–12 клеток.');if(p.jail){a+=`<button class="alt" data-a="bail">Заплатить ${fmt(50)}</button>`;if(p.free)a+='<button class="alt" data-a="card">Карточка выхода</button>'}}
  else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;hint.push('Владельцу придёт предложение продать компанию за полторы цены. Он может согласиться или отказаться.')}
  else{a='<button class="gold" data-a="end">Завершить ход</button>';hint.push('Если у вас вся отрасль одного цвета, стройте филиалы в блоке «Компании игрока». Потом завершите ход.')}
- $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');netActs(p);teleSync();rotShow();gameBox();
+ $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');
+ /* на небольшом наклонном поле абзаца под кнопками нет: «не хватает денег» уходит в блок события */
+ if(S.phase==='buy'&&!p.bot&&value(S.offer)>p.cash&&document.body.classList.contains('b3d')){const t='Не хватает '+fmt(value(S.offer)-p.cash)+'. Заложите компании слева, и «Купить» заработает.';$('hint').textContent=t;if(getComputedStyle($('hint')).display==='none')$('msg').textContent=t}netActs(p);teleSync();rotShow();gameBox();
  const canTrade=me&&(S.phase==='buy'||S.phase==='roll'||S.phase==='end');
  newsDraw();
  if(!p.bot)S.lastHum=p.id;const vw=NET.on?S.ps[NET.me]:!p.bot?p:(S.ps.find(q=>q.id===S.lastHum&&!q.out)||S.ps.find(q=>!q.bot&&!q.out)||p);$('compT').textContent='Компании: '+vw.name;$('cardT').textContent='Приёмы: '+vw.name;
