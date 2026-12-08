@@ -1190,7 +1190,8 @@ CAT.push({id:'classic',type:'dice',name:'Классические кубики',
 const FIG_W=[234,225,242,225,237,228,225,224,236,227,256,222];
 const FACES=[1,2,3,4,5,6,7,8,9,10,11,12],isFace=n=>FACES.includes(n);
 CAT.push(...FACES.map(n=>({id:'a'+n,type:'avatar',name:'Аватар '+n,unlock:'free',price:null})));
-const avatarNo=q=>isFace(q.avatar)?q.avatar:1;
+/* у старых сохранений и снимков поля avatar нет: назначаем по порядку игроков, без повторов */
+const avatarNo=q=>isFace(q.avatar)?q.avatar:q.id%12+1;
 /* свободные аватары раздаются без Math.random, чтобы не сдвигать случайности самой игры */
 function giveAvatars(ps,wish){const used=[];for(const p of ps){const w=wish[p.id];if(isFace(w)&&!used.includes(w)){p.avatar=w;used.push(w)}else delete p.avatar}
  for(const p of ps)if(!p.avatar){const f=FACES.filter(n=>!used.includes(n)),a=new Uint32Array(1);crypto.getRandomValues(a);p.avatar=f[a[0]%f.length];used.push(p.avatar)}}
@@ -1207,6 +1208,8 @@ const TOKENS=CAT.filter(c=>c.type==='token').map(c=>c.id),isTok=t=>TOKENS.includ
 /* у старых сохранений поля token нет: назначаем по порядку */
 const tokenOf=q=>isTok(q.token)?q.token:'t'+(q.id%8+1);
 const COS={slots:['t1','t2','t3','t4'],faces:[1,2,3,4],dice:'classic'};try{Object.assign(COS,JSON.parse(localStorage.getItem('bm-cos')))}catch(e){}
+/* запись прежней версии или испорченная: недостающее берём по умолчанию */
+if(!Array.isArray(COS.faces))COS.faces=[];for(let k=0;k<4;k++){const n=COS.faces[k];if(!Number.isInteger(n)||n<1||n>12)COS.faces[k]=k+1}
 const cosSave=()=>{try{localStorage.setItem('bm-cos',JSON.stringify(COS))}catch(e){}};
 /* картинки, которые не загрузились: вместо них рисуем запасной вариант */
 const BAD={};
