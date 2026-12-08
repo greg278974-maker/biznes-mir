@@ -1364,8 +1364,12 @@ const TITLE_TO=['','Бизнесмена','Магната','Олигарха','�
 const fameOf=n=>fameLoad()[fkey(n)]||{name:n,total:0,wins:0,games:0};
 /* у ботов титулов нет */
 const titleNo=q=>q.bot?-1:Number.isInteger(q.title)&&q.title>=0&&q.title<TITLES.length?q.title:titleIdx(fameOf(q.name).total);
-/* аватар: фишка в окне (72% рамки, скруглённый квадрат) и рамка поверх. Форма рамки коду не важна */
-function ava(q,n,size){const f='frames/f'+(n+1);return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+tokPic(tokenOf(q),q.col,initial(q))+'</span>'+(n<0||BAD[f]?'':sprite('frames','f'+(n+1),512,512))+'</span>'}
+const stageOf=total=>{const n=titleIdx(total),next=TITLES[n+1];if(!next)return 3;const k=(total-TITLES[n][0])/(next[0]-TITLES[n][0]);return k<1/3?1:k<2/3?2:3};
+const stageNo=q=>[1,2,3].includes(q.stage)?q.stage:stageOf(fameOf(q.name).total);
+/* широкий экран: рамка по стадии f{титул}_{стадия}, без неё старая f{титул} */
+const frameId=(n,st)=>{const id='f'+(n+1)+'_'+st;return!MQ.matches&&!BAD['frames/'+id]?id:'f'+(n+1)};
+/* аватар: картинка в окне (72% рамки, скруглённый квадрат) и рамка поверх. Форма рамки коду не важна */
+function ava(q,n,size,st){const id=n<0?'':frameId(n,st||stageNo(q)),f='frames/'+id;return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+tokPic(tokenOf(q),q.col,initial(q))+'</span>'+(n<0||BAD[f]?'':sprite('frames',id,512,512))+'</span>'}
 /* полоса до следующего титула */
 function titleBar(total){const n=titleIdx(total),next=TITLES[n+1],k=next?(total-TITLES[n][0])/(next[0]-TITLES[n][0]):1;
  return{n,bar:'<span class="tbar"><i style="transform:scaleX('+Math.max(0,Math.min(1,k)).toFixed(3)+')"></i></span>',to:next?'до '+TITLE_TO[n+1]+' '+fmt(next[0]-total):'высший титул'}}
@@ -1381,7 +1385,7 @@ drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;try{localStorage.setItem
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});S=sv.S;if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
 const newPlayer=(id,name,bot,col)=>({id,name,bot,col,cash:1500,pos:0,jail:0,jt:0,free:0,out:false,sh:{},cards:[],x2:false,shield:false,frozen:false});
 function startGame(ps,rounds,real){cells.forEach(c=>{c.fresh=false;c.rn=c.rn0;c.pn=c.pn0;c.rv=c.rv0;c.n=real?c.rn:c.pn});
- ps.forEach(p=>{const k=['x2','frz','law'][Math.floor(Math.random()*3)];p.cards.push(k)});ps.forEach(p=>{if(!p.bot&&p.title===undefined)p.title=titleIdx(fameOf(p.name).total)});
+ ps.forEach(p=>{const k=['x2','frz','law'][Math.floor(Math.random()*3)];p.cards.push(k)});ps.forEach(p=>{if(!p.bot&&p.title===undefined){const total=fameOf(p.name).total;p.title=titleIdx(total);p.stage=stageOf(total)}});
  const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].b.cost/10});
  S={ps,blk:{},hot:{},surge:0,own:{},price,ipo,prev,turn:0,round:1,limit:rounds,phase:'roll',dice:[1,1],again:false,dbl:0,offer:null,log:[],msg:'Бросайте кубики'};
  $('setup').hidden=true;buildBoard();AN();log('Игра началась. У каждого '+fmt(1500)+'.');for(let k=0;k<NEWS_START;k++)newsAdd();startTurn()}
@@ -1834,7 +1838,7 @@ function mePlace(){const b=$('board'),mid=b.querySelector('.mid');if(!mid)return
  const to=MQ.matches?(tapeOn()?$('mmid'):mid):innerWidth>1250?document.querySelector('.pl-right'):document.querySelector('.wrap');
  if(!to||ME.parentNode===to)return;to===mid||to.id==='mmid'?to.appendChild(ME):to.prepend(ME)}
 function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),strip=MQ.matches&&tapeOn();
- const h=ava(q,titleNo(q),strip?46:MQ.matches?52:innerWidth>1250?120:68)+'<span class="mi"><span>Капитал в партии: <b class="num">'+fmt(worth(q))+'</b></span><span>Всего: <b class="num">'+fmt(f.total)+'</b> · '+TITLES[t.n][1]+'</span>'+t.bar+'<small>'+t.to+'</small></span>';
+ const h=ava(q,titleNo(q),strip?46:MQ.matches?52:innerWidth>1250?120:68,stageOf(f.total))+'<span class="mi"><span>Капитал в партии: <b class="num">'+fmt(worth(q))+'</b></span><span>Всего: <b class="num">'+fmt(f.total)+'</b> · '+TITLES[t.n][1]+'</span>'+t.bar+'<small>'+t.to+'</small></span>';
  if(ME._h!==h){ME._h=h;ME.innerHTML=h;ME.setAttribute('aria-label','Профиль: '+q.name+', '+TITLES[t.n][1])}
  /* в ленте строки стоят над и под кубиками: рядом с аватаром им нет места */
  if(strip){let e=$('mtot');if(!e){e=document.createElement('div');e.id='mtot';$('mmid').appendChild(e)}const s='Всего '+cmoney(f.total)+' · '+TITLES[t.n][1]+' · '+t.to.replace(/\$[\d\s]+000$/,m=>cmoney(+m.replace(/\D/g,'')/1000))+t.bar;if(e._h!==s){e._h=s;e.innerHTML=s}
@@ -1842,7 +1846,7 @@ function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fameOf(q.na
   $('mrnd').textContent=matchMedia('(orientation:portrait) and (max-height:700px)').matches?(S.over?'Конец партии':'Круг '+S.round+(S.limit?'/'+S.limit:''))+' · в партии '+cmoney(worth(q))+' · всего '+cmoney(f.total):$('rnd').textContent+' · в партии '+cmoney(worth(q))}}
 /* окно профиля: информационное, поверх окна с ожидаемым ответом оно открывается отдельным слоем */
 function profile(){if(!S)return;const q=viewer();if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),over_=!!waiting()||S.over,box=over_?$('peek'):$('mbody');
- const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120)+'<div><p><b>'+TITLES[t.n][1]+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p></div></div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">Выбрать фишку</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
+ const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p><b>'+TITLES[t.n][1]+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p></div></div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">Выбрать фишку</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
  if(over_){box.innerHTML='<div class="dlg" role="dialog">'+h+'</div>';box.hidden=false;$('peekX').onclick=peekClose}else{$('modal').dataset.kind='';box.innerHTML=h;$('modal').hidden=false;$('mclose').onclick=modalClose}
  $('profTk').onclick=()=>pickToken(tokenOf(q),S.ps.filter(x=>x!==q).map(tokenOf),skin=>{COS.slots[NET.on?0:q.id%4]=skin;cosSave();drawSlots();over_?peekClose():modalClose();
   if(NET.on&&!NET.host)return netSend({t:'skin',skin});q.token=skin;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.skin=skin}render()})}
@@ -1987,7 +1991,7 @@ function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.f
  if(NET.on&&!NET.host){const mark=NET.code+':'+(S.gid||0),row=(S.rows||[]).find(x=>x.id===NET.me);
   if(row&&netRead('sessionStorage','bm-famed')!==mark){netWrite('sessionStorage','bm-famed',mark);const q=S.ps[NET.me],f=fameLoad(),key=fkey(q.name),x=f[key]||{name:q.name,total:0,wins:0,games:0};x.total+=row.add;x.games++;if(r[0].id===q.id)x.wins++;f[key]=x;fameSave(f);drawFame()}}
  const titles=(S.rows||[]).map(row=>{const q=S.ps[row.id],now=row.was+row.add,a=titleIdx(row.was),t=titleBar(now),up=t.n>a;
-  return'<div class="tres">'+ava(q,t.n,up?64:48)+'<div><p><b>'+esc(q.name)+'</b>: '+(up?TITLES[a][1]+' → <b>'+TITLES[t.n][1]+'</b>':TITLES[t.n][1])+'</p><p><b class="num">+'+fmt(row.add)+'</b> к накопленному, всего <span class="num">'+fmt(now)+'</span></p>'+t.bar+'<small>'+t.to+'</small></div></div>'+(up?'<p class="newt'+(animMode('move')==='o'?'':' pop')+'">Новый титул: <b>'+TITLES[t.n][1]+'</b></p>':'')}).join('');
+  return'<div class="tres">'+ava(q,t.n,up?64:48,stageOf(now))+'<div><p><b>'+esc(q.name)+'</b>: '+(up?TITLES[a][1]+' → <b>'+TITLES[t.n][1]+'</b>':TITLES[t.n][1])+'</p><p><b class="num">+'+fmt(row.add)+'</b> к накопленному, всего <span class="num">'+fmt(now)+'</span></p>'+t.bar+'<small>'+t.to+'</small></div></div>'+(up?'<p class="newt'+(animMode('move')==='o'?'':' pop')+'">Новый титул: <b>'+TITLES[t.n][1]+'</b></p>':'')}).join('');
  /* победы за сеанс комнаты считает ведущий; в снимке они видны всем */
  if(NET.on&&NET.host&&!S.score){const sc=NET.seats.score||(NET.seats.score=[]),row=n=>sc.find(x=>x.name===n)||sc[sc.push({name:n,n:0})-1];S.ps.filter(q=>!q.bot).forEach(q=>row(q.name));row(r[0].name).n++;S.score=sc.map(x=>({name:x.name,n:x.n}))}
  const room=!NET.on?'':(S.score?`<p class="rmsc">Счёт комнаты: <b>${S.score.map(x=>esc(x.name)+' '+x.n).join(' : ')}</b></p>`:'')+(NET.host?`<div class="rm"><select id="rmLen" aria-label="Длина новой партии">${[[8,'Быстрая (8 кругов)'],[18,'Полная (18 кругов)'],[0,'До банкротства']].map(([v,t])=>`<option value="${v}"${v===(NET.seats.rounds===0?0:NET.seats.rounds<=12?8:18)?' selected':''}>${t}</option>`).join('')}</select><button class="gold" id="rmGo">Новая партия в этой комнате</button><p class="hint" id="rmSeats">${esc(netTable())}</p></div>`:'<p class="hint" id="rmWait">Ждём, пока ведущий начнёт новую партию.</p>');
@@ -2312,7 +2316,7 @@ function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.find
 /* кто сядет за стол в новой партии */
 const netTable=()=>{const L=NET.seats.list,men=L.filter(Boolean).map(s=>s.name),free=L.length-men.length;return'За столом: '+men.join(', ')+(free?NET.seats.bots?' и боты: '+free:'. Свободных мест: '+free:'')};
 function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[],bot=NET.seats.bot||{};
- L.forEach((s,k)=>{if(s)delete s.pid;if(!s&&!NET.seats.bots)return;let name=s?s.name:NET_BOTS[k];while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s){s.pid=p.id;p.title=titleIdx(k?s.total||0:fameOf(name).total)}seatOf.push(k);ps.push(p)});
+ L.forEach((s,k)=>{if(s)delete s.pid;if(!s&&!NET.seats.bots)return;let name=s?s.name:NET_BOTS[k];while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s){s.pid=p.id;const total=k?s.total||0:fameOf(name).total;p.title=titleIdx(total);p.stage=stageOf(total)}seatOf.push(k);ps.push(p)});
  if(ps.length<2)return netError('Нужно минимум 2 игрока: дождитесь второго или включите ботов.');
  giveTokens(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].skin:bot[seatOf[p.id]]])));
  NET.seats.bot={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k])L[k].skin=p.token;else NET.seats.bot[k]=p.token});
