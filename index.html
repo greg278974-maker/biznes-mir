@@ -630,6 +630,7 @@ button{touch-action:manipulation}
  body.tape #ccard .g>span.w3{grid-column:1/-1}
 }
 /* блок «Партия» и подтверждение */
+.rm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.rm select{flex:1 1 170px;width:auto}.rm button{flex:1 1 220px;min-height:44px}.rm .hint{width:100%;margin:0}.rmsc{margin:10px 0 0}
 #gameActs{display:flex;flex-wrap:wrap;gap:8px}#gameActs button{flex:1 1 140px;min-height:44px}#gameActs .hint{margin:0;width:100%}
 #peek{z-index:10;background:#0006}#askov{z-index:11}#askov h2{font-size:18px}#askov .acts{margin-top:12px}#askov .acts button{flex:1 1 130px;min-height:44px}
 /* ===== ничего не прыгает: у зон постоянные размеры ===== */
@@ -1778,10 +1779,14 @@ function shareImg(r,info){const c=document.createElement('canvas');c.width=1200;
  x.fillStyle='#f3eee2';x.font='700 28px Manrope, sans-serif';x.fillText('Сможешь лучше?',600,560);return c.toDataURL('image/png')}
 function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.fameDone){anSnap();anArchive(true)}clearSave();SFX.win();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
  if(!S.fameDone){S.fameDone=[];const f=fameLoad();r.forEach((q,k)=>{if(q.bot)return;const key=fkey(q.name);const x=f[key]||{name:q.name,total:0,wins:0,games:0};const add=q.out?0:worth(q);const before=titleOf(x.total);x.total+=add;x.games++;if(k===0)x.wins++;x.name=q.name;f[key]=x;const after=titleOf(x.total);const nt=nextTitle(x.total);S.fameDone.push(`<p style="margin:6px 0"><b>${esc(q.name)}</b>: +${fmt(add)} к состоянию, всего <b class="num">${fmt(x.total)}</b>. ${after!==before?'Новый титул: <b>'+after+'</b>!':'Титул: '+after+'.'}${nt?' До титула «'+nt[1]+'» осталось '+fmt(nt[0]-x.total)+'.':''}</p>`)});fameSave(f);drawFame()}
- $('mbody').innerHTML=`<h2>Игра окончена</h2><p>Побеждает <b>${esc(r[0].name)}</b>!</p>${S.fameDone.join('')}<table><tbody>${r.map((q,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${q.col};border-radius:50%"></span>${esc(q.name)}</td><td class="r num">${q.out?'банкрот':fmt(worth(q))}</td></tr>`).join('')}</tbody></table><div class="share"><p style="margin:12px 0 6px;font-weight:800">Поделиться результатом</p><img id="shImg" alt="Карточка с итогами партии" style="width:100%;border-radius:10px;border:1px solid var(--line)"><p class="hint" style="margin:4px 0 8px">Картинку можно сохранить: правой кнопкой мыши или долгим нажатием на телефоне.</p><div class="acts"><a class="btnl" id="shTg" target="_blank" rel="noopener">Telegram</a><a class="btnl" id="shVk" target="_blank" rel="noopener">ВКонтакте</a><button class="alt" id="shCp">Скопировать текст</button></div></div><button class="gold" style="width:100%;margin-top:12px" id="again">Новая игра</button>`;
+ /* победы за сеанс комнаты считает ведущий; в снимке они видны всем */
+ if(NET.on&&NET.host&&!S.score){const sc=NET.seats.score||(NET.seats.score=[]),row=n=>sc.find(x=>x.name===n)||sc[sc.push({name:n,n:0})-1];S.ps.filter(q=>!q.bot).forEach(q=>row(q.name));row(r[0].name).n++;S.score=sc.map(x=>({name:x.name,n:x.n}))}
+ const room=!NET.on?'':(S.score?`<p class="rmsc">Счёт комнаты: <b>${S.score.map(x=>esc(x.name)+' '+x.n).join(' : ')}</b></p>`:'')+(NET.host?`<div class="rm"><select id="rmLen" aria-label="Длина новой партии">${[[8,'Быстрая (8 кругов)'],[18,'Полная (18 кругов)'],[0,'До банкротства']].map(([v,t])=>`<option value="${v}"${v===(NET.seats.rounds===0?0:NET.seats.rounds<=12?8:18)?' selected':''}>${t}</option>`).join('')}</select><button class="gold" id="rmGo">Новая партия в этой комнате</button><p class="hint" id="rmSeats">${esc(netTable())}</p></div>`:'<p class="hint" id="rmWait">Ждём, пока ведущий начнёт новую партию.</p>');
+ $('mbody').innerHTML=`<h2>Игра окончена</h2><p>Побеждает <b>${esc(r[0].name)}</b>!</p>${S.fameDone.join('')}<table><tbody>${r.map((q,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${q.col};border-radius:50%"></span>${esc(q.name)}</td><td class="r num">${q.out?'банкрот':fmt(worth(q))}</td></tr>`).join('')}</tbody></table>${room}<div class="share"><p style="margin:12px 0 6px;font-weight:800">Поделиться результатом</p><img id="shImg" alt="Карточка с итогами партии" style="width:100%;border-radius:10px;border:1px solid var(--line)"><p class="hint" style="margin:4px 0 8px">Картинку можно сохранить: правой кнопкой мыши или долгим нажатием на телефоне.</p><div class="acts"><a class="btnl" id="shTg" target="_blank" rel="noopener">Telegram</a><a class="btnl" id="shVk" target="_blank" rel="noopener">ВКонтакте</a><button class="alt" id="shCp">Скопировать текст</button></div></div><button class="${NET.on?'alt':'gold'}" style="width:100%;margin-top:12px" id="again">${NET.on?'Выйти':'Новая игра'}</button>`;
+ if($('rmGo'))$('rmGo').onclick=()=>netRematch(+$('rmLen').value);
  {const info=shareInfo(r);try{$('shImg').src=shareImg(r,info)}catch(e){}const u=encodeURIComponent(GAME_URL),t=encodeURIComponent(info.txt);$('shTg').href='https://t.me/share/url?url='+u+'&text='+t;$('shVk').href='https://vk.com/share.php?url='+u+'&title='+t;$('shCp').onclick=async()=>{try{await navigator.clipboard.writeText(info.txt+' '+GAME_URL);$('shCp').textContent='Скопировано'}catch(e){$('shCp').textContent='Не удалось скопировать'}}}
  $('modal').dataset.kind='over';if(NET.on){NET.mkey='over';NET.node=$('mbody').firstChild}
- $('modal').hidden=false;render();$('again').onclick=()=>{if(NET.on)return netLeave();$('modal').dataset.kind='';S=null;$('modal').hidden=true;$('setup').hidden=false;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}}
+ $('modal').hidden=false;render();$('again').onclick=()=>{if(NET.on)return netExit();$('modal').dataset.kind='';S=null;$('modal').hidden=true;$('setup').hidden=false;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}}
 
 /* ===== досрочный конец партии и «Сдаться» ===== */
 /* досрочно завершает только ведущий (или одиночная игра): победит самый богатый */
@@ -1974,6 +1979,7 @@ function can(a,from){if(!S||S.over||rolling||!a)return false;const q=S.ps[from];
 
 /* ведущий: действия гостей */
 function netMove(a){if(!a||!NET.host)return;if(a.t==='join')return netSeat(a);
+ if(a.t==='leave'){const L=NET.seats.list,k=L.findIndex(x=>x&&x.token===a.token);if(k<1||!S||!S.over)return;L[k]=null;if($('rmSeats'))$('rmSeats').textContent=netTable();return netPublish()}
  const s=NET.seats.list.find(x=>x&&x.token===a.token);if(!s||s.pid===undefined)return;if(a.t==='resign'){resign(s.pid);return netPublish()}if(!can(a,s.pid))return;apply(a);netPublish()}
 function netSeat(a){const L=NET.seats.list;if(S||!a.token||!Number.isInteger(a.seat)||a.seat<0||a.seat>=L.length||L[a.seat]&&L[a.seat].token!==a.token)return;
  L.forEach((x,k)=>{if(x&&x.token===a.token)L[k]=null});L[a.seat]={name:String(a.name||'').trim().slice(0,18)||'Игрок '+(a.seat+1),token:a.token,skin:isTok(a.skin)?a.skin:''};netPublish();netLobby()}
@@ -1988,6 +1994,7 @@ function netRoom(r){if(!r||!r.seats||r.version<=NET.ver)return;NET.ver=r.version
  if(NET.me===null){netForget(NET.token);netOpen(`<h2>Партия уже началась</h2><p>В этой комнате для вас нет места.</p><button class="alt" id="netBack">Назад</button>`);$('netBack').onclick=netLeave;return}
  NET.next=r.state;netTake()}
 function netTake(){if(NET.anim||!NET.next)return;const st=NET.next;
+ if(S&&(st.gid||0)!==(S.gid||0))netFresh();
  if(S&&st.spin&&st.spin.n>NET.spin){NET.spin=st.spin.n;NET.anim=true;throwDice(st.spin.one,st.spin.a,st.spin.b,()=>{NET.anim=false;netTake()});return}
  NET.next=null;netApply(st)}
 function netApply(st){const first=!S,keep=S?S.ps.map(q=>[q._last,q._d,q._t]):null;
@@ -1995,7 +2002,7 @@ function netApply(st){const first=!S,keep=S?S.ps.map(q=>[q._last,q._d,q._t]):nul
  if(st.over)st.fameDone=[];
  if(first){S=st;NET.spin=st.spin?st.spin.n:0}else{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,st)}
  if(keep)S.ps.forEach((q,i)=>{if(keep[i])[q._last,q._d,q._t]=keep[i]});
- if(first){$('setup').hidden=true;$('netov').hidden=true;buildBoard();NET.trN=S.trRes?S.trRes.n:0}
+ if(first){$('setup').hidden=true;$('netov').hidden=true;buildBoard();NET.trN=S.trRes?S.trRes.n:0;netRemember()}
  render();
  const R=S.trRes;if(R&&R.n!==NET.trN){NET.trN=R.n;const P=NET.pend;if(R.to===NET.me&&P){NET.pend=null;if(R.ok)$('modal').hidden=true;else tradeUI(S.ps[NET.me],S.ps[P.q],Object.assign(P.T,{msg:R.msg}))}}}
 
@@ -2091,11 +2098,23 @@ function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.find
  $('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
  $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{const name=$('netSeatName').value.trim().slice(0,18);if(name)netKeepName(name);b.disabled=true;
   NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,token:NET.token,skin:COS.slots[0]}).catch(e=>netError('Не получилось: '+e.message))})}
-function netStart(){const L=NET.seats.list,ps=[],used=new Set();
- L.forEach((s,k)=>{if(!s&&!NET.seats.bots)return;let name=s?s.name:NET_BOTS[k];while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s)s.pid=p.id;ps.push(p)});
+/* кто сядет за стол в новой партии */
+const netTable=()=>{const L=NET.seats.list,men=L.filter(Boolean).map(s=>s.name),free=L.length-men.length;return'За столом: '+men.join(', ')+(free?NET.seats.bots?' и боты: '+free:'. Свободных мест: '+free:'')};
+function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[],bot=NET.seats.bot||{};
+ L.forEach((s,k)=>{if(s)delete s.pid;if(!s&&!NET.seats.bots)return;let name=s?s.name:NET_BOTS[k];while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s)s.pid=p.id;seatOf.push(k);ps.push(p)});
  if(ps.length<2)return netError('Нужно минимум 2 игрока: дождитесь второго или включите ботов.');
- giveTokens(ps,Object.fromEntries(L.filter(s=>s&&s.pid!==undefined).map(s=>[s.pid,s.skin])));
- NET.me=L.find(x=>x&&x.token===NET.token).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real)}
+ giveTokens(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].skin:bot[seatOf[p.id]]])));
+ NET.seats.bot={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k])L[k].skin=p.token;else NET.seats.bot[k]=p.token});
+ NET.me=L.find(x=>x&&x.token===NET.token).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);
+ /* номер партии в комнате: по нему гости понимают, что началась новая */
+ S.gid=NET.seats.gid||0;netPublish()}
+/* убрать всё от прошлой партии перед новой */
+function netFresh(){S=null;rolling=false;clearTimeout(botAct.w);clearTimeout(botAct.end);botAct.end=0;Object.assign(NET,{anim:false,spin:0,mkey:'',hid:'',pend:null,trN:0});$('modal').dataset.kind='';$('modal').hidden=true;$('peek').hidden=true;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}
+function netRematch(rounds){if(!NET.host||!S||!S.over)return;const L=NET.seats.list;
+ if(L.filter(Boolean).length<2&&!NET.seats.bots)return $('rmSeats').textContent='Нужно минимум 2 игрока: за столом никого не осталось.';
+ NET.seats.rounds=rounds;NET.seats.gid=(NET.seats.gid||0)+1;netFresh();netStart()}
+/* «Выйти»: гость сообщает ведущему, чтобы тот освободил место */
+async function netExit(){if(!NET.host&&NET.me!==null){try{await Promise.race([NET.t.send(NET.code,NET.me,{t:'leave',token:NET.token}),new Promise(ok=>setTimeout(ok,1200))])}catch(e){}}netLeave()}
 /* можно ли вернуться по записи: комната есть, партия не окончена, токен подходит */
 const netValid=(rec,room)=>!!room&&!!room.seats&&!(room.state&&room.state.over)&&(rec.host?room.host_token===rec.token:!room.state||room.seats.list.some(x=>x&&x.token===rec.token));
 async function netOffer(rec){if(await netAlive(rec.code,rec.token))return false;
