@@ -290,7 +290,7 @@ button{touch-action:manipulation}
  
  
  .c.curc{z-index:4;outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 2px var(--gold)}
- .c.curc::after{content:'';position:absolute;inset:-3px;box-shadow:0 0 0 4px var(--gold),0 0 16px 5px var(--gold);pointer-events:none;opacity:0;animation:cfl .7s ease-in-out infinite alternate}
+ .c.curc::after{content:'';position:absolute;inset:0;box-shadow:0 0 0 4px var(--gold),0 0 16px 5px var(--gold);pointer-events:none;opacity:0;animation:cfl .7s ease-in-out infinite alternate}
  .c .own{display:none}
  .lane{border-radius:1px;padding:0;gap:1px}
  .mid{padding:2cqi;gap:2.5cqi}.mid h1{display:none}.mid .sub{font-size:13px}.msg{font-size:14px;min-height:2.4em;max-width:96%}
@@ -559,7 +559,7 @@ button{touch-action:manipulation}
 /* невысокий телефон: всё то же, но плотнее, чтобы лог и игроки остались на экране */
 @media (orientation:portrait) and (max-width:700px) and (max-height:700px){
  body.tape[data-tab=field] #tapeview{gap:4px;padding-top:4px}
- #mini{height:96px}#tape{height:120px}.tc .tbr{min-height:0}
+ #mini{height:84px}#tape{height:120px}.tc .tbr{min-height:0}
  body.tape .turn.dock{max-height:calc(100dvh - 56px - env(safe-area-inset-bottom) - 274px)}
  body.tape .wrap{gap:4px}
  body.tape #psum .pc{min-height:0;padding:4px 6px;gap:1px 5px}body.tape #psum .pc:not(.short) small{display:none}
@@ -809,11 +809,16 @@ body.b3d .mid .turn p{height:2.8em;-webkit-line-clamp:2}
  .bxl{display:none}.board .lane.own::before{content:none}
  .tc .tbd{flex:none;height:min(96px,46%);align-self:stretch}.tc .tbr{height:11px;line-height:11px;flex:none}
  /* в виде «Лента» здание уже есть в самой ленте прямо над карточкой */
- body.tape #ccard .cbd{display:none}body.tape #ccard .cbd~.t,body.tape #ccard .cbd~.g,body.tape #ccard .cbd~.ev{padding-right:0}body.tape #ccard .cbd~.g b{font-size:18px}
- #ccard{position:relative}
- #ccard .cbd{display:flex;justify-content:center;align-items:flex-end;position:absolute;right:6px;bottom:6px;width:58px;height:min(96px,calc(100% - 12px))}
- #ccard .cbd~.t,#ccard .cbd~.g,#ccard .cbd~.ev{padding-right:56px}#ccard .cbd~.g{column-gap:6px}#ccard .cbd~.g b{font-size:15px;white-space:nowrap}
- #ccard:has(>.vw) .cbd{height:min(96px,calc(100% - 56px))}
+ body.tape #ccard .cbd{display:none}
+ #ccard{position:relative;overscroll-behavior:contain}#ccard>*{flex:none}
+ #ccard .hd{display:flex;gap:6px;align-items:flex-start}#ccard .hd>div:first-child{flex:1 1 auto;min-width:0}
+ #ccard .cbd{display:flex;justify-content:center;align-items:flex-end;flex:none;width:58px;height:96px}
+ #ccard .ow{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;padding:3px 8px;border-radius:8px;background:rgba(var(--tint),.08);border:1px solid var(--line);font-size:14px;line-height:1.35}
+ #ccard .ow i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}#ccard .ow b{font-weight:800}#ccard .ow span{font-weight:700;font-variant-numeric:tabular-nums}
+ #ccard .pg,#ccard .rv{font-size:12px;line-height:1.3;color:var(--soft);margin-top:3px}
+ #ccard .rt{margin-top:6px;font-size:13px;line-height:1.25}#ccard .rt caption{text-align:left;font-size:12px;color:var(--soft);padding-bottom:2px}#ccard .rt td{padding:2px 6px}
+ #ccard .rt tr.on td{background:rgba(226,194,122,.28);font-weight:800;color:var(--ink)}#ccard .rt tr.on td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+ #ccard .rt+.g{margin-top:6px}
 }
 @media (orientation:portrait) and (max-width:700px){.tc .tpz em{display:none}.tc b,.tc .tpz,.tc .town{flex:none}}
 @media (orientation:portrait) and (max-width:700px) and (min-height:760px){#tape{height:174px}.tc{padding-bottom:0}.tc .ts{margin-bottom:0}.tc .tbd{height:96px}.tc .tbr{display:none}.tc{gap:1px}.tc b{white-space:nowrap}}
@@ -840,6 +845,17 @@ body .tc small,body .tc .tpz em{color:#333d38}
 :root[data-bm=maket] .board::before,:root[data-bm=maket] .board::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:7}
 :root[data-bm=maket] .board::before{background:radial-gradient(120% 110% at 50% 38%,transparent 64%,rgba(46,28,4,.24))}
 :root[data-bm=maket] .board::after{background:#f3e6c6;opacity:.3;-webkit-mask-image:linear-gradient(to bottom,#000,transparent 17%,transparent 90%,rgba(0,0,0,.5));mask-image:linear-gradient(to bottom,#000,transparent 17%,transparent 90%,rgba(0,0,0,.5))}
+@media (orientation:portrait) and (max-width:700px),(max-width:600px) and (min-height:520.02px){
+ body:not(.tape) .wrap{--bw:min(100vw,max(280px,calc(100dvh - var(--dock,137px) - 272px - env(safe-area-inset-bottom))))}
+ body:not(.tape) .wrap .board{width:var(--bw);align-self:center}
+ body:not(.tape) #ccard#ccard{flex:none;height:calc(100dvh - var(--dock,137px) - 114px - var(--bw) - env(safe-area-inset-bottom));min-height:96px}
+}
+/* низкий экран: заголовок плотнее, чтобы строка владельца была видна без прокрутки */
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px),(orientation:landscape) and (max-height:520px){
+ body:not(.tape) #ccard#ccard,body #ccard#ccard{padding-top:3px;padding-bottom:3px}
+ body #ccard .t{font-size:16px;line-height:19px;margin:0}body #ccard .ow{font-size:13px;line-height:1.25;padding:2px 7px}body #ccard .trn{font-size:10px;line-height:12px;margin:0}body #ccard .vw{margin-bottom:2px}body:not(.tape) #ccard .k{display:none}
+ body.tape #ccard#ccard:has(>.vw>button+button) .t{font-size:14px;line-height:15px}body.tape #ccard#ccard:has(>.vw>button+button) .ow{padding:0 7px;line-height:1.2;font-size:12px}
+}
 /* длинные подписи в кнопках на низких экранах */
 @media (min-width:700.02px) and (min-height:520.02px) and (max-height:660px){.mid .turn .acts>button[data-aud]{font-size:11px;padding:2px 4px}}
 @media (orientation:landscape) and (max-height:520px) and (max-width:600px){body .wrap .turn.dock .acts>button:first-of-type{font-size:12.5px;padding-left:4px;padding-right:4px}}
@@ -847,7 +863,7 @@ body .tc small,body .tc .tpz em{color:#333d38}
 @media (orientation:portrait) and (max-width:700px) and (max-height:700px){
  body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button)){display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:8px;align-content:start}
  body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>*{grid-column:1}
- body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.vw{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:stretch;gap:4px;margin:0}
+ body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.vw{grid-column:2;grid-row:1/span 2;align-self:start;height:44px;flex-direction:column;align-items:stretch;gap:4px;margin:0}
  body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.vw button{min-height:44px;font-size:12px;line-height:1.15;padding:2px 4px;white-space:normal}
  body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button)){position:relative}
  body.tape .turn.dock #ccard:has(>.vw):not(:has(>.vw>button+button))>.trn{position:absolute;right:10px;top:50px;width:104px;font-size:9.5px;line-height:1.1;margin:0;text-align:center}
@@ -1124,7 +1140,7 @@ function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)retu
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
  for(const q of live){let e=FX.el[q.id];if(!e||!e.isConnected){e=FX.el[q.id]=document.createElement('u');e.className='tk';e.dataset.p=q.id;l.appendChild(e)}
   const t=tokenOf(q),pic=tokPic(t,q.col,initial(q));if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
-  const h=BAD['tokens/'+t]?w:w*tokH(t)/126,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length),end=[x-w/2,y-h/2];
+  const h=BAD['tokens/'+t]?w:w*tokH(t)/126,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
   e.style.transform='translate('+end[0]+'px,'+end[1]+'px)';e.style.zIndex=Math.round(y+h/2)+same.indexOf(q);
   if(FX.new[q.id])fxMove(q,e,w,h,end)}}
 function fxMove(q,e,w,h,end){const segs=FX.new[q.id],durs=segs.map(fxDur),sum=durs.reduce((a,b)=>a+b,0),T=[],G=[],timers=[],lift=Math.max(w,h*.6);
@@ -1242,11 +1258,14 @@ function worth(p){let w=p.cash+shareVal(p);for(const[i,o]of Object.entries(S.own
 function brCount(p){return Object.values(S.own).filter(o=>o.o===p.id).reduce((s,o)=>s+o.br,0)}
 function groupOwned(p,g){return cells.filter(c=>c.g===g).every(c=>S.own[c.i]&&S.own[c.i].o===p.id)}
 function factor(i){return Math.min(2.5,Math.max(.5,S.price[i]/S.ipo[i]))}
+/* аренда сервисов по числу компаний у владельца, множитель кубиков у инфраструктуры, поправка на курс */
+const TR_RENT=n=>25*2**(n-1),UT_X=[0,4,7,12];
+const priced=(i,r)=>Math.max(1,money(r*factor(i)));
 function rentOf(i,roll){const c=cells[i],o=S.own[i],ow=S.ps[o.o];let r;if(o.m)return 0;
  if(c.t==='p'){r=c.rent[o.br];if(o.br===0&&groupOwned(ow,c.g))r*=2}
- else if(c.t==='tr'){const n=cells.filter(x=>x.t==='tr'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=25*2**(n-1)}
- else{const n=cells.filter(x=>x.t==='ut'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=roll*[0,4,7,12][n]}
- return Math.max(1,money(r*factor(i)))}
+ else if(c.t==='tr'){const n=cells.filter(x=>x.t==='tr'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=TR_RENT(n)}
+ else{const n=cells.filter(x=>x.t==='ut'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=roll*UT_X[n]}
+ return priced(i,r)}
 const mgVal=i=>money(value(i)/2),umVal=i=>money(value(i)*.55);
 function mortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||o.m||o.br)return;o.m=1;p.cash+=mgVal(i);log(p.name+' закладывает '+cells[i].n.replace('­','')+' в банк за '+fmt(mgVal(i)))}
 function unmortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||!o.m||p.cash<umVal(i))return;p.cash-=umVal(i);o.m=0;log(p.name+' выкупает '+cells[i].n.replace('­','')+' из залога за '+fmt(umVal(i)))}
@@ -1580,6 +1599,15 @@ function iconSvg(t){return ICON[t]?'<svg viewBox="0 0 24 24" aria-hidden="true">
 let mobSel=null;
 function cmoney(v){return '$'+(v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'M':v+'K')}
 function rentFree(i,p){if(S.own[i])return rentOfSafe(i);S.own[i]={o:p.id,br:0,m:false};try{return rentOfSafe(i)}catch(e){return 0}finally{delete S.own[i]}}
+/* подробности компании: кто владеет, таблица аренды, залог и филиал, отрасль */
+function cardInfo(i,p){const c=cells[i],o=S.own[i],ow=o?S.ps[o.o]:null,grp=cells.filter(x=>x.g===c.g),who=o?o.o:p.id,n=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===who).length,f=factor(i);
+ const own='<div class="ow">'+(ow?'<i style="background:'+ow.col+'"></i><b>'+esc(ow.name)+'</b><span>'+(o.m?'в залоге, аренды нет':c.t==='ut'?'аренда по кубикам':'аренда '+fmt(rentOfSafe(i)))+'</span>':'<b>Свободна</b><span>цена покупки '+fmt(value(i))+'</span>')+'</div>';
+ const prog='<div class="pg">'+(ow?'У владельца '+n+' из '+grp.length+' компаний этой отрасли':(myTurn()?'У вас ':esc(p.name)+': ')+n+' из '+grp.length+' компаний этой отрасли')+'</div>';
+ const full=!!ow&&c.t==='p'&&groupOwned(ow,c.g),rows=c.t==='p'?['Без филиалов','1 филиал','2 филиала','3 филиала','4 филиала','Штаб-квартира'].map((l,k)=>[k||!full?l:l+' (вся отрасль, ×2)',fmt(priced(i,!k&&full?c.rent[0]*2:c.rent[k])),!!o&&o.br===k])
+  :grp.map((x,k)=>[(k+1)+(k?' компании':' компания'),c.t==='tr'?fmt(priced(i,TR_RENT(k+1))):'кубики × $'+Math.round(UT_X[k+1]*f*1000).toLocaleString('ru-RU'),!!o&&n===k+1]);
+ const table='<table class="rt"><caption>Аренда'+(f!==1?' с учётом курса '+(f>1?'+':'−')+Math.round(Math.abs(f-1)*100)+'%':'')+'</caption><tbody>'+rows.map(([l,v,on])=>'<tr'+(on?' class="on"':'')+'><td>'+l+'</td><td class="r num">'+v+'</td></tr>').join('')+'</tbody></table>';
+ const money_='<div class="g"><span>Цена<b>'+fmt(value(i))+'</b></span>'+(c.t==='p'?'<span>Филиал<b>'+fmt(G[c.g].b)+'</b></span>':'')+'<span>Залог<b>'+fmt(mgVal(i))+'</b></span></div>';
+ return{own,prog,rest:table+money_+(c.rv?'<div class="rv">'+esc(G[c.g].n)+' · в жизни '+esc(c.rv)+'</div>':'<div class="rv">Отрасль: '+esc(G[c.g].n)+'</div>')}}
 function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  const key=p.id+':'+p.pos;if(mobCard._k!==key){mobCard._k=key;mobSel=null}
  const i=mobSel!==null?mobSel:p.pos,c=cells[i],o=S.own[i];
@@ -1587,15 +1615,16 @@ function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  el.style.setProperty('--cc',c.g&&G[c.g]?G[c.g].c:'var(--gold)');
  const view=i!==p.pos;
  let h=view?`<div class="vw"><span class="vb">Просмотр</span><button class="alt" data-act="back">Вернуться к моей клетке</button></div>`:S.phase==='buy'&&S.offer===i?'':`<div class="k">${esc(p.name)} сейчас на клетке ${i+1}</div>`;
- if(c.g){const ow=o?S.ps[o.o]:null;
-  h+=`<div class="cbd">${bldBox(i)}</div><div class="t">${esc(c.n.replace(/­/g,''))} <small class="own-l">${ow?esc(ow.name)+(o.m?' (залог)':''):'свободна'}${c.rv?' · '+esc(c.rv):''}</small></div><div class="g"><span>Цена<b>${fmt(value(i))}</b></span><span>Аренда<b>${o&&o.m?'в залоге':fmt(rentFree(i,p))}</b></span><span>Филиалы<b>${o?o.br:0}</b></span></div>`;
+ const ev=tapeOn()&&!view&&S.msg&&S.msg!=='Ходит '+p.name&&!/ на клетке .* Купить за /.test(S.msg)?`<div class="ev">${esc(S.msg)}</div>`:'';
+ if(c.g){const ow=o?S.ps[o.o]:null,d=cardInfo(i,p);
+  h+=`<div class="hd"><div><div class="t">${esc(c.n.replace(/­/g,''))}</div>${d.own}${d.prog}</div><div class="cbd">${bldBox(i)}</div></div>${ev}${d.rest}`;
   const bt=[];
   if(o&&myTurn()&&o.o!==p.id&&!ow.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length))bt.push(`<button class="alt" data-act="trade" data-pl="${o.o}" ${tradesLeft()?'':'disabled'}>Предложить сделку</button>`);
-  if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+`<div class="trn">${tradeNote()}</div>`+h.slice(h.indexOf('<div class="cbd">'))}}
+  if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+`<div class="trn">${tradeNote()}</div>`+h.slice(h.indexOf('<div class="hd">'))}}
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
- if(tapeOn()&&!view&&S.msg&&S.msg!=='Ходит '+p.name&&!/ на клетке .* Купить за /.test(S.msg))h+=`<div class="ev">${esc(S.msg)}</div>`;
+ if(!c.g)h+=ev;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(mobSel!==null)$('c'+i).classList.add('sel');
- if(el._h!==h){el._h=h;el.innerHTML=h;el.scrollTop=0}
+ if(el._h!==h){const top=el._i===i?el.scrollTop:0;el._h=h;el._i=i;el.innerHTML=h;el.scrollTop=top}
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
 function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!==S){ps._S=S;ps._l={}}const L=ps._l||(ps._l={});
   const t=S.ps.map(q=>{const l=L[q.id]||(L[q.id]={c:q.cash,t:0,u:0});if(l.c!==q.cash){l.u=q.cash>l.c?1:-1;l.t=now;l.c=q.cash}
