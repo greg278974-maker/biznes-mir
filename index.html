@@ -1027,6 +1027,14 @@ p.crow{align-items:center}
 .board{isolation:isolate}
 .logh,.logh:not(.gold):not(.alt){background:none!important}
 body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .bxl .bd::before,body.lite .fxl>.tk::before{box-shadow:none}
+/* ===== аватары и фигурки ===== */
+.avw>img.face{width:100%!important;height:100%!important;max-width:none!important;object-fit:cover}
+.pickb img.face{width:100%;height:100%;max-width:none;object-fit:cover;border-radius:6px}
+.dlg.faces{width:min(720px,100%)}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.fgrid button{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:122px;min-height:0;padding:6px}
+.fgrid img.face{width:auto;height:100%;max-width:68%;aspect-ratio:1;object-fit:cover;border-radius:8px}.fgrid img.fig{height:100%;width:auto;max-width:30%;object-fit:contain}
+.fgrid .on{border-color:var(--gold);box-shadow:inset 0 0 0 3px var(--gold)}
 </style>
 <script src="config.js"></script>
 <script>
@@ -1177,13 +1185,26 @@ function side(i){if(i%12===0)return'corner';if(i<12)return'b';if(i<24)return'l';
 const TOKEN_H={t:[143,168,193,162,166,158,226,162],p:[261,270,245,241,253,258]};
 const CAT=['Портфель','Монеты','Ракета','Кубок','Шестерёнка','Сейф','Ключ','Весы','Строитель','Повар','Пилот','Курьер','Инженер','Бизнес-леди'].map((name,k)=>({id:k<8?'t'+(k+1):'p'+(k-7),type:'token',name,unlock:'free',price:null,premium:k>7}));
 CAT.push({id:'classic',type:'dice',name:'Классические кубики',unlock:'free',price:null});
+const FIG_W=[234,225,242,225,237,228,225,224,236,227,256,222];
+const FACES=[1,2,3,4,5,6,7,8,9,10,11,12],isFace=n=>FACES.includes(n);
+CAT.push(...FACES.map(n=>({id:'a'+n,type:'avatar',name:'Аватар '+n,unlock:'free',price:null})));
+const avatarNo=q=>isFace(q.avatar)?q.avatar:1;
+/* свободные аватары раздаются без Math.random, чтобы не сдвигать случайности самой игры */
+function giveAvatars(ps,wish){const used=[];for(const p of ps){const w=wish[p.id];if(isFace(w)&&!used.includes(w)){p.avatar=w;used.push(w)}else delete p.avatar}
+ for(const p of ps)if(!p.avatar){const f=FACES.filter(n=>!used.includes(n)),a=new Uint32Array(1);crypto.getRandomValues(a);p.avatar=f[a[0]%f.length];used.push(p.avatar)}}
+const facePic=n=>sprite('avatars','a'+n,512,512).replace('<img','<img class="face"');
+/* что стоит на поле: на широком экране фигурка выбранного аватара, на телефоне пока прежняя фишка */
+function piece(q){const n=avatarNo(q),key='figures/g'+n;if(!MQ.matches&&!BAD[key])return{html:sprite('figures','g'+n,FIG_W[n-1],512),ratio:512/FIG_W[n-1]};
+ const t=tokenOf(q);return{html:tokPic(t,q.col,initial(q)),ratio:BAD['tokens/'+t]?1:tokH(t)/126}}
+function pickFace(now,taken,done){const box=$('pickov');box.innerHTML='<div class="dlg faces" role="dialog"><h2>Ваш аватар</h2><p class="hint">Фигурка на поле меняется вместе с аватаром.</p><div class="fgrid">'+FACES.map(n=>'<button type="button" class="alt'+(n===now?' on':'')+'" data-face="'+n+'" aria-label="Аватар '+n+'"'+(taken.includes(n)?' disabled':'')+'>'+facePic(n)+(BAD['figures/g'+n]?'':sprite('figures','g'+n,FIG_W[n-1],512).replace('<img','<img class="fig"'))+'</button>').join('')+'</div><button type="button" class="alt" data-x="1">Закрыть</button></div>';
+ box.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==box)return;box.hidden=true;if(b&&b.dataset.face)done(+b.dataset.face)};box.hidden=false}
 const THEMES=[['night','Ночь'],['day','День'],['bright','Яркая'],['maket','Макет']];
 CAT.push(...THEMES.map(([id,name])=>({id,type:'theme',name,unlock:'free',price:null})));
 const themeNow=()=>{const t=document.documentElement.dataset.bm;return THEMES.some(x=>x[0]===t)?t:'night'};
 const TOKENS=CAT.filter(c=>c.type==='token').map(c=>c.id),isTok=t=>TOKENS.includes(t);
 /* у старых сохранений поля token нет: назначаем по порядку */
 const tokenOf=q=>isTok(q.token)?q.token:'t'+(q.id%8+1);
-const COS={slots:['t1','t2','t3','t4'],dice:'classic'};try{Object.assign(COS,JSON.parse(localStorage.getItem('bm-cos')))}catch(e){}
+const COS={slots:['t1','t2','t3','t4'],faces:[1,2,3,4],dice:'classic'};try{Object.assign(COS,JSON.parse(localStorage.getItem('bm-cos')))}catch(e){}
 const cosSave=()=>{try{localStorage.setItem('bm-cos',JSON.stringify(COS))}catch(e){}};
 /* картинки, которые не загрузились: вместо них рисуем запасной вариант */
 const BAD={};
@@ -1201,7 +1222,8 @@ function pickToken(now,taken,done){let tab=now[0];const box=$('pickov');
  const draw=()=>{box.innerHTML='<div class="dlg" role="dialog"><h2>Ваша фишка</h2><div class="tabs">'+[['t','Предметы'],['p','Персонажи']].map(([k,n])=>'<button type="button" class="'+(k===tab?'gold':'alt')+'" data-kind="'+k+'">'+n+'</button>').join('')+'</div><div class="pgrid">'+CAT.filter(c=>c.type==='token'&&c.id[0]===tab).map(c=>'<button type="button" class="alt'+(c.id===now?' on':'')+'" data-skin="'+c.id+'"'+(taken.includes(c.id)?' disabled':'')+'>'+tokPic(c.id,'#e2c27a')+c.name+'</button>').join('')+'</div><button type="button" class="alt" data-x="1">Закрыть</button></div>'};
  box.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==box)return;if(b&&b.dataset.kind){tab=b.dataset.kind;return draw()}box.hidden=true;if(b&&b.dataset.skin)done(b.dataset.skin)};draw();box.hidden=false}
 function drawSlots(){for(let k=0;k<4;k++){const b=$('tk'+k);if(!b)return;const man=$('ty'+k).value==='h',t=COS.slots[k];
-  {const el=$('tt'+k),f=fameOf($('nm'+k).value.trim()||'Игрок '+(k+1)),x=titleBar(f.total);el.innerHTML=man?TITLES[x.n][1]+' · '+x.to+x.bar:''}$('nm'+k).placeholder=$('ty'+k).value==='b'?'Бот Роза':'Игрок '+(k+1);b.disabled=!man;b.innerHTML=man?tokPic(t,PC[k]):'бот';b.setAttribute('aria-label','Фишка: '+(man?CAT.find(c=>c.id===t).name:'случайная'))}}
+  {const el=$('tt'+k),f=fameOf($('nm'+k).value.trim()||'Игрок '+(k+1)),x=titleBar(f.total);el.innerHTML=man?TITLES[x.n][1]+' · '+x.to+x.bar:''}$('nm'+k).placeholder=$('ty'+k).value==='b'?'Бот Роза':'Игрок '+(k+1);/* меню рисуется раньше объявления MQ, поэтому запрос здесь свой */
+  const wide=!matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches,face=COS.faces[k];b.disabled=!man;{/* без перерисовки под курсором: иначе нажатие сразу после ввода имени теряется */const pic=man?wide?facePic(face):tokPic(t,PC[k]):'бот';if(b._h!==pic){b._h=pic;b.innerHTML=pic}}b.setAttribute('aria-label',(wide?'Аватар: ':'Фишка: ')+(man?wide?face:CAT.find(c=>c.id===t).name:'случайный'))}}
 /* ===== настройки анимаций: f полная, s короткая, o выкл ===== */
 const OPT={move:'s',dice:'s',build:'s'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('bm-anim')))}catch(e){}
 const autoOn=()=>{try{return localStorage.getItem('bm-auto')!=='0'}catch(e){return true}};
@@ -1296,8 +1318,8 @@ function fxSpot(i,k,n){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetW
 function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
  for(const q of live){let e=FX.el[q.id];if(!e||!e.isConnected){e=FX.el[q.id]=document.createElement('u');e.className='tk';e.dataset.p=q.id;l.appendChild(e)}
-  const t=tokenOf(q),pic=tokPic(t,q.col,initial(q));if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
-  const h=BAD['tokens/'+t]?w:w*tokH(t)/126,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
+  const pc=piece(q),pic=pc.html;if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
+  const h=w*pc.ratio,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
   e.style.transform='translate('+end[0]+'px,'+end[1]+'px)';e.style.zIndex=Math.round(y+h/2)+same.indexOf(q);
   if(FX.new[q.id])fxMove(q,e,w,h,end)}}
 function fxMove(q,e,w,h,end){const segs=FX.new[q.id],durs=segs.map(fxDur),sum=durs.reduce((a,b)=>a+b,0),T=[],G=[],timers=[],lift=Math.max(w,h*.6);
@@ -1353,7 +1375,9 @@ $('slots').innerHTML=defs.map((d,k)=>`<div class="row"><button type="button" cla
 $('slots').addEventListener('change',drawSlots);$('slots').addEventListener('input',drawSlots);
 $('cardQ').onclick=e=>{e.stopPropagation();infoBox('<h2>Приёмы</h2><p>Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p>'+Object.values(CARDS).map(([n,d])=>'<p><b>'+n+'.</b> '+d+'</p>').join(''))};
 $('optBtn').onclick=e=>{e.stopPropagation();drawOpts();$('optov').hidden=false};$('optov').onclick=e=>{if(e.target.id==='optov'||e.target.id==='optX')$('optov').hidden=true};
-$('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b)return;const k=+b.id.slice(2),taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
+$('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b)return;const k=+b.id.slice(2);
+ if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
+ const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
  pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
 const TITLES=[[0,'Стартапер'],[5000,'Бизнесмен'],[15000,'Магнат'],[40000,'Олигарх'],[100000,'Мультимиллионер'],[1000000,'Миллиардер']];
 function titleOf(t){let r=TITLES[0][1];for(const[x,n]of TITLES)if(t>=x)r=n;return r}
@@ -1369,7 +1393,7 @@ const stageNo=q=>[1,2,3].includes(q.stage)?q.stage:stageOf(fameOf(q.name).total)
 /* широкий экран: рамка по стадии f{титул}_{стадия}, без неё старая f{титул} */
 const frameId=(n,st)=>{const id='f'+(n+1)+'_'+st;return!MQ.matches&&!BAD['frames/'+id]?id:'f'+(n+1)};
 /* аватар: картинка в окне (72% рамки, скруглённый квадрат) и рамка поверх. Форма рамки коду не важна */
-function ava(q,n,size,st){const id=n<0?'':frameId(n,st||stageNo(q)),f='frames/'+id;return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+tokPic(tokenOf(q),q.col,initial(q))+'</span>'+(n<0||BAD[f]?'':sprite('frames',id,512,512))+'</span>'}
+function ava(q,n,size,st){const id=n<0?'':frameId(n,st||stageNo(q)),f='frames/'+id;return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+(!MQ.matches&&!BAD['avatars/a'+avatarNo(q)]?facePic(avatarNo(q)):tokPic(tokenOf(q),q.col,initial(q)))+'</span>'+(n<0||BAD[f]?'':sprite('frames',id,512,512))+'</span>'}
 /* полоса до следующего титула */
 function titleBar(total){const n=titleIdx(total),next=TITLES[n+1],k=next?(total-TITLES[n][0])/(next[0]-TITLES[n][0]):1;
  return{n,bar:'<span class="tbar"><i style="transform:scaleX('+Math.max(0,Math.min(1,k)).toFixed(3)+')"></i></span>',to:next?'до '+TITLE_TO[n+1]+' '+fmt(next[0]-total):'высший титул'}}
@@ -1390,9 +1414,9 @@ function startGame(ps,rounds,real){cells.forEach(c=>{c.fresh=false;c.rn=c.rn0;c.
  S={ps,blk:{},hot:{},surge:0,own:{},price,ipo,prev,turn:0,round:1,limit:rounds,phase:'roll',dice:[1,1],again:false,dbl:0,offer:null,log:[],msg:'Бросайте кубики'};
  $('setup').hidden=true;buildBoard();AN();log('Игра началась. У каждого '+fmt(1500)+'.');for(let k=0;k<NEWS_START;k++)newsAdd();startTurn()}
 const BOT_NAMES=['Бот Роза','Бот Вера','Бот Дана','Бот Алия','Бот Арман'];
-$('go').onclick=()=>{const ps=[],wish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h')wish[ps.length]=COS.slots[k];ps.push(newPlayer(ps.length,($('nm'+k).value.trim()||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
+$('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,($('nm'+k).value.trim()||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
- giveTokens(ps,wish);startGame(ps,+$('rounds').value,$('names').value==='real')};
+ giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real')};
 
 /* dev analytics: hidden */
 const AV=1;
@@ -1846,9 +1870,10 @@ function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fameOf(q.na
   $('mrnd').textContent=matchMedia('(orientation:portrait) and (max-height:700px)').matches?(S.over?'Конец партии':'Круг '+S.round+(S.limit?'/'+S.limit:''))+' · в партии '+cmoney(worth(q))+' · всего '+cmoney(f.total):$('rnd').textContent+' · в партии '+cmoney(worth(q))}}
 /* окно профиля: информационное, поверх окна с ожидаемым ответом оно открывается отдельным слоем */
 function profile(){if(!S)return;const q=viewer();if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),over_=!!waiting()||S.over,box=over_?$('peek'):$('mbody');
- const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p><b>'+TITLES[t.n][1]+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p></div></div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">Выбрать фишку</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
+ const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p><b>'+TITLES[t.n][1]+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p></div></div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
  if(over_){box.innerHTML='<div class="dlg" role="dialog">'+h+'</div>';box.hidden=false;$('peekX').onclick=peekClose}else{$('modal').dataset.kind='';box.innerHTML=h;$('modal').hidden=false;$('mclose').onclick=modalClose}
- $('profTk').onclick=()=>pickToken(tokenOf(q),S.ps.filter(x=>x!==q).map(tokenOf),skin=>{COS.slots[NET.on?0:q.id%4]=skin;cosSave();drawSlots();over_?peekClose():modalClose();
+ $('profTk').onclick=()=>!MQ.matches?pickFace(avatarNo(q),S.ps.filter(x=>x!==q).map(avatarNo),n=>{COS.faces[NET.on?0:q.id%4]=n;cosSave();drawSlots();over_?peekClose():modalClose();
+  if(NET.on&&!NET.host)return netSend({t:'face',avatar:n});q.avatar=n;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.avatar=n}render()}):pickToken(tokenOf(q),S.ps.filter(x=>x!==q).map(tokenOf),skin=>{COS.slots[NET.on?0:q.id%4]=skin;cosSave();drawSlots();over_?peekClose():modalClose();
   if(NET.on&&!NET.host)return netSend({t:'skin',skin});q.token=skin;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.skin=skin}render()})}
 /* весь журнал без прокрутки: страницами по высоте экрана. Информационное окно */
 function logWindow(page){if(!S)return;const per=Math.max(6,Math.floor((innerHeight*.9-190)/40)),pages=Math.max(1,Math.ceil(S.log.length/per));page=Math.max(0,Math.min(pages-1,page));
@@ -2195,9 +2220,10 @@ function can(a,from){if(!S||S.over||rolling||!a)return false;const q=S.ps[from];
 function netMove(a){if(!a||!NET.host)return;if(a.t==='join')return netSeat(a);
  if(a.t==='leave'){const L=NET.seats.list,k=L.findIndex(x=>x&&x.token===a.token);if(k<1||!S||!S.over)return;L[k]=null;if($('rmSeats'))$('rmSeats').textContent=netTable();return netPublish()}
  const s=NET.seats.list.find(x=>x&&x.token===a.token);if(!s||s.pid===undefined)return;
+ if(a.t==='face'){if(S&&isFace(a.avatar)&&!S.ps.some(q=>q.id!==s.pid&&avatarNo(q)===a.avatar)){s.avatar=S.ps[s.pid].avatar=a.avatar;render();netPublish()}return}
  if(a.t==='skin'){if(S&&isTok(a.skin)&&!S.ps.some(q=>q.id!==s.pid&&tokenOf(q)===a.skin)){s.skin=S.ps[s.pid].token=a.skin;render();netPublish()}return}if(a.t==='resign'){resign(s.pid);return netPublish()}if(!can(a,s.pid))return;apply(a);netPublish()}
 function netSeat(a){const L=NET.seats.list;if(S||!a.token||!Number.isInteger(a.seat)||a.seat<0||a.seat>=L.length||L[a.seat]&&L[a.seat].token!==a.token)return;
- L.forEach((x,k)=>{if(x&&x.token===a.token)L[k]=null});L[a.seat]={name:String(a.name||'').trim().slice(0,18)||'Игрок '+(a.seat+1),token:a.token,skin:isTok(a.skin)?a.skin:'',total:Number.isFinite(a.total)?Math.max(0,Math.min(1e9,a.total)):0};netPublish();netLobby()}
+ L.forEach((x,k)=>{if(x&&x.token===a.token)L[k]=null});L[a.seat]={name:String(a.name||'').trim().slice(0,18)||'Игрок '+(a.seat+1),token:a.token,skin:isTok(a.skin)?a.skin:'',avatar:isFace(a.avatar)?a.avatar:0,total:Number.isFinite(a.total)?Math.max(0,Math.min(1e9,a.total)):0};netPublish();netLobby()}
 
 /* гость: отправка действия и приём снимков */
 function netSend(a){if(NET.me===null)return;const m=$('modal');if(m.dataset.kind){m.querySelectorAll('button').forEach(b=>b.disabled=true);clearTimeout(netSend.t);netSend.t=setTimeout(()=>{NET.mkey='';netModal()},6000)}
@@ -2266,12 +2292,16 @@ function netMenu(code){netOpen(`<h2>Игра по сети</h2>
  <button class="alt" id="netBack">Назад</button>`);
  $('netRounds').value=$('rounds').value;netTkDraw();
  $('netBack').onclick=()=>{$('netov').hidden=true};$('netCreate').onclick=netCreate;$('netFind').onclick=netJoin}
-function netTkDraw(){const b=$('netTk');if(!b)return;b.innerHTML=tokPic(COS.slots[0],PC[0]);b.setAttribute('aria-label','Выбрать фишку');b.onclick=()=>pickToken(COS.slots[0],[],t=>{COS.slots[0]=t;cosSave();netTkDraw();drawSlots();
+function netTkDraw(){const b=$('netTk');if(!b)return;
+ if(!MQ.matches){b.innerHTML=facePic(COS.faces[0]);b.setAttribute('aria-label','Выбрать аватар');b.parentNode.firstChild.textContent='Ваш аватар';
+  b.onclick=()=>pickFace(COS.faces[0],[],n=>{COS.faces[0]=n;cosSave();netTkDraw();drawSlots();const L=NET.on&&NET.seats&&NET.seats.list,k=L?L.findIndex(x=>x&&x.token===NET.token):-1;if(k<0)return;
+   if(NET.host){L[k].avatar=n;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,token:NET.token,skin:COS.slots[0],avatar:n,total:L[k].total}).catch(()=>{})});return}
+b.innerHTML=tokPic(COS.slots[0],PC[0]);b.setAttribute('aria-label','Выбрать фишку');b.onclick=()=>pickToken(COS.slots[0],[],t=>{COS.slots[0]=t;cosSave();netTkDraw();drawSlots();
  /* уже сидим за столом: сообщаем новый выбор ведущему */
- const L=NET.on&&NET.seats&&NET.seats.list,k=L?L.findIndex(x=>x&&x.token===NET.token):-1;if(k<0)return;if(NET.host){L[k].skin=t;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,token:NET.token,skin:t,total:L[k].total}).catch(()=>{})})}
+ const L=NET.on&&NET.seats&&NET.seats.list,k=L?L.findIndex(x=>x&&x.token===NET.token):-1;if(k<0)return;if(NET.host){L[k].skin=t;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,token:NET.token,skin:t,avatar:COS.faces[0],total:L[k].total}).catch(()=>{})})}
 function netName(){const v=($('netName')?$('netName').value:'').trim().slice(0,18);if(v)netKeepName(v);return v}
 async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netName()||'Игрок 1',token=netMyToken(),t=netTransport();
- const seats={list:Array.from({length:n},(_,k)=>k?null:{name,token,skin:COS.slots[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
+ const seats={list:Array.from({length:n},(_,k)=>k?null:{name,token,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
  btn.disabled=true;netError('Создаём комнату…');
  try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_token:token,state:null,seats,version:1}))continue;
    Object.assign(NET,{on:true,host:true,code,token,t,seats,ver:1,status:'подключение'});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netLobby();return}
@@ -2312,14 +2342,15 @@ function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.find
  $('netBack').onclick=netLeave;if($('netStart'))$('netStart').onclick=netStart;netTkDraw();
  $('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
  $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{const name=$('netSeatName').value.trim().slice(0,18);if(name)netKeepName(name);b.disabled=true;
-  NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,token:NET.token,skin:COS.slots[0],total:fameOf(name||'Игрок '+(+b.dataset.seat+1)).total}).catch(e=>netError('Не получилось: '+e.message))})}
+  NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,token:NET.token,skin:COS.slots[0],total:fameOf(name||'Игрок '+(+b.dataset.seat+1)).total,avatar:COS.faces[0]}).catch(e=>netError('Не получилось: '+e.message))})}
 /* кто сядет за стол в новой партии */
 const netTable=()=>{const L=NET.seats.list,men=L.filter(Boolean).map(s=>s.name),free=L.length-men.length;return'За столом: '+men.join(', ')+(free?NET.seats.bots?' и боты: '+free:'. Свободных мест: '+free:'')};
 function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[],bot=NET.seats.bot||{};
  L.forEach((s,k)=>{if(s)delete s.pid;if(!s&&!NET.seats.bots)return;let name=s?s.name:NET_BOTS[k];while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s){s.pid=p.id;const total=k?s.total||0:fameOf(name).total;p.title=titleIdx(total);p.stage=stageOf(total)}seatOf.push(k);ps.push(p)});
  if(ps.length<2)return netError('Нужно минимум 2 игрока: дождитесь второго или включите ботов.');
  giveTokens(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].skin:bot[seatOf[p.id]]])));
- NET.seats.bot={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k])L[k].skin=p.token;else NET.seats.bot[k]=p.token});
+ {const was=NET.seats.botFace||{};giveAvatars(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].avatar:was[seatOf[p.id]]])))}
+ NET.seats.bot={};NET.seats.botFace={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k]){L[k].skin=p.token;L[k].avatar=p.avatar}else{NET.seats.bot[k]=p.token;NET.seats.botFace[k]=p.avatar}});
  NET.me=L.find(x=>x&&x.token===NET.token).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);
  /* номер партии в комнате: по нему гости понимают, что началась новая */
  S.gid=NET.seats.gid||0;netPublish()}
