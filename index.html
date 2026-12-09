@@ -157,17 +157,19 @@ input,select{font:inherit;font-size:16px;padding:8px;border-radius:9px;border:1.
 </style>
 <div class="ov" id="setup"><div class="dlg sdlg">
  <h2>Бизнес Мир</h2>
- <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="fameBtn" type="button">Зал славы</button></div>
+ <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="fameBtn" type="button">Зал славы</button><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
  <p id="rules" hidden><b>Правила за минуту.</b> Бросайте кубик и покупайте компании. Соперник встал на вашу — платит аренду. Соберите всю отрасль одного цвета, и аренда удвоится, а ещё можно строить филиалы. Перед броском выбирайте: один кубик или два. Владельцу чужой компании без филиалов можно предложить продать её за полторы цены, а он решает, соглашаться ли. Особые клетки: на Мальдивах можно перелететь на одну из 12 случайных клеток поля, «Донос» штрафует выбранного соперника, а налоговая проверка бьёт по самому богатому. Партия 20–30 минут, побеждает самый богатый. Каждые 6 кругов одна компания может уйти с рынка: владелец получает её стоимость, а на клетке появляется новая компания той же отрасли. Предлагать сделки можно не больше двух раз за свой ход.</p>
  <div class="scols"><div>
  <div id="slots"></div>
  <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
- <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="12">Быстрая: 12 кругов, ~20 мин</option><option value="18" selected>Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
+ <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="12" selected>Короткая: 12 кругов, ~20 мин</option><option value="18">Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
  <p class="hint">Настоящие названия подходят для игры с друзьями. Если будете выкладывать игру публично, переключите на пародийные, чтобы не было претензий от брендов.</p>
  </div><div class="opts"></div></div>
  <div class="sgo"><button class="gold" id="go">Начать игру</button>
+ <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 12 кругов</small></button>
  <button class="alt" id="netBtn" hidden>Играть по сети</button>
  <button class="alt" id="resume" hidden>Продолжить сохранённую партию</button></div>
+ <p class="hint" id="overwrite" hidden style="margin:8px 0 0">Сохранённая партия будет заменена, если начать новую.</p>
  <div id="fame" hidden></div>
  <p style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>
@@ -942,10 +944,10 @@ body .tc small,body .tc .tpz em{color:#333d38}
 }
 /* ===== без прокруток ===== */
 /* стартовое окно */
-.sdlg{width:min(900px,100%)}#rulesBtn{display:block}.shead{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.shead button{margin:0;min-height:36px}
+.sdlg{width:min(640px,100%)}.sdlg .opts{display:none}.sdlg .row.len{grid-template-columns:1fr;gap:4px;margin-top:12px}.sdlg .row.len>span:first-child{display:none}.sdlg .row.len select{grid-column:1/-1}.sdlg .sgo{margin-top:16px}.sdlg #slots{margin-top:4px}.sdlg .hint{font-size:12px}.sdlg #quick small{display:block;font-size:12px;font-weight:600;color:var(--soft)}.sdlg .sgo button.gold{flex:1 1 100%;min-height:56px;font-size:19px}.adv{grid-column:1/-1;font-size:13px}.adv summary{cursor:pointer;color:var(--soft);padding:4px 0}.advg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}#rulesBtn{display:block}.shead{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.shead button{margin:0;min-height:36px}
 .sdlg #slots .row{margin:3px 0}.sdlg .opts{margin:0;align-content:start}
 .sgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sgo button{flex:1 1 220px;min-height:44px}
-.scols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.scols{display:block}
 .rtext{font-size:14px;line-height:1.45}
 @media(max-width:700px){.scols{display:block}.sdlg .opts{margin-top:6px}.sdlg h2{margin-bottom:8px}.sgo{flex-direction:column;gap:6px;margin-top:8px}.sgo button{flex:none}}
 /* журнал */
@@ -1233,9 +1235,10 @@ function drawSlots(){for(let k=0;k<4;k++){const b=$('tk'+k);if(!b)return;const m
 const OPT={move:'s',dice:'s',build:'s'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('bm-anim')))}catch(e){}
 const autoOn=()=>{try{return localStorage.getItem('bm-auto')!=='0'}catch(e){return true}};
 const OPT_N={move:'Анимация хода',dice:'Анимация кубиков',build:'Анимация стройки'};
-function drawOpts(){const h=Object.entries(OPT_N).map(([k,n])=>'<label>'+n+'<select data-opt="'+k+'">'+[['f','полная'],['s','короткая'],['o','выкл']].map(([v,t])=>'<option value="'+v+'"'+(OPT[k]===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('');const th='<label>Тема<select data-skin-theme="1">'+THEMES.map(([v,t])=>'<option value="'+v+'"'+(themeNow()===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';const au='<label>Автозавершение хода<select data-auto="1"><option value="1"'+(autoOn()?' selected':'')+'>вкл</option><option value="0"'+(autoOn()?'':' selected')+'>выкл</option></select></label>';document.querySelectorAll('.opts').forEach(e=>e.innerHTML=th+h+au)}
+function drawOpts(){const h=Object.entries(OPT_N).map(([k,n])=>'<label>'+n+'<select data-opt="'+k+'">'+[['f','полная'],['s','короткая'],['o','выкл']].map(([v,t])=>'<option value="'+v+'"'+(OPT[k]===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('');const allV=['f','s','o'].find(v=>Object.keys(OPT_N).every(k=>OPT[k]===v));const all='<label>Анимации<select data-anim-all="1">'+(allV?'':'<option value="" selected>разные</option>')+[['o','выкл'],['s','короткая'],['f','полная']].map(([v,t])=>'<option value="'+v+'"'+(allV===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label><details class="adv"><summary>Настроить по отдельности</summary><div class="advg">'+h+'</div></details>';const th='<label>Тема<select data-skin-theme="1">'+THEMES.map(([v,t])=>'<option value="'+v+'"'+(themeNow()===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';const au='<label>Автозавершение хода<select data-auto="1"><option value="1"'+(autoOn()?' selected':'')+'>вкл</option><option value="0"'+(autoOn()?'':' selected')+'>выкл</option></select></label>';document.querySelectorAll('.opts').forEach(e=>e.innerHTML=th+all+au)}
 document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.auto)return;try{localStorage.setItem('bm-auto',e.target.value)}catch(x){}drawOpts();if(S&&!S.over)render()});
 document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.skinTheme)return;document.documentElement.dataset.bm=e.target.value;try{localStorage.setItem('bm-theme',e.target.value)}catch(x){}drawOpts()});
+document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.animAll||!e.target.value)return;Object.keys(OPT_N).forEach(k=>OPT[k]=e.target.value);try{localStorage.setItem('bm-anim',JSON.stringify(OPT))}catch(x){}drawOpts()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k)return;OPT[k]=e.target.value;try{localStorage.setItem('bm-anim',JSON.stringify(OPT))}catch(x){}drawOpts()});
 
 /* ===== здания. Уровень по числу филиалов (0..5): b1, b2, b3, b3, b4, b5. Инфраструктура без филиалов: технопарк ===== */
@@ -1376,8 +1379,10 @@ $('rulesBtn').onclick=()=>infoBox('<h2>Правила</h2><p class="rtext">'+$('
 $('fameBtn').onclick=()=>infoBox($('fame').innerHTML);
 if(PUBLIC_NAMES){document.body.classList.add('pub');const row=$('names').closest('.row');row.nextElementSibling.nextElementSibling.remove();row.style.display='none'}
 const defs=[['Игрок','h'],['Бот Алия','b'],['Бот Арман','b'],['','x']];
-$('slots').innerHTML=defs.map((d,k)=>`<div class="row"><button type="button" class="pickb" id="tk${k}" style="--pc:${PC[k]}"></button><span class="nmw"><input id="nm${k}" value="${d[0]}" placeholder="Игрок ${k+1}"><span class="nmt" id="tt${k}"></span></span><select id="ty${k}"><option value="h"${d[1]==='h'?' selected':''}>Человек</option><option value="b"${d[1]==='b'?' selected':''}>Бот</option><option value="x"${d[1]==='x'?' selected':''}>Нет</option></select></div>`).join('');
+$('slots').innerHTML=defs.map((d,k)=>`<div class="row"><button type="button" class="pickb" id="tk${k}" style="--pc:${PC[k]}"></button><span class="nmw"><input id="nm${k}" value="${d[0]}" placeholder="Игрок ${k+1}"><span class="nmt" id="tt${k}"></span></span><select id="ty${k}"><option value="h"${d[1]==='h'?' selected':''}>Человек</option><option value="b"${d[1]==='b'?' selected':''}>Бот</option><option value="x"${d[1]==='x'?' selected':''}>Пусто</option></select></div>`).join('');
 $('slots').addEventListener('change',drawSlots);$('slots').addEventListener('input',drawSlots);
+$('quick').onclick=()=>{['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='12';drawSlots();$('go').click()};
+$('setOptBtn').onclick=()=>{drawOpts();$('optov').hidden=false};
 $('cardQ').onclick=e=>{e.stopPropagation();infoBox('<h2>Приёмы</h2><p>Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p>'+Object.values(CARDS).map(([n,d])=>'<p><b>'+n+'.</b> '+d+'</p>').join(''))};
 $('optBtn').onclick=e=>{e.stopPropagation();drawOpts();$('optov').hidden=false};$('optov').onclick=e=>{if(e.target.id==='optov'||e.target.id==='optX')$('optov').hidden=true};
 $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b)return;const k=+b.id.slice(2);
@@ -1413,7 +1418,7 @@ function drawFame(){const f=Object.values(fameLoad()).sort((a,b)=>b.total-a.tota
 drawSlots();drawOpts();
 drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;try{localStorage.setItem('bm-snd',snd?'1':'0')}catch(e){}sndLabel();if(snd)SFX.card()};
 {let sv=null;try{sv=JSON.parse(localStorage.getItem('bm-save')||'null')}catch(e){}
- if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;b.classList.replace('alt','gold');$('go').classList.replace('gold','alt');$('go').parentNode.prepend(b);$('overwrite').hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});S=sv.S;if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
 const newPlayer=(id,name,bot,col)=>({id,name,bot,col,cash:1500,pos:0,jail:0,jt:0,free:0,out:false,sh:{},cards:[],x2:false,shield:false,frozen:false});
 function startGame(ps,rounds,real){cells.forEach(c=>{c.fresh=false;c.rn=c.rn0;c.pn=c.pn0;c.rv=c.rv0;c.n=real?c.rn:c.pn});
