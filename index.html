@@ -944,7 +944,7 @@ body .tc small,body .tc .tpz em{color:#333d38}
 }
 /* ===== без прокруток ===== */
 /* стартовое окно */
-.sdlg{width:min(640px,100%)}.sdlg .opts{display:none}.sdlg .row.len{grid-template-columns:1fr;gap:4px;margin-top:12px}.sdlg .row.len>span:first-child{display:none}.sdlg .row.len select{grid-column:1/-1}.sdlg .sgo{margin-top:16px}.sdlg #slots{margin-top:4px}.sdlg .hint{font-size:12px}.sdlg #quick small{display:block;font-size:12px;font-weight:600;color:var(--soft)}.sdlg .sgo button.gold{flex:1 1 100%;min-height:56px;font-size:19px}.adv{grid-column:1/-1;font-size:13px}.adv summary{cursor:pointer;color:var(--soft);padding:4px 0}.advg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}#rulesBtn{display:block}.shead{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.shead button{margin:0;min-height:36px}
+.sdlg{width:min(640px,100%)}.sdlg .opts{display:none}.sdlg .row.len{grid-template-columns:1fr;gap:4px;margin-top:12px}.sdlg .row.len>span:first-child{display:none}.sdlg .row.len select{grid-column:1/-1}.sdlg .sgo{margin-top:16px}.sdlg #slots{margin-top:4px}.sdlg #slots .row{grid-template-columns:56px minmax(0,1fr) 150px;min-height:68px;align-items:center;gap:10px;margin:0}.sdlg #slots .pickb{width:52px!important;height:52px!important;min-height:52px!important;padding:0}.sdlg #slots input,.sdlg #slots select,.sdlg .row.len select{height:52px;min-height:52px;box-sizing:border-box}.sdlg .sgo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sdlg .sgo button{min-height:60px;flex:none;margin:0;width:100%}.sdlg .sgo #go,.sdlg .sgo #quick,.sdlg .sgo #resume,.sdlg .sgo #netBtn{grid-column:1/-1}.sdlg .sgo:has(#resume:not([hidden])) #go,.sdlg .sgo:has(#resume:not([hidden])) #quick{grid-column:auto}.sdlg .hint{font-size:12px}.sdlg #quick small{display:block;font-size:12px;font-weight:600;color:var(--soft)}.sdlg .sgo button.gold{flex:1 1 100%;min-height:56px;font-size:19px}.adv{grid-column:1/-1;font-size:13px}.adv summary{cursor:pointer;color:var(--soft);padding:4px 0}.advg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}#rulesBtn{display:block}.shead{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.shead button{margin:0;min-height:36px}
 .sdlg #slots .row{margin:3px 0}.sdlg .opts{margin:0;align-content:start}
 .sgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sgo button{flex:1 1 220px;min-height:44px}
 .scols{display:block}
@@ -1502,15 +1502,17 @@ function toJail(p){mvAdd(p,p.pos,12,'fly');p.pos=12;p.jail=1;{const a=AN();if(a)
 function moveTo(p,t){if(t<p.pos)passStart(p);mvAdd(p,p.pos,t,'fly');p.pos=t;land(p)}
 const clampPrice=(i,v)=>Math.min(S.ipo[i]*4,Math.max(S.ipo[i]*.25,v));
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
+/* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
+function newsEff(i,pOld){const pNew=S.price[i],r=[],o=S.own[i];if(o&&S.ps[o.o]){const d=(money(pNew*10)-money(pOld*10))*(o.m?.5:1);if(d)r.push(S.ps[o.o].name+' '+(d>0?'+':'')+fmt(d))}for(const q of S.ps){const n=q.sh&&q.sh[i];if(!n||q.out)continue;const d=money(n*pNew)-money(n*pOld);if(d)r.push(q.name+' (акции) '+(d>0?'+':'')+fmt(d))}return r.length?' → '+r.join(', '):' → никого не касается'}
 function newsAdd(){if(NET.on&&!NET.host)return;const last=S.lastNews||{},pool=OWN.filter(i=>i!==last.i),w=pool.map(i=>S.own[i]?NEWS_OWNED:1);
  let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(k<pool.length-1&&(r-=w[k])>=0)k++;
  const i=pool[k],g=cells[i].g,full=S.price[i]>=S.ipo[i]*3.99,low=S.price[i]<=S.ipo[i]*.2501;
  const list=NEWS_T[g].map((t,j)=>[t,g+':'+j]).filter(([[lv],id])=>id!==last.t&&!(full&&lv>0)&&!(low&&lv<0));
  const[[lv,body],id]=list[Math.floor(Math.random()*list.length)],[lo,hi]=NEWS_PCT[Math.abs(lv)],pc=Math.sign(lv)*(lo+Math.floor(Math.random()*(hi-lo+1)));
  const name=cellInfo(i).n.replace(/­/g,'');
- S.price[i]=Math.round(clampPrice(i,S.price[i]*(1+pc/100))*100)/100;S.lastNews={i,t:id};S.feedN=(S.feedN||0)+1;
+ const pOld=S.price[i];S.price[i]=Math.round(clampPrice(i,S.price[i]*(1+pc/100))*100)/100;const eff=newsEff(i,pOld);S.lastNews={i,t:id};S.feedN=(S.feedN||0)+1;
  S.feed=[{n:S.feedN,i,pc,text:name+': '+body,round:S.round},...(S.feed||[])].slice(0,NEWS_KEEP);
- log('Новости: '+name+' '+(pc>0?'+':'−')+Math.abs(pc)+'%: '+body)}
+ log('Новости: '+name+' '+(pc>0?'+':'−')+Math.abs(pc)+'%: '+body+eff)}
 function applyNews(fx){for(const i of OWN){const c=cells[i];let pct=(fx.all||0)+(fx[c.g]||0)+(fx[i]||0);if(pct)S.price[i]=clampPrice(i,S.price[i]*(1+pct/100))}}
 function land(p){const i=p.pos,c=cells[i];{const a=AN();if(a)a.land[i]++}
  if(c.g){const o=S.own[i];const cost=value(i);
