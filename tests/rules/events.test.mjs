@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {S,set} from '../../src/state/store.js';
 import * as R from '../../src/rules/index.js';
+import {installBots} from '../../src/bots/install.js';installBots();
 import {SUM,CELL_AT,EV_TEXT,CASES_TEXT} from '../../src/data/events.js';
 import {cells,OWN} from '../../src/data/cells.js';
 Object.assign(R.hooks,{render:()=>{},botNext:()=>{},over:()=>{}});

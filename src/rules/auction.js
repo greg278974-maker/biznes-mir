@@ -7,10 +7,8 @@ import {money,fmt,value,cur,alive} from './math.js';
 import {log} from './actions.js';
 import {afterLand,nextTurn} from './turn.js';
 export function auStep(){return 10}
-export function auMax(q,i){const c=cells[i],v=value(i);const others=cells.filter(x=>x.g===c.g&&x.i!==i);const mine=others.filter(x=>S.own[x.i]&&S.own[x.i].o===q.id).length;const blocks=others.some(x=>S.own[x.i]&&S.own[x.i].o!==q.id);
- let k=.55+rand01()*.35;if(mine)k+=mine===others.length?.7:.3;if(blocks&&!mine)k-=.15;if(S.price[i]<S.ipo[i]*.8)k+=.15;return Math.min(money(v*k),q.cash-(q.cash>400?120:40))}
 export function startAuction(i){const p=cur();const v=value(i),start=Math.max(10,Math.round(v*.5/10)*10);const ord=[];for(let k=1;k<=S.ps.length;k++){const q=S.ps[(p.id+k)%S.ps.length];if(!q.out&&q.cash>start)ord.push(q.id)}
- if(!ord.length)return false;S.au={i,bid:start-auStep(),lead:null,act:ord,k:0,feed:[],max:{}};ord.forEach(id=>{const q=S.ps[id];if(q.bot)S.au.max[id]=auMax(q,i)});S.phase='auction';log('Аукцион: '+cells[i].n.replace('­','')+', старт '+fmt(start));hooks.render();hooks.auNext();return true}
+ if(!ord.length)return false;S.au={i,bid:start-auStep(),lead:null,act:ord,k:0,feed:[],max:{}};ord.forEach(id=>{const q=S.ps[id];if(q.bot)S.au.max[id]=hooks.botAuMax(q,i)});S.phase='auction';log('Аукцион: '+cells[i].n.replace('­','')+', старт '+fmt(start));hooks.render();hooks.auNext();return true}
 export function auNextStep(){const A=S.au;if(!A)return null;
  const live=A.act.filter(id=>id!==A.lead);if(!live.length||(A.lead===null&&!A.act.length)){auEnd();return null}
  let id=A.act[A.k%A.act.length];if(id===A.lead){A.k++;id=A.act[A.k%A.act.length]}

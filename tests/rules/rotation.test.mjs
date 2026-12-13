@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {S,set} from '../../src/state/store.js';
 import * as R from '../../src/rules/index.js';
+import {installBots} from '../../src/bots/install.js';installBots();
 import {cells,OWN} from '../../src/data/cells.js';
 const P=(id,o={})=>Object.assign({id,name:'И'+id,bot:false,cash:1000,out:false,sh:{},cards:[]},o);
 const mk=(own={},ps=[P(0),P(1)])=>{const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].cost/10});

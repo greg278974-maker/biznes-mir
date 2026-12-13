@@ -6,11 +6,6 @@ import {TRADE_LIMIT} from '../data/game.js';
 import {fmt,cur,coVal} from './math.js';
 import {log} from './actions.js';
 export const tradable=(q,i)=>{const o=S.own[i];if(!o||o.o!==q.id)return false;const c=cells[i];return!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].br>0)};
-export function botWorth(b,i,gain){const c=cells[i];const grp=cells.filter(x=>x.g===c.g);const mine=grp.filter(x=>x.i!=i&&S.own[x.i]&&S.own[x.i].o===b.id).length;
- let k=1+.25*mine;if(gain&&mine===grp.length-1)k=c.t==='p'?2.2:1.6;if(!gain&&mine===grp.length-1)k=c.t==='p'?2.4:1.6;return coVal(i)*k}
-export function giftRisk(b,to,i){const c=cells[i];const grp=cells.filter(x=>x.g===c.g&&x.i!=i);return grp.length&&grp.every(x=>S.own[x.i]&&S.own[x.i].o===to.id)?coVal(i)*(c.t==='p'?1.3:.5):0}
-export function botJudge(b,from,T){let get=T.mb,give=T.ma;T.b.forEach(i=>{get+=botWorth(b,i,true)});T.a.forEach(i=>{give+=botWorth(b,i,false)+giftRisk(b,from,i)});
- if(T.ma>b.cash)return{ok:false,need:0,why:'нет столько денег'};const need=Math.round((give*1.1-get)/10)*10;return{ok:need<=0,need}}
 export const tradesLeft=()=>Math.max(0,TRADE_LIMIT-(S.trades||0));
 export const tradeNote=()=>tradesLeft()?'Осталось сделок: '+tradesLeft():'Сделок в этот ход: '+TRADE_LIMIT+' из '+TRADE_LIMIT;
 export function proposeTrade(a){const p=cur(),q=S.ps[a.to],T=a.T;
@@ -19,7 +14,7 @@ export function proposeTrade(a){const p=cur(),q=S.ps[a.to],T=a.T;
  S.trades=(S.trades||0)+1;
  log(p.name+' предлагает сделку '+q.name);
  const note=r=>{if(hooks.net.on)S.trRes={n:((S.trRes&&S.trRes.n)||0)+1,to:p.id,ok:r.ok,msg:r.msg||''};return r};
- if(q.bot){const j=botJudge(q,p,T);if(j.ok){doTrade(p,q,T);const r=note({ok:true});hooks.render();return r}
+ if(q.bot){const j=hooks.botJudge(q,p,T);if(j.ok){doTrade(p,q,T);const r=note({ok:true});hooks.render();return r}
   log(q.name+' отклоняет сделку');hooks.sfx('pay');const r=note({ok:false,msg:q.name+(j.why?': '+j.why:' отказывается.'+(j.need>0&&j.need<=p.cash-T.mb?' Согласится, если добавите ещё '+fmt(j.need)+'.':' Нужно предложить больше.'))});hooks.render();return r}
  S.trq={from:p.id,to:q.id,T};if(hooks.net.on){S.phase0=S.phase;S.phase='offer'}hooks.render();hooks.tradeAsk(p,q,T);return{pending:true}}
 export function tradeAnswer(ok){const Q=S.trq;if(!Q)return;delete S.trq;const p=S.ps[Q.from],q=S.ps[Q.to],T=Q.T;if(!hooks.net.on||Q.to===hooks.net.me)hooks.closeModal();

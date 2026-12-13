@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {S,set} from '../../src/state/store.js';
 import * as R from '../../src/rules/index.js';
+import {installBots} from '../../src/bots/install.js';installBots();
 import {cells,OWN} from '../../src/data/cells.js';
 Object.assign(R.hooks,{render:()=>{},botNext:()=>{},over:()=>{},auNext:()=>{R.auNextStep()}});
 const P=(id,o={})=>Object.assign({id,name:'И'+id,bot:false,cash:1000,pos:0,jail:0,jt:0,out:false,sh:{},cards:[],x2:false,shield:false,frozen:false},o);

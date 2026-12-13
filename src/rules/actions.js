@@ -10,17 +10,10 @@ export function anLog(t){const a=hooks.an();if(!a)return;a.L.push(S.round+'|'+t)
 export function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t}
 export function gain(p,a){p.cash+=a}
 export function mvAdd(p,from,to,k){if(from===to)return;S.mvN=(S.mvN||0)+1;S.mv=[...(S.mv||[]),{n:S.mvN,id:p.id,from,to,k}].slice(-8)}
-export function raise(p,amt){
- for(const i of Object.keys(p.sh)){if(p.cash>=amt)return;p.cash+=money(p.sh[i]*S.price[i]);log(p.name+' продаёт акции '+cells[i].n.replace('­','')+' для оплаты');delete p.sh[i]}
- const mine=()=>Object.entries(S.own).filter(([,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
- const full=i=>{const c=cells[i];return c.t==='p'&&groupOwned(p,c.g)};
- for(const[i,o]of mine().filter(([i,o])=>!o.m&&!o.br&&!full(i)).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}
- for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=G[cells[i].g].b/2;log(p.name+' закрывает филиал '+cells[i].n.replace('­','')+' для оплаты')}}
- for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
 export function goBust(p,to,why){if(to)to.cash+=Math.max(0,p.cash);p.cash=0;p.out=true;{const a=hooks.an();if(a)a.st[p.id].outR=S.round}hooks.sfx('bust');p.sh={};for(const[i,o]of Object.entries(S.own))if(o.o===p.id)delete S.own[i];log(p.name+(why||' обанкротился и выбывает'))}
 export function pay(p,amt,to,quiet){amt=Math.round(amt);if(amt<=0||p.out)return;if(!p.bot&&!quiet)hooks.sfx('pay');
  if(!p.bot&&p.cash<amt){if(p.cash+liquid(p)>=amt){p.cash-=amt;if(to)to.cash+=amt;S.debts=S.debts||[];if(!S.debts.includes(p.id))S.debts.push(p.id);log(p.name+': не хватает '+fmt(-p.cash)+', нужно продать или заложить имущество');setTimeout(()=>hooks.debtUI(),50);return}return goBust(p,to)}
- if(p.cash<amt)raise(p,amt);
+ if(p.cash<amt)hooks.botRaise(p,amt);
  if(p.cash>=amt){p.cash-=amt;if(to)to.cash+=amt}else goBust(p,to)}
 export function mortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||o.m||o.br)return;o.m=1;p.cash+=mgVal(i);log(p.name+' закладывает '+cells[i].n.replace('­','')+' в банк за '+fmt(mgVal(i)))}
 export function unmortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||!o.m||p.cash<umVal(i))return;p.cash-=umVal(i);o.m=0;log(p.name+' выкупает '+cells[i].n.replace('­','')+' из залога за '+fmt(umVal(i)))}

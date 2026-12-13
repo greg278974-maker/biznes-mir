@@ -1,13 +1,14 @@
+import {installBots} from './bots/install.js';
 import {botStep,botRoll} from './bots/bot.js';
 import {debtSettle,sellShares,bankrupt,endGame as endGameRules,resign as resignRules} from './rules/debt.js';
-import {tradable,botWorth,giftRisk,botJudge,tradesLeft,tradeNote,proposeTrade,tradeAnswer,tradeDesc,doTrade} from './rules/trade.js';
+import {tradable,tradesLeft,tradeNote,proposeTrade,tradeAnswer,tradeDesc,doTrade} from './rules/trade.js';
 import {EV,CASES,richest,audit,teleAhead,teleTargets,teleRandom,teleport,moveTo,land,roll,step} from './rules/land.js';
 import {buy,take,answer} from './rules/buy.js';
-import {auStep,auMax,startAuction,auNextStep,auRaise,auPass,auEnd} from './rules/auction.js';
+import {auStep,startAuction,auNextStep,auRaise,auPass,auEnd} from './rules/auction.js';
 import {afterLand,nextTurn,startTurn} from './rules/turn.js';
 import {rotName,rotSet,rotUsed,rotPool,rotAllowed,rotReplace,rotateRound,rotate,newsEff,newsAdd,applyNews} from './rules/rotation.js';
 import {rnd} from './rules/rng.js';
-import {trade,anSnap,anLog,log,gain,mvAdd,raise,goBust,pay,mortgage,unmortgage,passStart,toJail,giveCard,cardCost,useCard,canBuild,build,sellBr,sellCo} from './rules/actions.js';
+import {trade,anSnap,anLog,log,gain,mvAdd,goBust,pay,mortgage,unmortgage,passStart,toJail,giveCard,cardCost,useCard,canBuild,build,sellBr,sellCo} from './rules/actions.js';
 import {hooks} from './rules/hooks.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
 import {S,set as setS} from './state/store.js';
@@ -39,7 +40,7 @@ let tab='my',busy=false;
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
 const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
-let PICK=null;Object.assign(hooks,{net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+installBots();let PICK=null;Object.assign(hooks,{net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 function cellPos(i){if(i===0)return'14/14/16/16';if(i===12)return'14/1/16/3';if(i===24)return'1/1/3/3';if(i===36)return'1/14/3/16';if(i<12)return(15)+'/'+(14-i);if(i<24)return(26-i)+'/1';if(i<36)return'1/'+(i-22);return(i-34)+'/15'}
 function lanePos(i){if(i<12)return'14/'+(14-i);if(i<24)return(26-i)+'/2';if(i<36)return'2/'+(i-22);return(i-34)+'/14'}

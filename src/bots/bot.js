@@ -6,8 +6,8 @@ import {hooks} from '../rules/hooks.js';
 import {rand01} from '../rules/rng.js';
 import {G} from '../data/board.js';
 import {cells,OWN} from '../data/cells.js';
-import {fmt,value,alive,worth,umVal,coVal} from '../rules/math.js';
-import {log,pay,useCard,unmortgage,trade,canBuild,build} from '../rules/actions.js';
+import {money,fmt,value,alive,worth,umVal,coVal,groupOwned} from '../rules/math.js';
+import {log,pay,useCard,mortgage,unmortgage,trade,canBuild,build} from '../rules/actions.js';
 import {afterLand} from '../rules/turn.js';
 import {audit,teleTargets,teleport,roll} from '../rules/land.js';
 import {buy,take} from '../rules/buy.js';
@@ -41,3 +41,24 @@ export function botOffer(b){if(!tradesLeft()||S.lastTr&&S.lastTr[b.id]>=S.round-
   S.trades=(S.trades||0)+1;S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};hooks.render();
   hooks.tradeAsk(b,ow,T);return true}
  return false}
+
+/* ответ бота на сделку */
+export function botWorth(b,i,gain){const c=cells[i];const grp=cells.filter(x=>x.g===c.g);const mine=grp.filter(x=>x.i!=i&&S.own[x.i]&&S.own[x.i].o===b.id).length;
+ let k=1+.25*mine;if(gain&&mine===grp.length-1)k=c.t==='p'?2.2:1.6;if(!gain&&mine===grp.length-1)k=c.t==='p'?2.4:1.6;return coVal(i)*k}
+export function giftRisk(b,to,i){const c=cells[i];const grp=cells.filter(x=>x.g===c.g&&x.i!=i);return grp.length&&grp.every(x=>S.own[x.i]&&S.own[x.i].o===to.id)?coVal(i)*(c.t==='p'?1.3:.5):0}
+export function botJudge(b,from,T){let get=T.mb,give=T.ma;T.b.forEach(i=>{get+=botWorth(b,i,true)});T.a.forEach(i=>{give+=botWorth(b,i,false)+giftRisk(b,from,i)});
+ if(T.ma>b.cash)return{ok:false,need:0,why:'нет столько денег'};const need=Math.round((give*1.1-get)/10)*10;return{ok:need<=0,need}}
+export function auMax(q,i){const c=cells[i],v=value(i);const others=cells.filter(x=>x.g===c.g&&x.i!==i);const mine=others.filter(x=>S.own[x.i]&&S.own[x.i].o===q.id).length;const blocks=others.some(x=>S.own[x.i]&&S.own[x.i].o!==q.id);
+ let k=.55+rand01()*.35;if(mine)k+=mine===others.length?.7:.3;if(blocks&&!mine)k-=.15;if(S.price[i]<S.ipo[i]*.8)k+=.15;return Math.min(money(v*k),q.cash-(q.cash>400?120:40))}
+
+/* бот сам добирает деньги, когда нечем платить: акции, залог дешёвых компаний, филиалы за полцены, остальной залог */
+export function raise(p,amt){
+ for(const i of Object.keys(p.sh)){if(p.cash>=amt)return;p.cash+=money(p.sh[i]*S.price[i]);log(p.name+' продаёт акции '+cells[i].n.replace('­','')+' для оплаты');delete p.sh[i]}
+ const mine=()=>Object.entries(S.own).filter(([,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
+ const full=i=>{const c=cells[i];return c.t==='p'&&groupOwned(p,c.g)};
+ for(const[i,o]of mine().filter(([i,o])=>!o.m&&!o.br&&!full(i)).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}
+ for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=G[cells[i].g].b/2;log(p.name+' закрывает филиал '+cells[i].n.replace('­','')+' для оплаты')}}
+ for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
+
+/* владелец-бот отвечает на перекупку: не отдаёт, если без этой компании не собрать отрасль, иначе чаще соглашается */
+export function takeAnswer(ow,i){const c=cells[i];const others=cells.filter(x=>x.g===c.g&&x.i!==i);const keeps=others.length&&others.every(x=>S.own[x.i]&&S.own[x.i].o===ow.id);return !keeps&&(ow.cash<200||rand01()<.55)}

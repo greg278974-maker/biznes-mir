@@ -18,6 +18,10 @@ export const hooks = {
   teleClose() {},               // закрыть окно Мальдив
   auDraw() {},                  // перерисовать окно аукциона
   endGame() {},                 // досрочный конец партии (ждёт окончания броска)
+  botAuMax(q, i) { throw new Error('боты не подключены: installBots()'); },      // потолок ставки бота (bots/)
+  botJudge(b, from, T) { throw new Error('боты не подключены: installBots()'); }, // ответ бота на сделку (bots/)
+  botTakeAnswer(ow, i) { throw new Error('боты не подключены: installBots()'); }, // ответ бота-владельца на перекупку (bots/)
+  botRaise(p, amt) { throw new Error('боты не подключены: installBots()'); },     // бот сам добирает деньги: акции, залог, филиалы (bots/)
   debtUI() {},                  // окно долга (человек не может заплатить)
   clearPick() {},               // сбросить выбранный приём (ждёт цель)
 };
