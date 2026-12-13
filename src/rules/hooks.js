@@ -4,7 +4,9 @@
 export const hooks = {
   net: { on: false, host: false, me: null },   // сетевое состояние; в main.js подменяется настоящим NET
   sfx(name, ...args) {},        // звук: hooks.sfx('pay')
-  an() { return null; },        // статистика партии (скрытая): объект S.an или null
+  anNames() { return ''; },     // режим названий для статистики ('real' или 'parody'), в браузере читается из окна старта
+  fameTotal(name) { return 0; }, // накопленные очки человека (зал славы), в браузере из localStorage
+  gameBoard() {},               // окно старта скрыть и нарисовать поле
   render() {},                  // перерисовка экрана
   botNext(ms) {},               // запланировать ход бота через ms
   over() {},                    // показать итог партии (окно, зал славы)

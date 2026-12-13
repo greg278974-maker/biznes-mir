@@ -1,6 +1,7 @@
 /* Аукцион: старт 50% цены, шаг 10, «сразу +40», пас, итог. Только правила; окно, таймеры ставок бота и звук задержки живут в main.js. */
 import {S} from '../state/store.js';
 import {hooks} from './hooks.js';
+import {AN} from './stats.js';
 import {rand01} from './rng.js';
 import {cells} from '../data/cells.js';
 import {money,fmt,value,cur,alive} from './math.js';
@@ -16,6 +17,6 @@ export function auNextStep(){const A=S.au;if(!A)return null;
 export function auRaise(id,amt){const A=S.au;A.bid=amt;A.lead=id;A.feed.push(S.ps[id].name+': '+fmt(amt));hooks.sfx('bid');A.k=A.act.indexOf(id)+1;hooks.saveGame();hooks.auNext()}
 export function auPass(id){const A=S.au;const j=A.act.indexOf(id);A.act.splice(j,1);A.feed.push(S.ps[id].name+': пас');if(A.k>j)A.k--;hooks.saveGame();hooks.auNext()}
 export function auEnd(){const A=S.au,i=A.i,c=cells[i];S.au=null;hooks.closeModal();
- if(A.lead!==null){const w=S.ps[A.lead];w.cash-=A.bid;S.own[i]={o:w.id,br:0};{const a=hooks.an();if(a){a.st[w.id].auWon++;a.st[w.id].auSum+=A.bid;a.buys.push([S.round,w.id,i,A.bid,'a']);a.au.push([S.round,i,value(i),A.bid,w.id])}}hooks.sfx('gavel');if(!w.bot)hooks.sfxLater('deal',150);log('Продано! '+c.n.replace('­','')+' уходит к '+w.name+' за '+fmt(A.bid))}
- else{const a=hooks.an();if(a)a.au.push([S.round,i,value(i),0,-1])}if(A.lead===null)log('На аукционе '+c.n.replace('­','')+' никто не купил');
+ if(A.lead!==null){const w=S.ps[A.lead];w.cash-=A.bid;S.own[i]={o:w.id,br:0};{const a=AN();if(a){a.st[w.id].auWon++;a.st[w.id].auSum+=A.bid;a.buys.push([S.round,w.id,i,A.bid,'a']);a.au.push([S.round,i,value(i),A.bid,w.id])}}hooks.sfx('gavel');if(!w.bot)hooks.sfxLater('deal',150);log('Продано! '+c.n.replace('­','')+' уходит к '+w.name+' за '+fmt(A.bid))}
+ else{const a=AN();if(a)a.au.push([S.round,i,value(i),0,-1])}if(A.lead===null)log('На аукционе '+c.n.replace('­','')+' никто не купил');
  if(cur().out)return nextTurn();afterLand();if(alive().length<2)return hooks.over();hooks.render();if(cur().bot)hooks.botNext(750)}

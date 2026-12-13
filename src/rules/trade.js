@@ -1,6 +1,7 @@
 /* Сделки между игроками: проверки, лимит за ход, перенос денег и владения, ответ партнёра. Окна (tradeUI, tradeAsk) остаются в main.js. */
 import {S} from '../state/store.js';
 import {hooks} from './hooks.js';
+import {AN} from './stats.js';
 import {cells} from '../data/cells.js';
 import {TRADE_LIMIT} from '../data/game.js';
 import {fmt,cur,coVal} from './math.js';
@@ -23,4 +24,4 @@ export function tradeAnswer(ok){const Q=S.trq;if(!Q)return;delete S.trq;const p=
  hooks.render();if(Q.bot)hooks.botNext(700)}
 export function tradeDesc(T,from,to){const n=a=>a.map(i=>cells[i].n.replace('­','')).join(', ');const g=[],r=[];if(T.b.length)g.push(n(T.b));if(T.mb)g.push(fmt(T.mb));if(T.a.length)r.push(n(T.a));if(T.ma)r.push(fmt(T.ma));return{g:g.join(' и ')||'ничего',r:r.join(' и ')||'ничего'}}
 export function doTrade(p,q,T){T.a.forEach(i=>{S.own[i].o=p.id});T.b.forEach(i=>{S.own[i].o=q.id});p.cash+=T.ma-T.mb;q.cash+=T.mb-T.ma;const d=tradeDesc(T);log('Сделка: '+p.name+' отдаёт '+d.g+', '+q.name+' отдаёт '+d.r);
- if(!p.bot||!q.bot)hooks.sfx('deal');const a=hooks.an();if(a){a.st[p.id].trades=(a.st[p.id].trades||0)+1;a.st[q.id].trades=(a.st[q.id].trades||0)+1;a.tr=a.tr||[];a.tr.push([S.round,p.id,q.id,T.b,T.a,T.mb,T.ma])}}
+ if(!p.bot||!q.bot)hooks.sfx('deal');const a=AN();if(a){a.st[p.id].trades=(a.st[p.id].trades||0)+1;a.st[q.id].trades=(a.st[q.id].trades||0)+1;a.tr=a.tr||[];a.tr.push([S.round,p.id,q.id,T.b,T.a,T.mb,T.ma])}}
