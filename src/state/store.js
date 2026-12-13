@@ -9,7 +9,7 @@ export const NET={on:false,host:false,me:null,code:'',uid:'',t:null,seats:null,v
 
 /* Общие изменяемые объекты интерфейса: мутируются на месте, не переприсваиваются */
 /* бросок кубиков идёт (раньше переменная rolling в main.js) */
-export const UI={rolling:false};
+export const UI={rolling:false,view:'tape',mobSel:null};
 /* серые копии картинок зданий для залога */
 export const GREY={};
 /* три замера подряд ниже 30 кадров в секунду отключают анимации до перезагрузки */

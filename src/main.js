@@ -22,7 +22,9 @@ import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwn
 import {S,NET,UI,FX,PERF,GREY,TFLY,set as setS} from './state/store.js';
 import {CORNER} from './data/corner.js';
 import {animMode,fxProbe} from './ui/anim.js';
-import {cellPos,lanePos,side} from './ui/board.js';
+import {cellPos,lanePos,side,rowOf,shade} from './ui/board.js';
+import {buildBoard,cornerClip,relayout} from './ui/layout.js';
+import {tapeMoving,tapeOn,tapeStop,tapeSync,tapeWait} from './ui/tape.js';
 import {titleNo,stageNo,frameId,ava,emblem,leagueLine,drawFame,titleBar} from './ui/fame.js';
 import {auNext,auDraw} from './ui/auction.js';
 import {debtUI} from './ui/debt.js';
@@ -58,7 +60,7 @@ const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square'
 
 
 let tab='my',busy=false;
-installBots();let PICK=null;Object.assign(hooks,{dispatch:a=>dispatch(a),netModal:()=>netModal(),tapeMoving:()=>tapeMoving(),netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+installBots();let PICK=null;Object.assign(hooks,{relayout:()=>relayout(),iconSvg:t=>iconSvg(t),card:i=>card(i),logWindow:n=>logWindow(n),mePlace:()=>mePlace(),sndLabel:()=>sndLabel(),dispatch:a=>dispatch(a),netModal:()=>netModal(),tapeMoving:()=>tapeMoving(),netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 
 /* setup */
@@ -107,116 +109,7 @@ function botAct(){if(!S||S.over||S.phase==='offer'||S.phase==='auction'||(S.debt
  if(r==='end')botAct.end=setTimeout(()=>{botAct.end=0;if(S)nextTurn()},650)}
 
 /* render */
-const CPTS={0:[[.28,0],[1,0],[1,1],[0,1],[0,.28]],12:[[0,0],[.72,0],[1,.28],[1,1],[0,1]],24:[[0,0],[1,0],[1,.72],[.72,1],[0,1]],36:[[0,0],[1,0],[1,1],[.28,1],[0,.72]]};
-function roundPath(P,r){const n=P.length;let d='';for(let k=0;k<n;k++){const p0=P[(k+n-1)%n],p1=P[k],p2=P[(k+1)%n];const l1=Math.hypot(p0[0]-p1[0],p0[1]-p1[1]),l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);const rr=Math.min(r,l1/2,l2/2);const a=[p1[0]+(p0[0]-p1[0])*rr/l1,p1[1]+(p0[1]-p1[1])*rr/l1],b=[p1[0]+(p2[0]-p1[0])*rr/l2,p1[1]+(p2[1]-p1[1])*rr/l2];d+=(k?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)+'Q'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1)}return d+'Z'}
-const FLIP={24:[0,0],36:[1,0],12:[0,1],0:[1,1]};
-function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClientRect().width;if(!B)return;
- const c1=$('c22').getBoundingClientRect().width,gap=parseFloat(getComputedStyle(b).columnGap)||1,[fx,fy]=FLIP[id];
- /* arc runs from the inner edge of the neighbouring column cell (on the tile edge) to the inner edge of the neighbouring row cell; radius = B - c1 */
- const rho=B-c1,f=n=>n.toFixed(2);b.style.setProperty('--rp',(rho-gap).toFixed(2)+'px');
- const X=x=>fx?B-x:x,Y=y=>fy?B-y:y,sw=(fx!==fy)?1:0;
- el.style.clipPath=`path('M${f(X(0))} ${f(Y(0))}L${f(X(B))} ${f(Y(0))}L${f(X(B))} ${f(Y(B-rho))}A${f(rho)} ${f(rho)} 0 0 ${sw} ${f(X(B-rho))} ${f(Y(B))}L${f(X(0))} ${f(Y(B))}Z')`;
- el.style.setProperty('--tx',f(X(B*.5))+'px');el.style.setProperty('--ty',f(Y(B*.58))+'px')}
-function cornerClip(){if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=7;el.style.clipPath=`path('${roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r)}')`}}
-const cornerRO=new ResizeObserver(()=>{b3dSet();cornerClip()});
-function b3dSet(){const b=$('board'),on=innerWidth>=900&&!MQ.matches&&b.offsetWidth>=640;if(document.body.classList.contains('b3d')===on)return;document.body.classList.toggle('b3d',on);cornerClip()}
-const rowOf=i=>i<=12?14:i<24?26-i:i<=36?1:i-34;
-const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=c=>Math.round(k<0?c*(1+k):c+(255-c)*k);return'rgb('+f(n>>16)+','+f(n>>8&255)+','+f(n&255)+')'};
-function fullPos(i){if(i<12)return'14/'+(14-i)+'/16/'+(15-i);if(i<24)return(26-i)+'/1/'+(27-i)+'/3';if(i<36)return'1/'+(i-22)+'/3/'+(i-21);return(i-34)+'/14/'+(i-33)+'/16'}
-/* ===== лента: вид поля для телефона в вертикали. Только отображение, всё берётся из S ===== */
-let VIEW=viewLoad();
-/* телефон горизонтально: лента занимает место квадратного поля */
-const tapeOn=()=>(TP.matches||TL.matches)&&VIEW==='tape';
-const TW=104,TH=50;/* шаг клетки в ленте и половина её ширины */
-const TAPE={S:null,i:-1,key:'',until:0,t0:0,timer:0,h:[],m:[]};
-const tapeMoving=()=>tapeOn()&&document.body.classList.contains('tmoving');
-/* бот не ходит дальше, пока лента не доехала и клетку не успели увидеть */
-const tapeWait=()=>tapeOn()&&Date.now()<Math.min(TAPE.until+450,TAPE.t0+1500);
-const miniPos=i=>i<=12?'13/'+(13-i):i<=24?(25-i)+'/1':i<=36?'1/'+(i-23):(i-35)+'/13';
-const VSW=document.createElement('div');VSW.id='vsw';VSW.setAttribute('role','group');VSW.setAttribute('aria-label','Вид поля');
-VSW.innerHTML='<span>Вид:</span><button type="button" data-view="tape">Лента</button><button type="button" data-view="field">Поле</button>';
-VSW.onclick=e=>{e.stopPropagation();/* переключатель лежит поверх миникарты: нажатие не должно выбрать клетку */
- const b=e.target.closest('button');if(!b||b.dataset.view===VIEW)return;VIEW=b.dataset.view;viewSave(VIEW);mobSel=null;relayout()};
-function tapeBuild(){let v=$('tapeview');if(v)return v;v=document.createElement('div');v.id='tapeview';
- v.innerHTML='<div id="mini">'+cells.map(c=>'<i data-m="'+c.i+'" style="grid-area:'+miniPos(c.i)+'"></i>').join('')+'<div id="mmid"><div id="mrnd"></div><div id="tdice"></div></div></div><div id="tape"><div id="ttrack">'+[0,1,2].map(k=>cells.map(c=>'<div class="tc" data-i="'+c.i+'" style="left:'+((k*48+c.i)*TW)+'px"></div>').join('')).join('')+'</div></div>';
- const look=i=>{if(!S)return;mobSel=i;render()};
- v.querySelector('#ttrack').onclick=e=>{const el=e.target.closest('.tc');if(el)look(+el.dataset.i)};
- /* по миникарте попадать трудно, поэтому берём ближайшую к пальцу клетку */
- v.querySelector('#mini').onclick=e=>{if(e.target.closest('#mmid'))return;let best=0,d=1e9;v.querySelectorAll('[data-m]').forEach(el=>{const r=el.getBoundingClientRect(),q=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);if(q<d){d=q;best=+el.dataset.m}});look(best)};
- return v}
-/* расстановка при смене ориентации или вида */
-function tapePlace(){const b=$('board'),t=document.querySelector('.turn'),mid=b.querySelector('.mid'),cc=$('ccard'),v=tapeBuild(),on=tapeOn();
- if(!v.isConnected)b.before(v);
- document.body.classList.toggle('tape',on);
- const slot=v.querySelector('#tdice'),d=on?(mid.querySelector('.dice')||slot.querySelector('.dice')):(slot.querySelector('.dice')||mid.querySelector('.dice'));
- /* в вертикали карточка уезжает в нижний лист, в горизонтали остаётся в правой колонке */
- if(on&&TP.matches){if(cc.parentNode!==t)t.prepend(cc)}else if(cc.closest('.turn'))b.after(cc);
- if(on){if(d.parentNode!==slot){slot.innerHTML='';slot.appendChild(d)}v.querySelector('#mmid').appendChild(VSW)}
- else{if(d.parentNode!==mid)mid.insertBefore(d,$('msg'));if(TP.matches||TL.matches)mid.appendChild(VSW);else VSW.remove();
-  tapeHopEnd();clearTimeout(TAPE.timer);TAPE.until=0;document.body.classList.remove('tmoving')}
- for(const x of VSW.querySelectorAll('button')){x.classList.toggle('on',x.dataset.view===VIEW);x.setAttribute('aria-pressed',x.dataset.view===VIEW)}
- const mode=on?(TL.matches?'land':'port'):'';if(mode!==TAPE.mode){TAPE.mode=mode;TAPE.S=null}}
-function tapeCell(c){const o=S.own[c.i],tk=S.ps.filter(q=>!q.out&&q.pos===c.i),cur_=cur();
- const tok=tk.length?'<div class="ttok">'+tk.map(q=>'<u class="tk'+(q===cur_?' me':'')+(TFLY.id===q.id?' away':'')+'" data-p="'+q.id+'" style="--pc:'+q.col+'">'+tokPic(tokenOf(q),q.col,initial(q))+'</u>').join('')+'</div>':'';
- if(!c.g){const k=CORNER[c.t],name=k?k.n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.amt>150?'Налог':'Роскошь',
-   sub=c.t==='tax'?'−'+fmt(c.amt):c.t==='go'?'+'+fmt(200):k?k.s:c.t==='news'?'событие рынка':'бизнес-карточка';
-  return'<div class="tsp">'+iconSvg(c.t)+'<b>'+name+'</b><small>'+sub+'</small></div>'+tok}
- const[main,sub]=c.n.split(' ('),ow=o?S.ps[o.o]:null;
- return'<i class="ts" style="background:'+G[c.g].c+'"></i><b class="'+(main.replace(/\u00ad/g,'').length>10?'lng':'')+'">'+esc(main)+'</b>'+(sub?'<small>'+esc(sub.replace(')',''))+'</small>':'')
-  +'<span class="tbd">'+bldBox(c.i)+'</span><span class="tpz">'+(o?(o.m?'залог':'<em>аренда</em>'+fmt(rentOfSafe(c.i))):'<em>цена</em>'+fmt(value(c.i)))+'</span>'
-  +'<span class="town">'+(ow?'<i style="background:'+ow.col+'"></i>'+esc(ow.name):'свободна')+'</span>'
-  +'<span class="tbr">'+(o&&o.br?(o.br===5?'штаб-квартира':'филиалов: '+o.br):'')+'</span>'+tok}
-function tapeSync(p){if(!tapeOn()||!$('tapeview'))return;
- const fresh=TAPE.S!==S;if(fresh){TAPE.S=S;TAPE.h=[];TAPE.m=[];TAPE.i=-1;TAPE.key='';TAPE.until=0;clearTimeout(TAPE.timer);document.body.classList.remove('tmoving')}
- const track=$('ttrack'),kids=track.children,mini=$('mini').children,sel=mobSel!==null?mobSel:p.pos,tg=S.phase==='tele'&&myTurn()?teleTargets(p):[];
- for(const c of cells){const i=c.i,o=S.own[i],html=tapeCell(c),cls='tc'+(c.g?'':' sp'+(CORNER[c.t]?' corner':''))+(o?' own':'')+(o&&o.m?' mg':'')+(i===sel?' sel':'')+(tg.includes(i)?' tgt':'');
-  const key=cls+html+(o?S.ps[o.o].col:'');if(TAPE.h[i]!==key){TAPE.h[i]=key;for(let k=0;k<3;k++){const el=kids[k*48+i];el.className=cls;el.innerHTML=html;el.style.setProperty('--oc',o?S.ps[o.o].col:'transparent')}}
-  const tk=S.ps.filter(q=>!q.out&&q.pos===i),mk=(i===sel?'1':'')+(tg.includes(i)?'2':'')+(o?S.ps[o.o].col:'')+tk.map(q=>q.col+(q===p?'*':'')).join();
-  if(TAPE.m[i]!==mk){TAPE.m[i]=mk;const el=mini[i];el.className=(CORNER[c.t]?'corner ':'')+(i===sel?'sel ':'')+(tg.includes(i)?'tgt':'');
-   el.style.background=c.g?G[c.g].c:'';el.style.setProperty('--oc',o?S.ps[o.o].col:'transparent');
-   el.innerHTML=tk.map((q,n)=>'<b class="'+(q===p?'me':'')+(TFLY.id===q.id?' away':'')+'" data-p="'+q.id+'" style="background:'+q.col+';--n:'+(n-(tk.length-1)/2)+'"></b>').join('')}}
- if(!$('mtot'))$('mrnd').textContent=$('rnd').textContent;
- const key=p.id+':'+p.pos,real=mobSel===null&&TAPE.key!==key;TAPE.key=key;
- if(sel!==TAPE.i){TAPE.i=sel;tapeGo(sel,fresh,real&&!fresh)}}
-function tapeHopEnd(){if(TFLY.id===null)return;const id=TFLY.id;TFLY.id=null;TFLY.els.forEach(e=>e.remove());TFLY.els=[];fxReveal(id)}
-function tapeStop(){tapeHopEnd();const t=$('ttrack');clearTimeout(TAPE.timer);TAPE.until=0;document.body.classList.remove('tmoving');if(t){t.style.transition='none';t.style.transform='translateX('+(-((48+TFLY.to)*TW+TH))+'px)'}}
-/* моменты, когда лента проезжает очередную клетку: обращаем кривую замедления */
-function easeTimes(n){const B=(t,a,b)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t,out=[0];for(let k=1;k<n;k++){let lo=0,hi=1;for(let j=0;j<24;j++){const m=(lo+hi)/2;B(m,.65,1)<k/n?lo=m:hi=m}out.push(Math.max(out[k-1]+.001,B(lo,.15,.25)))}out.push(1);return out}
-function tapeHop(q,d,ms){tapeHopEnd();const box=$('tape');if(!box)return;let f=$('tfly');if(!f){f=document.createElement('div');f.id='tfly';box.appendChild(f)}
- const sh=document.createElement('i'),tk=document.createElement('u');sh.className='fsh';sh.style.cssText='width:24px;height:12px';tk.className='tk';tk.style.cssText='width:24px;--pc:'+q.col;tk.innerHTML=tokPic(tokenOf(q),q.col,initial(q));f.append(sh,tk);
- const n=Math.max(1,Math.min(24,Math.abs(d))),at=easeTimes(n),T=[],G=[];for(let k=0;k<n;k++){const mid=(at[k]+at[k+1])/2;T.push({transform:'translateY(0) scale(1)',offset:at[k],easing:'ease-out'},{transform:'translateY(-34px) scale(1.2)',offset:mid,easing:'ease-in'});G.push({transform:'scale(1)',offset:at[k]},{transform:'scale(.55)',offset:mid})}
- T.push({transform:'translateY(0) scale(1)',offset:1});G.push({transform:'scale(1)',offset:1});tk.animate(T,{duration:ms,fill:'forwards'});sh.animate(G,{duration:ms,fill:'forwards'});
- TFLY.id=q.id;TFLY.els=[sh,tk]}
-/* прокрутка кратчайшим путём; новый приказ перебивает старый с того места, где лента сейчас */
-function tapeGo(i,jump,real){const t=$('ttrack'),at=v=>'translateX('+(-(v*TW+TH))+'px)';
- if(jump||matchMedia('(prefers-reduced-motion:reduce)').matches){t.style.transition='none';t.style.transform=at(48+i);return}
- const m=getComputedStyle(t).transform,now=m&&m!=='none'?(-new DOMMatrix(m).m41-TH)/TW:48+i,base=((now%48)+48)%48+48;
- let d=((i-base)%48+48)%48;if(d>24)d-=48;
- const ms=Math.round(800+600*Math.min(Math.abs(d),12)/12);
- t.style.transition='none';t.style.transform=at(base);void t.offsetWidth;
- t.style.transition='transform '+ms+'ms cubic-bezier(.15,.65,.25,1)';t.style.transform=at(base+d);
- if(!real)return;
- TAPE.t0=Date.now();TAPE.until=TAPE.t0+ms;TFLY.to=i;document.body.classList.add('tmoving');clearTimeout(TAPE.timer);
- const q=cur();if(FX.new[q.id]&&q.pos===i){tapeHop(q,d,ms);document.querySelectorAll('.ttok [data-p="'+q.id+'"],#mini b[data-p="'+q.id+'"]').forEach(e=>e.classList.add('away'))}
- TAPE.timer=setTimeout(()=>{tapeHopEnd();document.body.classList.remove('tmoving');if(S&&!S.over)render()},ms)}
-function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.length===2)n=[n[0],n[1],n[0]+1,n[1]+1];const T=j=>j<=2?j:j<=13?j+1:j===14?16:17;
- const ax=(a,e)=>corner?(a===1?[1,4]:[15,18]):[T(a),T(e-1)+1];const[rs,re]=ax(n[0],n[2]),[cs,ce]=ax(n[1],n[3]);return rs+'/'+cs+'/'+re+'/'+ce}
-function placeMobile(fresh){const b=$('board');
- {const cc=$('ccard');if(cc&&cc.closest('.turn'))b.after(cc);if(fresh&&$('tdice'))$('tdice').innerHTML=''}
- b.querySelectorAll('.c,.lane').forEach(el=>{if(el.dataset.ga===undefined)el.dataset.ga=el.style.gridArea;el.style.gridArea=MQ.matches?mapMob(el.dataset.ga,el.classList.contains('corner')):el.dataset.ga});
-if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e.remove()});
- let ml=$('mlog');if(!ml){ml=document.createElement('div');ml.id='mlog';b.after(ml);const ps=document.createElement('div');ps.id='psum';ml.after(ps);const cc=document.createElement('div');cc.id='ccard';b.after(cc);cc.onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;const p=cur();if(b.dataset.act==='back'){mobSel=null;render()}else if(b.dataset.act==='trade'){tradeUI(p,S.ps[+b.dataset.pl])}}}
- const t=document.querySelector('.turn'),l=$('log'),mid=b.querySelector('.mid');if(!t||!l||!mid)return;
- {const sb=$('sndBtn');(MQ.matches?ml:$('sndSlot')).appendChild(sb);sndLabel()}
- l.onclick=e=>{if(MQ.matches||e.target.closest('.logh'))logWindow(0)};
- if(MQ.matches){t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
- tapePlace();mePlace()}
-function relayout(){if($('board')&&$('board').firstChild){for(const id of Object.keys(FX.run)){fxStop(id);fxReveal(id)}placeMobile();b3dSet();cornerClip();if(typeof S!=='undefined'&&S)render()}}
-MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);TL.addEventListener('change',relayout);
-{let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
-function buildBoard(){preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="cinfo"><div class="cbar"><i id="cbar"></i></div><div class="clead" id="clead"></div></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="bxl" id="bxl"></div><div class="fxl" id="fxl"></div>`;
- placeMobile(1);b3dSet();cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
 function sndLabel(){const b=document.getElementById('sndBtn');if(!b)return;b.setAttribute('aria-label','Звук: '+(snd?'вкл':'выкл'));
  if(matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
  else b.textContent='Звук: '+(snd?'вкл':'выкл')}
@@ -238,7 +131,6 @@ function abbrMap(){const key=cells.map(c=>c.n).join('|');if(abbr._k===key)return
  abbr._k=key;abbr._m=m;return m}
 function abbr(c){if(!c.g)return'';return cellInfo(c.i).code||abbrMap()[c.i]||''}
 function iconSvg(t){return ICON[t]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[t]+'</svg>':''}
-let mobSel=null;
 function cmoney(v){return '$'+(v>=1000?(Math.round(v/100)/10).toString().replace('.',',')+'M':v+'K')}
 function rentFree(i,p){if(S.own[i])return rentOfSafe(i);S.own[i]={o:p.id,br:0,m:false};try{return rentOfSafe(i)}catch(e){return 0}finally{delete S.own[i]}}
 /* подробности компании: кто владеет, таблица аренды, залог и филиал, отрасль */
@@ -251,8 +143,8 @@ function cardInfo(i,p){const c=cells[i],o=S.own[i],ow=o?S.ps[o.o]:null,grp=cells
  const money_='<div class="g"><span>Цена<b>'+fmt(value(i))+'</b></span>'+(c.t==='p'?'<span>Филиал<b>'+fmt(G[c.g].b)+'</b></span>':'')+'<span>Залог<b>'+fmt(mgVal(i))+'</b></span></div>';
  return{own,prog,rest:table+money_+(c.rv?'<div class="rv">'+esc(G[c.g].n)+' · в жизни '+esc(c.rv)+'</div>':'<div class="rv">Отрасль: '+esc(G[c.g].n)+'</div>')}}
 function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
- const key=p.id+':'+p.pos;if(mobCard._k!==key){mobCard._k=key;mobSel=null}
- const i=mobSel!==null?mobSel:p.pos,c=cells[i],o=S.own[i];
+ const key=p.id+':'+p.pos;if(mobCard._k!==key){mobCard._k=key;UI.mobSel=null}
+ const i=UI.mobSel!==null?UI.mobSel:p.pos,c=cells[i],o=S.own[i];
  const LB={news:['Новости','Событие рынка'],case:['Случай','Бизнес-карточка'],tax:['Налог','Платёж в казну']};
  el.style.setProperty('--cc',c.g&&G[c.g]?G[c.g].c:'var(--gold)');
  const view=i!==p.pos;
@@ -265,7 +157,7 @@ function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
   if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+`<div class="trn">${tradeNote()}</div>`+h.slice(h.indexOf('<div class="hd">'))}}
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
  if(!c.g)h+=ev;
- document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(mobSel!==null)$('c'+i).classList.add('sel');
+ document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(UI.mobSel!==null)$('c'+i).classList.add('sel');
  if(el._h!==h){const top=el._i===i?el.scrollTop:0;el._h=h;el._i=i;el.innerHTML=h;el.scrollTop=top}
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
 function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!==S){ps._S=S;ps._l={}}const L=ps._l||(ps._l={});
