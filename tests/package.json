@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "golden": "node golden/run.js check",
-    "golden:write": "node golden/run.js write"
+    "golden:write": "node golden/run.js write",
+    "golden:node": "node golden/node.js"
   },
   "keywords": [],
   "author": "",
