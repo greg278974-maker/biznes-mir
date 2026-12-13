@@ -1,10 +1,11 @@
+import {S,set as setS} from './state/store.js';
+import {PUBLIC_NAMES} from './data/flags.js';
 import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
 import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
 import {PUB,ROTATE_EVERY,ROTATE_COUNT,ROTATE_PRICE_VAR,BENCH,PUB_CODE,POOL} from './data/companies.js';
 import {NEWS_T,NEWS_PCT,NEWS_KEEP,NEWS_OWNED,NEWS_START,NEWS_ROTATE_MS} from './data/news.js';
-import {G,D} from './data/board.js';
-/* PUBLIC_NAMES: true — вымышленные названия, тикеры и новости для публичной версии; false — настоящие компании (для игры с друзьями) */
-const PUBLIC_NAMES=true;
+import {G} from './data/board.js';
+import {cells,OWN} from './data/cells.js';
 /* NETWORK_ENABLED: false полностью убирает сетевую игру (для сборки под Яндекс Игры) */
 const NETWORK_ENABLED=true;
 
@@ -15,11 +16,7 @@ let AC=null;function tone(f,d,t,v,dl){if(!snd)return;try{AC=AC||new (window.Audi
 const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square',.03,k*.06)},land:()=>{tone(180,.07,'triangle',.12);tone(140,.09,'triangle',.1,.09);tone(320,.04,'square',.03,.16)},dbl:()=>{[784,988,1175,1568].forEach((f,k)=>tone(f,.16,'triangle',.08,k*.07))},deal:()=>{tone(1047,.1,'triangle',.09);tone(1319,.1,'triangle',.09,.08);tone(1568,.3,'triangle',.1,.16);for(let k=0;k<5;k++)tone(2600+Math.random()*900,.05,'sine',.03,.2+k*.05)},coin:()=>{tone(1568,.08,'sine',.07);tone(2093,.22,'sine',.07,.07)},bid:()=>{tone(880,.06,'triangle',.06);tone(1175,.09,'triangle',.06,.05)},gavel:()=>{tone(150,.12,'square',.06);tone(110,.18,'triangle',.1,.02)},buy:()=>{tone(1318,.12,'triangle',.09);tone(1760,.28,'triangle',.09,.09)},pay:()=>{tone(233,.16,'sawtooth',.035);tone(175,.24,'sawtooth',.035,.1)},card:()=>{tone(660,.1,'sine',.07);tone(990,.16,'sine',.07,.08)},bust:()=>{[392,330,262,196].forEach((f,k)=>tone(f,.28,'triangle',.08,k*.15))},win:()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.3,'triangle',.08,k*.12))}};
 
 
-const rentT=p=>{const b=Math.max(2,Math.round(p*(0.06+p/8000)));return[b,b*5,b*14,b*38,b*48,b*58]};
 
-const cells=D.map((d,i)=>{const[rn,pn,rv]=String(d[1]).split('|');const c={i,t:d[0],n:rn,rn,pn:pn||rn,rv:rv||'',rn0:rn,pn0:pn||rn,rv0:rv||''};if(c.t==='p'){c.g=d[2];c.cost=d[3];c.rent=rentT(d[3])}if(c.t==='tr'){c.g='tr';c.cost=200}if(c.t==='ut'){c.g='ut';c.cost=150}if(c.t==='tax')c.amt=d[2];return c});
-if(PUBLIC_NAMES)cells.forEach(c=>{if(!c.g)return;const n=PUB[c.rn][0];c.n=c.rn=c.pn=c.rn0=c.pn0=n;c.rv=c.rv0=''});
-const OWN=cells.filter(c=>c.g).map(c=>c.i);
 
 
 if(PUBLIC_NAMES)for(const g in BENCH)BENCH[g]=BENCH[g].map(([rn])=>[PUB[rn][0],PUB[rn][0]]);
@@ -95,7 +92,7 @@ const money=v=>Math.round(v); /* единое округление денег д
 const fmt=n=>(n<0?'−$':'$')+(Math.abs(money(n))*1000).toLocaleString('ru-RU');
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const rnd=n=>1+Math.floor(Math.random()*n);
-let S=null,tab='my',busy=false;
+let tab='my',busy=false;
 cells.forEach(c=>{if(!c.g)return;c.b={n:c.n,rn:c.rn,pn:c.pn,rv:c.rv,cost:c.cost,rent:c.rent};
  for(const k of['n','rv','cost','rent'])Object.defineProperty(c,k,{enumerable:true,get:()=>cellInfo(c.i)[k],set:v=>{c.b[k]=v}})});
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
@@ -335,12 +332,12 @@ drawSlots();drawOpts();
 drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;try{localStorage.setItem('bm-snd',snd?'1':'0')}catch(e){}sndLabel();if(snd)SFX.card()};
 {let sv=null;try{sv=JSON.parse(localStorage.getItem('bm-save')||'null')}catch(e){}
  if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;b.classList.replace('alt','gold');$('go').classList.replace('gold','alt');$('go').parentNode.prepend(b);$('overwrite').hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});S=sv.S;if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
+  b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
 const newPlayer=(id,name,bot,col)=>({id,name,bot,col,cash:1500,pos:0,jail:0,jt:0,free:0,out:false,sh:{},cards:[],x2:false,shield:false,frozen:false});
 function startGame(ps,rounds,real){cells.forEach(c=>{c.fresh=false;c.rn=c.rn0;c.pn=c.pn0;c.rv=c.rv0;c.n=real?c.rn:c.pn});
  ps.forEach(p=>{const k=['x2','frz','law'][Math.floor(Math.random()*3)];p.cards.push(k)});ps.forEach(p=>{if(!p.bot&&p.title===undefined){const total=fameOf(p.name).total;p.title=titleIdx(total);p.stage=stageOf(total)}});
  const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].b.cost/10});
- S={ps,blk:{},hot:{},surge:0,own:{},price,ipo,prev,turn:0,round:1,limit:rounds,phase:'roll',dice:[1,1],again:false,dbl:0,offer:null,log:[],msg:'Бросайте кубики'};
+ setS({ps,blk:{},hot:{},surge:0,own:{},price,ipo,prev,turn:0,round:1,limit:rounds,phase:'roll',dice:[1,1],again:false,dbl:0,offer:null,log:[],msg:'Бросайте кубики'});
  $('setup').hidden=true;buildBoard();AN();log('Игра началась. У каждого '+fmt(1500)+'.');for(let k=0;k<NEWS_START;k++)newsAdd();startTurn()}
 $('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,($('nm'+k).value.trim()||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
@@ -954,7 +951,7 @@ function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.f
  if($('rmGo'))$('rmGo').onclick=()=>netRematch(+$('rmLen').value);
  {const info=shareInfo(r);try{$('shImg').src=shareImg(r,info)}catch(e){}const u=encodeURIComponent(GAME_URL),t=encodeURIComponent(info.txt);$('shTg').href='https://t.me/share/url?url='+u+'&text='+t;$('shVk').href='https://vk.com/share.php?url='+u+'&title='+t;$('shCp').onclick=async()=>{try{await navigator.clipboard.writeText(info.txt+' '+GAME_URL);$('shCp').textContent='Скопировано'}catch(e){$('shCp').textContent='Не удалось скопировать'}}}
  $('modal').dataset.kind='over';if(NET.on){NET.mkey='over';NET.node=$('mbody').firstChild}
- $('modal').hidden=false;render();$('again').onclick=()=>{if(NET.on)return netExit();$('modal').dataset.kind='';S=null;$('modal').hidden=true;$('setup').hidden=false;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}}
+ $('modal').hidden=false;render();$('again').onclick=()=>{if(NET.on)return netExit();$('modal').dataset.kind='';setS(null);$('modal').hidden=true;$('setup').hidden=false;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}}
 
 /* ===== досрочный конец партии и «Сдаться» ===== */
 /* досрочно завершает только ведущий (или одиночная игра): победит самый богатый */
@@ -1171,7 +1168,7 @@ function netTake(){if(NET.anim||!NET.next)return;const st=NET.next;
 function netApply(st){const first=!S,keep=S?S.ps.map(q=>[q._last,q._d,q._t]):null;
  st.cells.forEach(([n,rn,pn,rv,fr],i)=>Object.assign(cells[i],{n,rn,pn,rv,fresh:fr}));delete st.cells;
  if(st.over)st.fameDone=[];
- if(first){S=st;NET.spin=st.spin?st.spin.n:0}else{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,st)}
+ if(first){setS(st);NET.spin=st.spin?st.spin.n:0}else{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,st)}
  if(keep)S.ps.forEach((q,i)=>{if(keep[i])[q._last,q._d,q._t]=keep[i]});
  if(first){$('setup').hidden=true;$('netov').hidden=true;buildBoard();NET.trN=S.trRes?S.trRes.n:0;netRemember()}
  render();
@@ -1285,7 +1282,7 @@ function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[],bot=NE
  /* номер партии в комнате: по нему гости понимают, что началась новая */
  S.gid=NET.seats.gid||0;netPublish()}
 /* убрать всё от прошлой партии перед новой */
-function netFresh(){S=null;rolling=false;clearTimeout(botAct.w);clearTimeout(botAct.end);botAct.end=0;Object.assign(NET,{anim:false,spin:0,mkey:'',hid:'',pend:null,trN:0});$('modal').dataset.kind='';$('modal').hidden=true;$('peek').hidden=true;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}
+function netFresh(){setS(null);rolling=false;clearTimeout(botAct.w);clearTimeout(botAct.end);botAct.end=0;Object.assign(NET,{anim:false,spin:0,mkey:'',hid:'',pend:null,trN:0});$('modal').dataset.kind='';$('modal').hidden=true;$('peek').hidden=true;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}
 function netRematch(rounds){if(!NET.host||!S||!S.over)return;const L=NET.seats.list;
  if(L.filter(Boolean).length<2&&!NET.seats.bots)return $('rmSeats').textContent='Нужно минимум 2 игрока: за столом никого не осталось.';
  NET.seats.rounds=rounds;NET.seats.gid=(NET.seats.gid||0)+1;netFresh();netStart()}
@@ -1309,7 +1306,7 @@ async function netReturn(rec){const btn=$('netYes'),t=netTransport();btn.disable
   netRestore(room.state)}
  catch(e){NET.on=false;if(btn.isConnected)btn.disabled=false;netError('Не получилось: '+e.message)}}
 function netRestore(st){st.cells.forEach(([n,rn,pn,rv,fr],i)=>Object.assign(cells[i],{n,rn,pn,rv,fresh:fr}));delete st.cells;if(st.over)st.fameDone=[];
- S=st;rolling=false;const s=NET.seats.list.find(x=>x&&x.token===NET.token);NET.me=s&&s.pid!==undefined?s.pid:0;
+ setS(st);rolling=false;const s=NET.seats.list.find(x=>x&&x.token===NET.token);NET.me=s&&s.pid!==undefined?s.pid:0;
  $('setup').hidden=true;$('netov').hidden=true;buildBoard();render();netPublish();
  /* возобновляем то, что держалось на таймерах */
  if(S.debts&&S.debts.length)debtUI();
