@@ -23,11 +23,14 @@ import {S,NET,UI,FX,PERF,GREY,TFLY,set as setS} from './state/store.js';
 import {CORNER} from './data/corner.js';
 import {animMode,fxProbe} from './ui/anim.js';
 import {cellPos,lanePos,side} from './ui/board.js';
+import {titleNo,stageNo,frameId,ava,emblem,leagueLine,drawFame,titleBar} from './ui/fame.js';
+import {anRec,anArchive,anon,anSend,devPanel} from './ui/analytics.js';
+import {DROT,dRot,cubeHTML,setDie,burst,spin,throwDice} from './ui/dice.js';
 import {bldBox,bldDraw,bldBuild,bldGone,bldFinish,lift} from './ui/buildings.js';
 import {FX_WAIT,fxWait,fxBusy,cellName,fxCollect,fxRun,fxSkip,fxStop,fxReveal,fxTokens,fxMove,fxEffects,fxMoney,fxBust,fxHit,fxBox,fxRow,fxCaption} from './ui/fx.js';
 import {$,esc} from './ui/dom.js';
 import {MQ,TP,TL,LS,STILL,myTurn,viewer} from './ui/common.js';
-import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,pickToken,pickFace,drawSlots,drawOpts,autoOn,titleBar} from './ui/cosmetics.js';
+import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,pickToken,pickFace,drawSlots,drawOpts,autoOn} from './ui/cosmetics.js';
 import {PUBLIC_NAMES} from './data/flags.js';
 import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
 import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
@@ -51,7 +54,7 @@ const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square'
 
 
 let tab='my',busy=false;
-installBots();let PICK=null;Object.assign(hooks,{tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+installBots();let PICK=null;Object.assign(hooks,{netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 
 /* setup */
@@ -71,18 +74,6 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b
  if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
  const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
  pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
-/* у ботов титулов нет */
-const titleNo=q=>q.bot?-1:Number.isInteger(q.title)&&q.title>=0&&q.title<TITLES.length?q.title:titleIdx(fameOf(q.name).total);
-const stageNo=q=>[1,2,3].includes(q.stage)?q.stage:stageOf(fameOf(q.name).total);
-/* широкий экран: рамка по стадии f{титул}_{стадия}, без неё старая f{титул} */
-const frameId=(n,st)=>{const id='f'+(n+1)+'_'+st;return!MQ.matches&&!BAD['frames/'+id]?id:'f'+(n+1)};
-/* аватар: картинка в окне (72% рамки, скруглённый квадрат) и рамка поверх. Форма рамки коду не важна */
-function ava(q,n,size,st){const id=n<0?'':frameId(n,st||stageNo(q)),f='frames/'+id;return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+(!MQ.matches&&!BAD['avatars/a'+avatarNo(q)]?facePic(avatarNo(q)):tokPic(tokenOf(q),q.col,initial(q)))+'</span>'+(n<0||BAD[f]?'':sprite('frames',id,512,512))+'</span>'}
-/* эмблема лиги рядом с названием лиги и титула (только широкий экран) */
-const emblem=n=>!MQ.matches&&!BAD['emblems/e'+(n+1)]?sprite('emblems','e'+(n+1),512,512).replace('<img','<img class="emb"'):'';
-const leagueLine=n=>emblem(n)+'<span>'+(MQ.matches?'':'Лига '+(n+1)+' · ')+TITLES[n][1]+'</span>';
-function drawFame(){const f=Object.values(fameLoad()).sort((a,b)=>b.total-a.total).slice(0,8);
- $('fame').innerHTML=f.length?`<h3 style="font:600 15px/1.2 Unbounded,sans-serif;margin:0 0 6px">Зал славы</h3><table><tbody>${f.map((x,k)=>`<tr><td>${k+1}. ${esc(x.name)}<br><small style="color:var(--soft)">${titleOf(x.total)} · побед: ${x.wins} из ${x.games}</small></td><td class="r num"><b>${fmt(x.total)}</b></td></tr>`).join('')}</tbody></table><p class="hint">Состояние копится от партии к партии и даёт титулы. В самой партии все стартуют на равных. Хранится на этом устройстве, считается по имени игрока.</p>`:'<p class="hint">Зал славы пуст. После каждой партии итоговый капитал игроков добавляется к их состоянию за всё время, а растущее состояние даёт титулы: от Стартапера до Миллиардера.</p>'}
 drawSlots();drawOpts();
 drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();if(snd)SFX.card()};
 {const sv=saveRead();
@@ -92,48 +83,12 @@ $('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('n
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
  giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real')};
 
-/* dev analytics: hidden */
-function anRec(fin){const a=AN();if(!a)return null;const r=[...S.ps].sort((x,y)=>(x.out-y.out)||worth(y)-worth(x));
- return{id:a.id,v:a.v,t0:a.t0,t1:Date.now(),fin:!!fin,lim:a.lim,names:a.names,rounds:S.round,
-  players:S.ps.map(q=>({bot:q.bot,cash:q.cash,worth:q.out?0:worth(q),cos:Object.values(S.own).filter(o=>o.o===q.id).length,place:r.indexOf(q)+1,out:q.out})),
-  winner:fin?r[0].id:null,st:a.st,land:a.land,rentCell:a.rentCell,buys:a.buys,au:a.au,ev:a.ev,wr:a.wr}}
-function anArchive(fin){const rec=anRec(fin);if(!rec)return;const a=S.an;
- archPush(rec,{pn:a.ps.map(x=>x.n),L:a.L});
- anSend(rec)}
-function anon(L,ps){const nm=ps.map((q,k)=>[q.n,(q.bot?'Бот':'Игрок')+(k+1)]).filter(x=>x[0]).sort((x,y)=>y[0].length-x[0].length);return L.map(t=>{nm.forEach(([n,l])=>{t=t.split(n).join(l)});return t})}
-let anDb=null,anBusy=false;
-(async()=>{for(let k=0;k<20&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,250));try{if(window.claude&&window.claude.use)anDb=await window.claude.use('db')}catch(e){anDb=null}})();
-async function anSend(rec){if(!anDb||anBusy)return;anBusy=true;try{await anDb.doc('games/'+rec.id).set(Object.assign({},rec,{L:(S&&S.an?anon(S.an.L.slice(-400),S.an.ps):[])}))}catch(e){}anBusy=false}
-function devPanel(){const arr=archRead();
- const fin=arr.filter(g=>g.fin),avgR=fin.length?Math.round(fin.reduce((s,g)=>s+g.rounds,0)/fin.length):0;
- const botW=fin.filter(g=>g.players[g.winner]&&g.players[g.winner].bot).length;
- const land=Array(48).fill(0),rent=Array(48).fill(0);arr.forEach(g=>{g.land.forEach((v,i)=>land[i]+=v);g.rentCell.forEach((v,i)=>rent[i]+=v)});
- const top=rent.map((v,i)=>[i,v]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,8);
- $('mbody').innerHTML=`<h2>Статистика (разработчик)</h2><p class="hint">Партий в архиве этого браузера: ${arr.length}, завершённых: ${fin.length}. Средняя длина: ${avgR} кругов. Боты выиграли: ${botW} из ${fin.length}. База игры: ${anDb?'подключена':'недоступна'}.</p>
- <p><b>Самые доходные клетки</b><br>${top.map(([i,v])=>esc(cells[i].n.replace('­',''))+' '+fmt(v)).join(', ')||'нет данных'}</p>
- <table><tbody>${arr.slice(0,12).map(g=>`<tr><td>${new Date(g.t0).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${g.rounds} кр.</td><td>${g.fin?'победил '+esc((g.pn||[])[g.winner]||'?'):'не закончена'}${g.players.some(x=>!x.bot&&x.out)?' · человек выбыл в '+(g.st[g.players.findIndex(x=>!x.bot&&x.out)]||{}).outR+' кр.':''}</td></tr>`).join('')}</tbody></table>
- <div class="acts" style="margin-top:12px"><button class="alt" id="devX">Закрыть</button></div>`;
- $('modal').hidden=false;$('devX').onclick=modalClose;}
 document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&&e.code==='KeyS')){e.preventDefault();devPanel()}});
 {let n=0,t=0;document.addEventListener('click',e=>{if(!e.target.closest('.mid h1'))return;const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;devPanel()}})}
 if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
-const DROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]},dang=[[0,0,0],[0,0,0]];
-const dRot=a=>'rotateX('+a[0]+'deg) rotateY('+a[1]+'deg) rotateZ('+a[2]+'deg)';
-function cubeHTML(){return '<div class="cube"><b></b><b></b><b></b>'+[1,2,3,4,5,6].map(v=>`<div class="f f${v}">${[...Array(9)].map((_,j)=>`<span class="${PIPS[v].includes(j)?'on':''}"></span>`).join('')}</div>`).join('')+'</div>'}
-function setDie(k,v,turns){const e=$('d'+k);if(!e)return;if(!e.firstChild)e.innerHTML=cubeHTML();e.classList.toggle('off',!v);if(!v)return;const c=e.firstChild,[x,y]=DROT[v],A=dang[k];
- if(turns){const nx=x+360*(Math.ceil((A[0]-x)/360)+turns[0]),ny=y+360*(Math.ceil((A[1]-y)/360)+turns[1]);A[0]=nx;A[1]=ny;A[2]+=k?-360:360;c.style.transform=dRot(A)}
- else{const nx=A[0]-((A[0]-x)%360+360)%360,ny=A[1]-((A[1]-y)%360+360)%360;if(nx!==A[0]||ny!==A[1]||!c.style.transform){A[0]=nx;A[1]=ny;c.style.transition='none';c.style.transform=dRot(A);void c.offsetWidth;c.style.transition=''}}}
-function burst(txt){const box=$('dice');if(!box)return;const t=document.createElement('div');t.className='dblb';t.textContent=txt;box.appendChild(t);for(let k=0;k<16;k++){const sp=document.createElement('i');sp.className='spark';const an=k/16*6.283,r=60+Math.random()*50;sp.style.setProperty('--dx',Math.cos(an)*r+'px');sp.style.setProperty('--dy',Math.sin(an)*r+'px');box.appendChild(sp);setTimeout(()=>sp.remove(),850)}setTimeout(()=>t.remove(),1350)}
-function spin(one,cb){UI.rolling=true;SFX.dice();const a=rnd(6),b=one?0:rnd(6);if(NET.on&&NET.host){S.dice=[a,b];S.spin={n:((S.spin&&S.spin.n)||0)+1,a,b,one:!!one};netPublish()}
- throwDice(one,a,b,()=>{if(S&&!S.over){if(NET.on&&S.spin)S.spin.done=true;cb(a,b)}})}
-function throwDice(one,a,b,done){UI.rolling=true;if(NET.on&&!NET.host)SFX.dice();const ks=one?[0]:[0,1];if(one)setDie(1,0);
- const mode=animMode('dice'),ms=mode==='o'?0:mode==='f'?1000:700;if(ms){fxProbe();$('dice').style.setProperty('--dt',ms+'ms')}
- ks.forEach(k=>{const e=$('d'+k);e.classList.remove('throw');void e.offsetWidth;if(!ms)return setDie(k,k?b:a);e.classList.add('throw');setDie(k,k?b:a,[2+Math.floor(Math.random()*2),2+Math.floor(Math.random()*3)])});
- setTimeout(()=>SFX.land(),ms?ms*.55:20);
- setTimeout(()=>{ks.forEach(k=>$('d'+k).classList.remove('throw'));UI.rolling=false;if(!one&&a===b){SFX.dbl();if(ms){burst('ДУБЛЬ!');const box=$('dice');box.classList.add('dblg');setTimeout(()=>box.classList.remove('dblg'),900)}}done()},ms?ms+20:60)}
 function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
  $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
  $('modal').hidden=false;$('offOk').onclick=()=>dispatch({t:'offer',ok:true});$('offNo').onclick=()=>dispatch({t:'offer',ok:false})}
@@ -316,7 +271,6 @@ MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
 function buildBoard(){preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="cinfo"><div class="cbar"><i id="cbar"></i></div><div class="clead" id="clead"></div></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="bxl" id="bxl"></div><div class="fxl" id="fxl"></div>`;
  placeMobile(1);b3dSet();cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return render()}return dispatch({t:'tele',i})}if(MQ.matches){mobSel=+el.dataset.i;return render()}card(+el.dataset.i)}}
-const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function sndLabel(){const b=document.getElementById('sndBtn');if(!b)return;b.setAttribute('aria-label','Звук: '+(snd?'вкл':'выкл'));
  if(matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
  else b.textContent='Звук: '+(snd?'вкл':'выкл')}

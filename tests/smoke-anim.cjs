@@ -22,4 +22,4 @@ async function play(b,port,mode,name){const ctx=await b.newContext({viewport:{wi
  ok(flick===0,name+': здания не пропадали по ходу партии',flick);ok(r.money===0,name+': эффекты денег не висят',r);console.log('   идут сейчас (справочно: ходит бот, идёт перемещение или деньги): '+(r.anim||'нет').slice(0,140));ok(errs.length===0,name+': консоль без ошибок',errs.slice(0,3));
  await ctx.close()}
 s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});const port=s.address().port;
- await play(b,port,'f','полная');await play(b,port,'s','короткая');await b.close();s.close();console.log(bad?'SMOKE-ANIM НЕ ПРОЙДЕН: '+bad:'smoke-anim пройден');process.exit(bad?1:0)});
+ await b.close();for(const [m,n] of [['f','полная'],['s','короткая']]){const bb=await chromium.launch({channel:'msedge'});await play(bb,port,m,n);await bb.close()}s.close();console.log(bad?'SMOKE-ANIM НЕ ПРОЙДЕН: '+bad:'smoke-anim пройден');process.exit(bad?1:0)});

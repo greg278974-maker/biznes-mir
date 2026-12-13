@@ -1,8 +1,8 @@
 /* Косметика: аватары, фишки, выбор лица и фишки, окно настроек анимаций. Только отображение; правила игры отсюда ничего не читают. */
+import {titleBar} from './titlebar.js';
 import {S} from '../state/store.js';
 import {hooks} from '../rules/hooks.js';
-import {fmt,titleIdx} from '../rules/math.js';
-import {CAT,PC,FIG_W,FACES,THEMES,TITLES,TITLE_TO,TOKEN_H} from '../data/game.js';
+import {CAT,PC,FIG_W,FACES,THEMES,TITLES,TOKEN_H} from '../data/game.js';
 import {animLoad,animSave,autoLoad,autoSave,cosLoad,cosSave as cosSaveS,themeSave} from '../state/settings.js';
 import {fameOf} from '../state/fame.js';
 import {$,esc} from './dom.js';
@@ -61,7 +61,3 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 
 /* первая буква имени в запасной фишке */
 export const initial=q=>(q.name.replace(/^Бот\s+/,'').trim()[0]||'').toUpperCase();
-/* полоса до следующего титула (используется окном выбора игроков) */
-/* полоса до следующего титула */
-export function titleBar(total){const n=titleIdx(total),next=TITLES[n+1],k=next?(total-TITLES[n][0])/(next[0]-TITLES[n][0]):1;
- return{n,bar:'<span class="tbar"><i style="transform:scaleX('+Math.max(0,Math.min(1,k)).toFixed(3)+')"></i></span>',to:next?'до '+TITLE_TO[n+1]+' '+fmt(next[0]-total):'высший титул'}}

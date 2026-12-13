@@ -26,5 +26,14 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
  ok(JSON.stringify(await T(A,'[S.ps[1].pos,S.log.length,S.phase]'))===before,'ход от чужого uid отвергнут',before);
  await B.evaluate(()=>window.__t("netSend({t:'roll'})"));await A.waitForFunction(()=>window.__t("S.phase!=='roll'||S.turn!==1||S.log.length>0&&S.rolling"),null,{timeout:8000}).catch(()=>{});await A.waitForTimeout(1500);
  const after=JSON.stringify(await T(A,'[S.ps[1].pos,S.log.length,S.phase]'));ok(after!==before,'ход от uid гостя принят ведущим',[before,after]);
+ /* кубики: после броска гостя флаг rolling у обоих сброшен, у гостя пришла та же анимация */
+ const idle=async pg=>{for(let i=0;i<80&&await T(pg,'UI.rolling');i++)await pg.waitForTimeout(100);return T(pg,'UI.rolling')};
+ await A.waitForTimeout(1500);ok(await idle(A)===false&&await idle(B)===false,'бросок гостя: rolling у хоста и гостя false',[await T(A,'UI.rolling'),await T(B,'UI.rolling')]);
+ const dA=await T(A,'JSON.stringify(S.dice)'),dB=await T(B,'JSON.stringify(S.dice)');ok(dA===dB&&JSON.parse(dA).length===2,'кубики гостя и хоста совпадают',[dA,dB]);
+ /* бросок хоста */
+ await T(A,"S.turn=0;S.phase='roll';S.dbl=0;S.again=false;S.trq=null;render()");const n0=await T(A,'S.spin?S.spin.n:0');
+ await A.click('#acts [data-a="roll"]',{force:true});await A.waitForFunction(n=>window.__t('(S.spin?S.spin.n:0)')>n,n0,{timeout:5000}).catch(()=>{});await A.waitForTimeout(1800);
+ const nA=await T(A,'S.spin?S.spin.n:0');ok(nA>n0,'бросок хоста принят (spin.n вырос)',[n0,nA]);ok(await idle(A)===false&&await idle(B)===false,'бросок хоста: rolling у хоста и гостя false',[await T(A,'UI.rolling'),await T(B,'UI.rolling')]);
+ ok(await T(B,'S.spin?S.spin.n:0')===nA,'гость получил тот же номер броска',[nA,await T(B,'S.spin?S.spin.n:0')]);
  ok(errs.length===0,'ошибок консоли нет',errs.slice(0,3));
  await b.close();srv.close();console.log(bad?'NET BROWSER НЕ ПРОЙДЕН: '+bad:'net browser пройден');process.exit(bad?1:0)})();
