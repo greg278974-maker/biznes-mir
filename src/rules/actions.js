@@ -5,7 +5,7 @@ import {rand01} from './rng.js';
 import {G} from '../data/board.js';
 import {cells} from '../data/cells.js';
 import {CARDS} from '../data/events.js';
-import {money,fmt,value,liquid,mgVal,umVal,groupOwned} from './math.js';
+import {money,fmt,value,liquid,mgVal,umVal,groupOwned,worth} from './math.js';
 export function anLog(t){const a=hooks.an();if(!a)return;a.L.push(S.round+'|'+t);if(a.L.length>4000)a.L.splice(0,a.L.length-4000)}
 export function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t}
 export function gain(p,a){p.cash+=a}
@@ -33,3 +33,4 @@ export function canBuild(p,i){const o=S.own[i],c=cells[i];return o&&o.o===p.id&&
 export function build(p,i){const c=cells[i];S.built=S.built||{};if(S.built[i])return;S.built[i]=1;p.cash-=G[c.g].b;S.own[i].br++;log(p.name+(S.own[i].br===5?' строит штаб-квартиру ':' открывает филиал ')+c.n.replace('­',''))}
 export function sellBr(p,i){const c=cells[i];if(!S.own[i]||!S.own[i].br)return;S.own[i].br--;p.cash+=G[c.g].b/2;log(p.name+' закрывает филиал '+c.n.replace('­',''))}
 export function sellCo(p,i){p.cash+=money(value(i)/2);delete S.own[i];log(p.name+' продаёт '+cells[i].n.replace('­','')+' банку')}
+export function anSnap(){const a=hooks.an();if(!a)return;a.wr.push(S.ps.map(q=>q.out?0:worth(q)))}
