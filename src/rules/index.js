@@ -2,4 +2,4 @@
 export * from './math.js';
 export * from './actions.js';
 export { hooks } from './hooks.js';
-export { rnd } from './rng.js';
+export { rand01 } from './rng.js';
