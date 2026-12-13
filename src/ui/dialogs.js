@@ -9,15 +9,17 @@ import {G} from '../data/board.js';
 import {$,esc} from './dom.js';
 import {myTurn,rentOfSafe} from './common.js';
 import {fxBusy} from './fx.js';
+import {debtUI} from './debt.js';
+import {auDraw} from './auction.js';
 export function infoBox(html){const box=$('pickov');box.innerHTML='<div class="dlg" role="dialog">'+html+'<button type="button" class="alt" data-x="1" style="width:100%;margin-top:10px">Закрыть</button></div>';box.onclick=e=>{if(e.target===box||e.target.closest('[data-x]'))box.hidden=true};box.hidden=false}
 export function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
  $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
  $('modal').hidden=false;$('offOk').onclick=()=>hooks.dispatch({t:'offer',ok:true});$('offNo').onclick=()=>hooks.dispatch({t:'offer',ok:false})}
 /* окно, ответа в котором ждёт игра (на этом устройстве): определяется по состоянию, а не по тому, что нарисовано */
 export function waiting(){if(!S||S.over)return null;const mine=q=>!!q&&!q.bot&&!q.out&&(!NET.on||q.id===NET.me);
- if(S.debts&&S.debts.length)return mine(S.ps[S.debts[0]])?['Вернуться к долгу',hooks.debtUI]:null;
+ if(S.debts&&S.debts.length)return mine(S.ps[S.debts[0]])?['Вернуться к долгу',debtUI]:null;
  if(S.trq){const q=S.ps[S.trq.to];return mine(q)?['Вернуться к сделке',()=>hooks.tradeAsk(S.ps[S.trq.from],q,S.trq.T)]:null}
- if(S.phase==='auction')return S.au&&S.au.cur!==undefined&&S.ps.some(x=>!x.bot&&!x.out)?['Вернуться к аукциону',hooks.auDraw]:null;
+ if(S.phase==='auction')return S.au&&S.au.cur!==undefined&&S.ps.some(x=>!x.bot&&!x.out)?['Вернуться к аукциону',auDraw]:null;
  if(S.phase==='offer')return S.own[S.offer]&&mine(S.ps[S.own[S.offer].o])?['Вернуться к предложению',askOwner]:null;
  if(S.phase==='tele'&&myTurn())return['',teleUI];
  return null}

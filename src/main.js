@@ -24,6 +24,9 @@ import {CORNER} from './data/corner.js';
 import {animMode,fxProbe} from './ui/anim.js';
 import {cellPos,lanePos,side} from './ui/board.js';
 import {titleNo,stageNo,frameId,ava,emblem,leagueLine,drawFame,titleBar} from './ui/fame.js';
+import {auNext,auDraw} from './ui/auction.js';
+import {debtUI} from './ui/debt.js';
+import {tradeUI,tradeAsk,tradeRow} from './ui/trade.js';
 import {infoBox,askOwner,waiting,modalClose,teleClose,teleUI,teleSync,modalInfo,ask,gameBox} from './ui/dialogs.js';
 import {anRec,anArchive,anon,anSend,devPanel} from './ui/analytics.js';
 import {DROT,dRot,cubeHTML,setDie,burst,spin,throwDice} from './ui/dice.js';
@@ -89,50 +92,6 @@ if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
-/* auction */
-/* следующий участник: правило в rules/auction.js, здесь окно и таймеры ставок бота */
-function auNext(){const w=auNextStep();if(!w)return;const{A,id,q,nb}=w;auDraw();
- if(q.cash<nb){const A0=A;return setTimeout(()=>{if(S&&S.au===A0&&A0.cur===id)auPass(id)},350)}
- if(q.bot){const fast=!S.ps.some(x=>!x.bot&&!x.out);setTimeout(()=>{if(!S||S.au!==A)return;(nb<=A.max[id])?auRaise(id,nb):auPass(id)},fast?120:(A.lead===null?700:520+Math.random()*350))}}
-function auDraw(){const A=S.au;if(!A)return;const humans=S.ps.filter(q=>!q.bot&&!q.out);if(!humans.length){$('modal').hidden=true;return}
- const c=cells[A.i],q=S.ps[A.cur],nb=A.bid+auStep(),me=!q.bot&&q.cash>=nb&&(!NET.on||q.id===NET.me);
- const ps=S.ps.filter(x=>!x.out).map(x=>`<span class="${A.lead===x.id?'lead':''}${A.act.includes(x.id)?'':' out'}" style="${A.cur===x.id?'outline:2px solid '+x.col:''}">${esc(x.name)}</span>`).join('');
- $('mbody').innerHTML=`<h2>Аукцион</h2><div class="au-lot"><div><b>${esc(c.n.replace('­',''))}</b><div class="hint">${G[c.g]?G[c.g].n:''} · цена банка ${fmt(value(A.i))}</div></div><div style="text-align:right"><div class="hint">${A.lead===null?'старт':'ставка'}</div><div class="au-bid num">${fmt(A.lead===null?nb:A.bid)}</div><div class="hint">${A.lead===null?'ставок пока нет':'лидер: '+esc(S.ps[A.lead].name)}</div></div></div>
- <div class="au-ps">${ps}</div><div class="au-feed">${A.feed.slice(-3).reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div>
- ${me?`<p><b>${esc(q.name)}</b>, ваш ход. Шаг ставки ${fmt(auStep())}. У вас ${fmt(q.cash)}.</p><div class="acts"><button class="gold" id="auUp">Ставлю ${fmt(nb)}</button>${q.cash>=nb+40?`<button class="alt" id="auUp5">Сразу ${fmt(nb+40)}</button>`:''}<button class="alt" id="auNo">Пас</button></div>`:`<p class="hint">${NET.on&&!q.bot?'Ждём ставку: ':'Думает '}${esc(q.name)}...</p><div class="au-bar run" style="--t:.6s"></div>`}`;
- $('modal').hidden=false;if(me){$('auUp').onclick=()=>dispatch({t:'bid',amt:nb});if($('auUp5'))$('auUp5').onclick=()=>dispatch({t:'bid',amt:nb+40});$('auNo').onclick=()=>dispatch({t:'pass'})}}
-function debtUI(){if(debtSettle())return;const p=S.ps[S.debts[0]];
- if(NET.on&&p.id!==NET.me){saveGame();return}
- const rows=[];for(const[i,n]of Object.entries(p.sh))rows.push(`<div class="debt-row"><span>Акции ${esc(cells[i].n.replace('­',''))} (${n} шт.)</span><button class="alt" data-dsh="${i}">Продать +${fmt(n*S.price[i])}</button></div>`);
- for(const[i,o]of Object.entries(S.own)){if(o.o!==p.id)continue;const c=cells[i],nm=esc(c.n.replace('­',''));
-  if(o.br)rows.push(`<div class="debt-row"><span>${nm}: ${o.br===5?'штаб-квартира':o.br+' фил.'}</span><button class="alt" data-dbr="${i}">Закрыть филиал +${fmt(G[c.g].b/2)}</button></div>`);
-  else if(!o.m)rows.push(`<div class="debt-row"><span>${nm} <small style="color:var(--soft)">аренда ${fmt(rentOfSafe(+i))}</small></span><button class="gold" data-dmg="${i}">Заложить +${fmt(mgVal(+i))}</button></div>`)}
- $('mbody').innerHTML=`<h2>Не хватает денег</h2><p><b>${esc(p.name)}</b>, ваш долг <b class="num">${fmt(-p.cash)}</b>. Выберите сами, что продать или заложить.</p><p class="hint">Заложенная компания остаётся вашей, но не приносит аренду. Выкупить её можно позже за 55% цены. Филиалы банк покупает за полцены.</p><div class="dlist">${rows.join('')}</div><div class="acts" style="margin-top:12px"><button class="alt" id="dBust">Объявить банкротство</button></div>`;
- $('modal').hidden=false;
- $('mbody').querySelectorAll('[data-dsh]').forEach(b=>b.onclick=()=>dispatch({t:'dsh',i:+b.dataset.dsh}));
- $('mbody').querySelectorAll('[data-dbr]').forEach(b=>b.onclick=()=>dispatch({t:'dbr',i:+b.dataset.dbr}));
- $('mbody').querySelectorAll('[data-dmg]').forEach(b=>b.onclick=()=>dispatch({t:'dmg',i:+b.dataset.dmg}));
- $('dBust').onclick=()=>dispatch({t:'bankrupt'})}
-/* trades */
-function tradeUI(p,q,T){T=T||{a:[],b:[],ma:0,mb:0};// a: companies q gives? -> keep: a = partner's companies to receive, b = mine to give
- const myC=Object.keys(S.own).map(Number).filter(i=>S.own[i].o===p.id),thC=Object.keys(S.own).map(Number).filter(i=>S.own[i].o===q.id);
- const it=(i,owner,arr,key)=>{const ok=tradable(owner,i),c=cells[i];return`<label class="tr-it${ok?'':' dis'}"><input type="checkbox" data-k="${key}" value="${i}" ${arr.includes(i)?'checked':''} ${ok?'':'disabled'}><span class="dot" style="background:${G[c.g].c}"></span>${esc(c.n.replace('­',''))}${S.own[i].m?' (залог)':''}<small>${ok?fmt(coVal(i)):'филиалы'}</small></label>`};
- $('mbody').innerHTML=`<h2>Сделка с ${esc(q.name)}</h2><div class="tr-cols"><div class="tr-col"><h3>Вы отдаёте</h3>${myC.map(i=>it(i,p,T.b,'b')).join('')||'<p class="hint">Компаний нет</p>'}<div class="tr-money">Деньги: $<input type="number" min="0" step="10" id="trMb" value="${T.mb}"> тыс.</div></div>
- <div class="tr-col"><h3>Вы получаете</h3>${thC.map(i=>it(i,q,T.a,'a')).join('')||'<p class="hint">Компаний нет</p>'}<div class="tr-money">Деньги: $<input type="number" min="0" step="10" id="trMa" value="${T.ma}"> тыс.</div></div></div>
- <p class="tr-sum" id="trSum"></p><p class="hint" id="trRes" style="color:var(--gold)">${esc(T.msg||'')}</p><p class="trn">${tradeNote()}</p><div class="acts" style="margin-top:10px"><button class="gold" id="trGo" ${tradesLeft()?'':'disabled'}>Предложить</button><button class="alt" id="trX">Отмена</button></div><p class="hint">Компании из отрасли, где открыты филиалы, обменивать нельзя: сначала закройте филиалы.</p>`;
- $('modal').dataset.kind='';$('modal').hidden=false;
- const read=()=>{T.a=[...$('mbody').querySelectorAll('[data-k=a]:checked')].map(x=>+x.value);T.b=[...$('mbody').querySelectorAll('[data-k=b]:checked')].map(x=>+x.value);T.ma=Math.max(0,Math.round((+$('trMa').value||0)/10)*10);T.mb=Math.max(0,Math.round((+$('trMb').value||0)/10)*10);
-  const g=T.b.reduce((s,i)=>s+coVal(i),0)+T.mb,r=T.a.reduce((s,i)=>s+coVal(i),0)+T.ma;$('trSum').textContent='По ценам банка: отдаёте '+fmt(g)+', получаете '+fmt(r)+'.'};
- read();$('mbody').querySelectorAll('input').forEach(x=>x.oninput=read);
- $('trX').onclick=modalClose;
- $('trGo').onclick=()=>{read();if(!T.a.length&&!T.b.length&&!T.ma&&!T.mb)return;if(T.mb>p.cash){$('trRes').textContent='У вас нет '+fmt(T.mb)+' наличными.';return}if(T.ma>q.cash){$('trRes').textContent='У '+q.name+' только '+fmt(q.cash)+' наличными.';return}
-  const send={t:'trade',to:q.id,T:{a:T.a,b:T.b,ma:T.ma,mb:T.mb}};
-  if(NET.on&&!NET.host){dispatch(send);if(q.bot){NET.pend={q:q.id,T};$('trRes').textContent='Ждём ответа…';$('trGo').disabled=true}else $('modal').hidden=true;return}
-  const r=dispatch(send);
-  if(r&&(r.ok||r.pending&&NET.on))$('modal').hidden=true;else if(r&&r.msg){T.msg=r.msg;tradeUI(p,q,T)}}}
-function tradeAsk(p,q,T){if(NET.on&&q.id!==NET.me)return;const d=tradeDesc(T);
- $('mbody').innerHTML=`<h2>Предложение для ${esc(q.name)}</h2><p><b>${esc(p.name)}</b> предлагает сделку.</p><p>Вы получаете: <b>${esc(d.g)}</b></p><p>Вы отдаёте: <b>${esc(d.r)}</b></p><div class="acts" style="margin-top:12px"><button class="gold" id="taOk">Принять</button><button class="alt" id="taNo">Отказаться</button></div>`;
- $('modal').hidden=false;$('taOk').onclick=()=>dispatch({t:'tradeAns',ok:true});$('taNo').onclick=()=>dispatch({t:'tradeAns',ok:false})}
 function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.06);
  for(const i of OWN){S.prev[i]=S.price[i];const o=S.own[i];const d=tr[cells[i].g]+(Math.random()-.5)*.1+(o?o.br*.005:0)+(S.ipo[i]-S.price[i])/S.ipo[i]*.03;S.price[i]=Math.max(S.ipo[i]*.25,S.price[i]*(1+d))}}
 
@@ -620,9 +579,6 @@ function netModal(){if(!NET.on||!S)return;const m=$('modal'),me=NET.me,q=S.ps[me
  else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot&&!tapeMoving()&&!fxBusy()){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
  if(want){if(want!==NET.mkey||NET.hid!==want&&(m.hidden||$('mbody').firstChild!==NET.node)){NET.mkey=want;NET.hid='';m.dataset.kind=want;draw();NET.node=$('mbody').firstChild}}
  else if(NET.mkey){NET.mkey='';if(m.dataset.kind){m.dataset.kind='';m.hidden=true}}}
-/* чужой ход: кнопки видны, но неактивны */
-function tradeRow(p,q,me){const hide=q===(NET.on?S.ps[NET.me]:p)||q.out,can=me&&!hide&&q!==p&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length);
- return`<div class="trw${hide?' off':can?'':' dim'}"><button class="sb alt trb" data-trade="${q.id}" ${can&&tradesLeft()?'':'disabled'}>Предложить сделку</button><span class="trn">${can?tradeNote():'Осталось сделок: '+(me?tradesLeft():TRADE_LIMIT)}</span></div>`}
 /* вертикальный телефон с лентой: лист всегда одной высоты, от строки игроков до новостей */
 function dockFit(){const t=document.querySelector('.turn'),ps=$('psum');if(!t)return;
  if(!(tapeOn()&&TP.matches)){if(t.style.height)t.style.height=t.style.maxHeight='';return}

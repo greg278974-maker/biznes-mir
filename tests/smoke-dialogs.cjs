@@ -37,9 +37,21 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});const ctx
  await T(p,"S.phase='tele';S.turn=0;0");order.push(JSON.stringify(await T(p,"waiting()[0]")));
  await T(p,"S.phase='roll';0");order.push(JSON.stringify(await T(p,"waiting()")));
  ok(JSON.stringify(order)===JSON.stringify(['Вернуться к долгу'.replace('долгу','долгу'),'Вернуться к сделке','Вернуться к аукциону','Вернуться к предложению','""','null']),'waiting(): долг, сделка, аукцион, предложение, телепорт, ничего',order);
- /* предложение сделки: окно открывается */
- await T(p,"S.debts=[];S.phase='roll';S.trq=null;S.au=null;S.ps[0].cash=1000;S.turn=0;render();tradeUI(S.ps[0],S.ps[1]);0");await p.waitForTimeout(300);
- ok(await p.evaluate(()=>!document.getElementById('modal').hidden&&/сделк|Сделк/.test(document.getElementById('mbody').innerText)),'окно предложения сделки открылось');
+ /* сделка человека с ботом: принять (отдаёт компанию даром) и отклонить (просит компанию бота даром); предложение бота человеку: принять и отклонить */
+ const calm=()=>T(p,"clearTimeout(botAct.w);clearTimeout(botAct.end);botAct.end=0;S.debts=[];S.trq=null;S.au=null;S.again=false;S.dbl=0;S.trades=0;S.lastTr={};S.ps.forEach(q=>{q.cash=1500;q.out=false});S.own={1:{o:0,br:0},39:{o:1,br:0}};S.turn=0;S.phase='roll';S.msg='';render();0");
+ await calm();await T(p,"tradeUI(S.ps[0],S.ps[1]);0");await p.waitForTimeout(200);
+ ok(await p.evaluate(()=>!document.getElementById('modal').hidden&&/Сделка с/.test(document.getElementById('mbody').innerText)),'окно предложения сделки открылось');
+ await p.check('[data-k=b][value="1"]');await p.click('#trGo');await p.waitForTimeout(600);
+ ok(await T(p,'S.own[1].o')===1&&await p.evaluate(()=>document.getElementById('modal').hidden),'сделка человека с ботом принята, окно закрылось');
+ await calm();await T(p,"tradeUI(S.ps[0],S.ps[1]);0");await p.check('[data-k=a][value="39"]');await p.click('#trGo');await p.waitForTimeout(600);
+ ok(await T(p,'S.own[39].o')===1&&await T(p,'S.own[1].o')===0&&(await p.textContent('#trRes')).length>0,'сделка человека с ботом отклонена, показан отказ');
  await T(p,"modalClose();0");
+ for(const yes of [true,false]){await calm();await T(p,"S.turn=1;proposeTrade({to:0,T:{a:[1],b:[],ma:0,mb:0}});0");await p.waitForTimeout(400);
+  ok(await p.evaluate(()=>!!document.querySelector('#modal #taOk')),'предложение бота человеку показано ('+(yes?'принять':'отклонить')+')');
+  await p.click(yes?'#taOk':'#taNo');await p.waitForTimeout(500);ok(await T(p,'S.own[1].o')===(yes?1:0),'ответ человека '+(yes?'принят':'отклонён')+': владелец верный')}
+ /* аукцион человек против бота: ставка человека */
+ await calm();await T(p,"S.own={};S.ps[0].pos=1;S.phase='buy';S.offer=1;render();0");await p.click('#acts [data-a="skip"]');
+ let bid=false;for(let i=0;i<80&&await T(p,"S.phase==='auction'||!!S.au");i++){await p.waitForTimeout(200);if(await p.$('#auUp')){if(!bid){bid=true;await p.click('#auUp')}else await p.click('#auNo').catch(()=>{})}}
+ ok(bid&&await T(p,"S.phase!=='auction'&&!S.au"),'аукцион человек против бота: ставка сделана, аукцион завершён',bid);
  ok(errs.length===0,'консоль без ошибок',errs.slice(0,3));
  await b.close();s.close();console.log(bad?'SMOKE-DIALOGS НЕ ПРОЙДЕН: '+bad:'smoke-dialogs пройден');process.exit(bad?1:0)});
