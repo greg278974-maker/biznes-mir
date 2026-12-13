@@ -1,3 +1,4 @@
+import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
 import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
 import {PUB,ROTATE_EVERY,ROTATE_COUNT,ROTATE_PRICE_VAR,BENCH,PUB_CODE,POOL} from './data/companies.js';
 import {NEWS_T,NEWS_PCT,NEWS_KEEP,NEWS_OWNED,NEWS_START,NEWS_ROTATE_MS} from './data/news.js';
@@ -8,8 +9,6 @@ const PUBLIC_NAMES=true;
 const NETWORK_ENABLED=true;
 
 
-/* сколько предложений сделки игрок может отправить за свой ход */
-const TRADE_LIMIT=2;
 {
 let snd=true;try{snd=localStorage.getItem('bm-snd')!=='0'}catch(e){}
 let AC=null;function tone(f,d,t,v,dl){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;const st=AC.currentTime+(dl||0);g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(v||.08,st+.012);g.gain.exponentialRampToValueAtTime(.0001,st+d);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+d+.03)}catch(e){}}
@@ -21,7 +20,6 @@ const rentT=p=>{const b=Math.max(2,Math.round(p*(0.06+p/8000)));return[b,b*5,b*1
 const cells=D.map((d,i)=>{const[rn,pn,rv]=String(d[1]).split('|');const c={i,t:d[0],n:rn,rn,pn:pn||rn,rv:rv||'',rn0:rn,pn0:pn||rn,rv0:rv||''};if(c.t==='p'){c.g=d[2];c.cost=d[3];c.rent=rentT(d[3])}if(c.t==='tr'){c.g='tr';c.cost=200}if(c.t==='ut'){c.g='ut';c.cost=150}if(c.t==='tax')c.amt=d[2];return c});
 if(PUBLIC_NAMES)cells.forEach(c=>{if(!c.g)return;const n=PUB[c.rn][0];c.n=c.rn=c.pn=c.rn0=c.pn0=n;c.rv=c.rv0=''});
 const OWN=cells.filter(c=>c.g).map(c=>c.i);
-const PC=['#e63946','#1d7bd8','#2fbf71','#f5a300'];
 
 
 if(PUBLIC_NAMES)for(const g in BENCH)BENCH[g]=BENCH[g].map(([rn])=>[PUB[rn][0],PUB[rn][0]]);
@@ -110,11 +108,8 @@ function lanePos(i){if(i<12)return'14/'+(14-i);if(i<24)return(26-i)+'/2';if(i<36
 function side(i){if(i%12===0)return'corner';if(i<12)return'b';if(i<24)return'l';if(i<36)return't';return'r'}
 
 /* ===== косметика: каталог (условие открытия и цена пригодятся для наград) и выбор ===== */
-const TOKEN_H={t:[143,168,193,162,166,158,226,162],p:[261,270,245,241,253,258]};
-const CAT=['Портфель','Монеты','Ракета','Кубок','Шестерёнка','Сейф','Ключ','Весы','Строитель','Повар','Пилот','Курьер','Инженер','Бизнес-леди'].map((name,k)=>({id:k<8?'t'+(k+1):'p'+(k-7),type:'token',name,unlock:'free',price:null,premium:k>7}));
+const isFace=n=>FACES.includes(n);
 CAT.push({id:'classic',type:'dice',name:'Классические кубики',unlock:'free',price:null});
-const FIG_W=[234,225,242,225,237,228,225,224,236,227,256,222];
-const FACES=[1,2,3,4,5,6,7,8,9,10,11,12],isFace=n=>FACES.includes(n);
 CAT.push(...FACES.map(n=>({id:'a'+n,type:'avatar',name:'Аватар '+n,unlock:'free',price:null})));
 /* у старых сохранений и снимков поля avatar нет: назначаем по порядку игроков, без повторов */
 const avatarNo=q=>isFace(q.avatar)?q.avatar:q.id%12+1;
@@ -127,7 +122,6 @@ function piece(q){const n=avatarNo(q),key='figures/g'+n;if(!MQ.matches&&!BAD[key
  const t=tokenOf(q);return{html:tokPic(t,q.col,initial(q)),ratio:BAD['tokens/'+t]?1:tokH(t)/126}}
 function pickFace(now,taken,done){const box=$('pickov');box.innerHTML='<div class="dlg faces" role="dialog"><h2>Ваш аватар</h2><p class="hint">Фигурка на поле меняется вместе с аватаром.</p><div class="fgrid">'+FACES.map(n=>'<button type="button" class="alt'+(n===now?' on':'')+'" data-face="'+n+'" aria-label="Аватар '+n+'"'+(taken.includes(n)?' disabled':'')+'>'+facePic(n)+(BAD['figures/g'+n]?'':sprite('figures','g'+n,FIG_W[n-1],512).replace('<img','<img class="fig"'))+'</button>').join('')+'</div><button type="button" class="alt" data-x="1">Закрыть</button></div>';
  box.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==box)return;box.hidden=true;if(b&&b.dataset.face)done(+b.dataset.face)};box.hidden=false}
-const THEMES=[['night','Ночь'],['day','День'],['bright','Яркая'],['maket','Макет']];
 CAT.push(...THEMES.map(([id,name])=>({id,type:'theme',name,unlock:'free',price:null})));
 const themeNow=()=>{const t=document.documentElement.dataset.bm;return THEMES.some(x=>x[0]===t)?t:'night'};
 const TOKENS=CAT.filter(c=>c.type==='token').map(c=>c.id),isTok=t=>TOKENS.includes(t);
@@ -313,12 +307,10 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b
  if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
  const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
  pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
-const TITLES=[[0,'Стартапер'],[5000,'Бизнесмен'],[15000,'Магнат'],[40000,'Олигарх'],[100000,'Мультимиллионер'],[1000000,'Миллиардер']];
 function titleOf(t){let r=TITLES[0][1];for(const[x,n]of TITLES)if(t>=x)r=n;return r}
 function nextTitle(t){return TITLES.find(([x])=>x>t)}
 /* номер титула по накопленной сумме; он же номер рамки assets/frames/fN.webp */
 const titleIdx=t=>TITLES.reduce((n,[x],k)=>t>=x?k:n,0);
-const TITLE_TO=['','Бизнесмена','Магната','Олигарха','Мультимиллионера','Миллиардера'];
 const fameOf=n=>fameLoad()[fkey(n)]||{name:n,total:0,wins:0,games:0};
 /* у ботов титулов нет */
 const titleNo=q=>q.bot?-1:Number.isInteger(q.title)&&q.title>=0&&q.title<TITLES.length?q.title:titleIdx(fameOf(q.name).total);
@@ -350,7 +342,6 @@ function startGame(ps,rounds,real){cells.forEach(c=>{c.fresh=false;c.rn=c.rn0;c.
  const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].b.cost/10});
  S={ps,blk:{},hot:{},surge:0,own:{},price,ipo,prev,turn:0,round:1,limit:rounds,phase:'roll',dice:[1,1],again:false,dbl:0,offer:null,log:[],msg:'Бросайте кубики'};
  $('setup').hidden=true;buildBoard();AN();log('Игра началась. У каждого '+fmt(1500)+'.');for(let k=0;k<NEWS_START;k++)newsAdd();startTurn()}
-const BOT_NAMES=['Бот Роза','Бот Вера','Бот Дана','Бот Алия','Бот Арман'];
 $('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,($('nm'+k).value.trim()||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
  giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real')};
@@ -398,7 +389,7 @@ function brCount(p){return Object.values(S.own).filter(o=>o.o===p.id).reduce((s,
 function groupOwned(p,g){return cells.filter(c=>c.g===g).every(c=>S.own[c.i]&&S.own[c.i].o===p.id)}
 function factor(i){return Math.min(2.5,Math.max(.5,S.price[i]/S.ipo[i]))}
 /* аренда сервисов по числу компаний у владельца, множитель кубиков у инфраструктуры, поправка на курс */
-const TR_RENT=n=>25*2**(n-1),UT_X=[0,4,7,12];
+const TR_RENT=n=>25*2**(n-1);
 const priced=(i,r)=>Math.max(1,money(r*factor(i)));
 function rentOf(i,roll){const c=cells[i],o=S.own[i],ow=S.ps[o.o];let r;if(o.m)return 0;
  if(c.t==='p'){r=c.rent[o.br];if(o.br===0&&groupOwned(ow,c.g))r*=2}
