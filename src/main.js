@@ -1,3 +1,4 @@
+import {EV,CASES,richest,audit,teleAhead,teleTargets,teleRandom,teleport,moveTo,land,roll,step} from './rules/land.js';
 import {buy,take,answer} from './rules/buy.js';
 import {auStep,auMax,startAuction,auNextStep,auRaise,auPass,auEnd} from './rules/auction.js';
 import {afterLand,nextTurn,startTurn} from './rules/turn.js';
@@ -28,40 +29,10 @@ const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square'
 
 
 
-const EV=[[EV_TEXT[0],p=>rotate()],[EV_TEXT[1],p=>rotate()],[EV_TEXT[2],p=>alive().forEach(q=>gain(q,100))],
-[EV_TEXT[3],p=>alive().forEach(q=>pay(q,Math.round(q.cash*.1)))],
-[EV_TEXT[4],p=>{S.surge=S.round}],
-[EV_TEXT[5],p=>{const r=richest();const list=OWN.filter(i=>S.own[i]&&S.own[i].o===r.id&&!S.own[i].br).sort((a,b)=>cells[a].cost-cells[b].cost);if(list.length){const i=list[0];r.cash+=money(value(i)/2);delete S.own[i];log(r.name+' лишается '+cells[i].n+' и получает половину цены')}else log('У самого богатого нечего забирать')}],
-[EV_TEXT[6],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g10'||c.g==='g9')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,150)})],
-[EV_TEXT[7],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g5')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,100)})],
-[EV_TEXT[8],p=>alive().forEach(q=>giveCard(q))],
-[EV_TEXT[9],(p,i)=>{S.blk[i]=S.round}],
-[EV_TEXT[10],(p,i)=>{S.hot[i]=S.round}],
-[EV_TEXT[11],(p,i)=>{const o=S.own[i];if(o)pay(S.ps[o.o],100)}],
-[EV_TEXT[12],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],150)}],
-[EV_TEXT[13],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],100)}]];
-
-const CASES=[[CASES_TEXT[0],p=>gain(p,150)],[CASES_TEXT[1],p=>pay(p,100)],
-[CASES_TEXT[2],p=>moveTo(p,47)],[CASES_TEXT[3],p=>{S.tele=teleAhead(p);S.phase='tele'}],
-[CASES_TEXT[4],p=>pay(p,30*brCount(p))],[CASES_TEXT[5],p=>alive().forEach(q=>{if(q!==p)pay(q,30,p)})],
-[CASES_TEXT[6],p=>giveCard(p)],[CASES_TEXT[7],p=>{mvAdd(p,p.pos,(p.pos+45)%48,'back');p.pos=(p.pos+45)%48;land(p)}],
-[CASES_TEXT[8],p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,100);log('Отрасль не собрана, вместо филиала +'+M(100))}}],
-[CASES_TEXT[9],p=>moveTo(p,0)],[CASES_TEXT[10],p=>moveTo(p,44)],[CASES_TEXT[11],p=>moveTo(p,46)],[CASES_TEXT[12],p=>moveTo(p,40)]];
-function richest(){return alive().slice().sort((a,b)=>worth(b)-worth(a))[0]}
-function audit(p,t){const f=Math.max(20,Math.round(t.cash*.15));log(p.name+' сообщает в налоговую про '+t.name+': штраф '+fmt(f));pay(t,f)}
-const teleAhead=p=>Array.from({length:12},(_,k)=>(p.pos+k+1)%48);
-function teleTargets(p){return S.tele||teleAhead(p)}
-/* Мальдивы: 12 случайных клеток всего поля, из них не меньше трёх свободных компаний. Считается только у ведущего */
-function teleRandom(p){const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
- const all=cells.map(c=>c.i).filter(i=>cells[i].t!=='park'&&i!==p.pos),free=mix(all.filter(i=>cells[i].g&&!S.own[i])).slice(0,3);
- return free.concat(mix(all.filter(i=>!free.includes(i))).slice(0,12-free.length)).sort((a,b)=>(a-p.pos+48)%48-(b-p.pos+48)%48)}
-function teleport(p,i){if(!teleTargets(p).includes(i))return false;if(i<p.pos)passStart(p);mvAdd(p,p.pos,i,'fly');p.pos=i;log(p.name+' перемещается на '+cells[i].n);S.phase='end';land(p);if(!['buy','take','tele','audit','auction'].includes(S.phase))afterLand()}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let tab='my',busy=false;
-cells.forEach(c=>{if(!c.g)return;c.b={n:c.n,rn:c.rn,pn:c.pn,rv:c.rv,cost:c.cost,rent:c.rent};
- for(const k of['n','rv','cost','rent'])Object.defineProperty(c,k,{enumerable:true,get:()=>cellInfo(c.i)[k],set:v=>{c.b[k]=v}})});
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
 const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
@@ -335,22 +306,8 @@ document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&
 {let n=0,t=0;document.addEventListener('click',e=>{if(!e.target.closest('.mid h1'))return;const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;devPanel()}})}
 if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
-function moveTo(p,t){if(t<p.pos)passStart(p);mvAdd(p,p.pos,t,'fly');p.pos=t;land(p)}
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
-function land(p){const i=p.pos,c=cells[i];{const a=AN();if(a)a.land[i]++}
- if(c.g){const o=S.own[i];const cost=value(i);
-  if(!o){if(p.cash>=cost||!p.bot){S.phase='buy';S.offer=i;log(p.name+' на клетке '+c.n.replace('­','')+'. Купить за '+fmt(cost)+'?')}else{log(p.name+': не хватает денег на '+c.n.replace('­',''));startAuction(i)}}
-  else if(o.o!==p.id){const ow=S.ps[o.o];let r=rentOf(i,S.dice[0]+S.dice[1]);if(ow.x2)r*=2;if(S.surge===S.round)r*=2;if(S.hot&&S.hot[i]===S.round)r*=3;if(S.blk&&S.blk[i]===S.round){r=0;log('Аренда за '+c.n+' не платится: скандал в компании')}if(p.shield){p.shield=false;log(p.name+': юрист отбил аренду '+fmt(r)+' за '+c.n.replace('­',''))}else if(r>0){log(p.name+' платит '+ow.name+' аренду '+fmt(r)+' за '+c.n.replace('­','')+(ow.x2?' (двойная)':''));pay(p,r,ow);{const a=AN();if(a){a.st[p.id].rentPaid+=r;a.st[ow.id].rentGot+=r;a.rentCell[i]+=r}}}
-   const tk=money(value(i)*1.5);if(!p.out&&S.own[i]&&S.own[i].br===0&&S.own[i].o!==p.id&&p.cash>=tk){S.phase='take';S.offer=i;S.tk=tk}}
-  else log(p.name+' на своей клетке '+c.n.replace('­',''));return}
- if(c.t==='tax'){log(p.name+': '+c.n+' '+fmt(c.amt));{const a=AN();if(a)a.st[p.id].tax+=c.amt}pay(p,c.amt)}
- else if(c.t==='news'){const n=EV[Math.floor(Math.random()*EV.length)];let t=n[0],ci=null;if(t.includes('@CO')){const owned=OWN.filter(i=>S.own[i]&&cells[i].t==='p');const pool=owned.length?owned:OWN.filter(i=>cells[i].t==='p');ci=pool[Math.floor(Math.random()*pool.length)];t=t.replace('@CO',cells[ci].n)}log('Новости: '+t);{const a=AN();if(a){const key=n[0].slice(0,40);a.ev[key]=(a.ev[key]||0)+1}}n[1](p,ci);newsAdd()}
- else if(c.t==='case'){const k=CASES[Math.floor(Math.random()*CASES.length)];log(p.name+': '+k[0].replace(/@(\d+)/,(m,x)=>cells[+x].n));k[1](p)}
- else if(c.t==='gojail'){S.phase='audit';log(p.name+' может сообщить в налоговую на соперника')}
- else if(c.t==='jail'){const r=richest();const f=Math.round(r.cash*.1);log('Налоговая проверка у самого богатого: '+r.name+' платит '+fmt(f));pay(r,f)}
- else if(c.t==='park'){S.tele=teleRandom(p);S.phase='tele';log(p.name+' на Мальдивах: можно переместиться на одну из 12 случайных клеток')}
- else log(p.name+': '+c.n)}
 let rolling=false;const DROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]},dang=[[0,0,0],[0,0,0]];
 const dRot=a=>'rotateX('+a[0]+'deg) rotateY('+a[1]+'deg) rotateZ('+a[2]+'deg)';
 function cubeHTML(){return '<div class="cube"><b></b><b></b><b></b>'+[1,2,3,4,5,6].map(v=>`<div class="f f${v}">${[...Array(9)].map((_,j)=>`<span class="${PIPS[v].includes(j)?'on':''}"></span>`).join('')}</div>`).join('')+'</div>'}
@@ -365,11 +322,6 @@ function throwDice(one,a,b,done){rolling=true;if(NET.on&&!NET.host)SFX.dice();co
  ks.forEach(k=>{const e=$('d'+k);e.classList.remove('throw');void e.offsetWidth;if(!ms)return setDie(k,k?b:a);e.classList.add('throw');setDie(k,k?b:a,[2+Math.floor(Math.random()*2),2+Math.floor(Math.random()*3)])});
  setTimeout(()=>SFX.land(),ms?ms*.55:20);
  setTimeout(()=>{ks.forEach(k=>$('d'+k).classList.remove('throw'));rolling=false;if(!one&&a===b){SFX.dbl();if(ms){burst('ДУБЛЬ!');const box=$('dice');box.classList.add('dblg');setTimeout(()=>box.classList.remove('dblg'),900)}}done()},ms?ms+20:60)}
-function roll(one,fa,fb){const p=cur();const a=fa||rnd(6),b=one?0:(fb||rnd(6));S.dice=[a,b];const dbl=!one&&a===b;if(dbl){const z=AN();if(z)z.st[p.id].dbl++}if(one)log(p.name+' бросает один кубик');
- if(p.jail){if(dbl){p.jail=0;log(p.name+' выбросил дубль и выходит с проверки');S.again=false;step(p,a+b)}
-  else{p.jt++;if(p.jt>=3){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50);S.again=false;step(p,a+b)}else{log(p.name+' остаётся на проверке ('+a+'+'+b+')');S.again=false;S.phase='end'}}return}
- S.dbl=dbl?S.dbl+1:0;S.again=dbl;if(S.dbl===3){log('Третий дубль подряд: '+p.name+' слишком везёт, это подозрительно!');toJail(p);S.dbl=0;S.again=false;S.phase='end';return}step(p,a+b)}
-function step(p,n){const o=p.pos;p.pos=(p.pos+n)%48;mvAdd(p,o,p.pos,'walk');if(p.pos<o)passStart(p);land(p);if(!['buy','take','tele','audit','auction'].includes(S.phase))afterLand()}
 function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
  $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
  $('modal').hidden=false;$('offOk').onclick=()=>dispatch({t:'offer',ok:true});$('offNo').onclick=()=>dispatch({t:'offer',ok:false})}

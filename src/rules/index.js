@@ -7,3 +7,4 @@ export * from './rotation.js';
 export * from './turn.js';
 export * from './auction.js';
 export * from './buy.js';
+export * from './land.js';

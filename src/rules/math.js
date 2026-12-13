@@ -30,3 +30,6 @@ export function nextTitle(t){return TITLES.find(([x])=>x>t)}
 export const titleIdx=t=>TITLES.reduce((n,[x],k)=>t>=x?k:n,0);
 export const stageOf=total=>{const n=titleIdx(total),next=TITLES[n+1];if(!next)return 3;const k=(total-TITLES[n][0])/(next[0]-TITLES[n][0]);return k<1/3?1:k<2/3?2:3};
 export function coVal(i){return S.own[i]&&S.own[i].m?money(value(i)/2):value(i)}
+/* у каждой компании: исходные данные в c.b, а n, rv, cost, rent читаются через cellInfo (с учётом смены состава в S.rot) */
+cells.forEach(c=>{if(!c.g)return;c.b={n:c.n,rn:c.rn,pn:c.pn,rv:c.rv,cost:c.cost,rent:c.rent};
+ for(const k of['n','rv','cost','rent'])Object.defineProperty(c,k,{enumerable:true,get:()=>cellInfo(c.i)[k],set:v=>{c.b[k]=v}})});
