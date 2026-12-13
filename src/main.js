@@ -1,3 +1,4 @@
+import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
 import {PUB,ROTATE_EVERY,ROTATE_COUNT,ROTATE_PRICE_VAR,BENCH,PUB_CODE,POOL} from './data/companies.js';
 import {NEWS_T,NEWS_PCT,NEWS_KEEP,NEWS_OWNED,NEWS_START,NEWS_ROTATE_MS} from './data/news.js';
 import {G,D} from './data/board.js';
@@ -55,29 +56,32 @@ function rotate(){const free=g=>cells.filter(c=>c.g===g).slice(0,-1).filter(c=>!
  const gs=Object.keys(BENCH).filter(g=>free(g).length&&next(g));if(!gs.length){log('Смена состава: все компании уже заняты, состав прежний');return}
  const g=gs[Math.floor(Math.random()*gs.length)],c=free(g)[0],[rn,pn]=next(g),name=c.b.n===c.b.rn?rn:pn,old=c.n;
  rotSet(c.i,{n:name,code:PUBLIC_NAMES&&PUB_CODE[name]||'',cost:c.cost,rent:c.rent});log('Смена состава: '+name+' выходит на поле вместо '+old+' (отрасль «'+G[g].n+'»)')}
-const M=n=>'$'+(n*1000).toLocaleString('ru-RU');
-const EV=[['Смена состава на рынке',p=>rotate()],['Смена состава на рынке',p=>rotate()],['Экономический бум: все получают '+M(100),p=>alive().forEach(q=>gain(q,100))],
-['Кризис: каждый теряет 10% наличных',p=>alive().forEach(q=>pay(q,Math.round(q.cash*.1)))],
-['Ажиотаж на рынке: до конца круга вся аренда двойная',p=>{S.surge=S.round}],
-['Антимонопольная служба: самый богатый продаёт банку свою самую дешёвую компанию без филиалов',p=>{const r=richest();const list=OWN.filter(i=>S.own[i]&&S.own[i].o===r.id&&!S.own[i].br).sort((a,b)=>cells[a].cost-cells[b].cost);if(list.length){const i=list[0];r.cash+=money(value(i)/2);delete S.own[i];log(r.name+' лишается '+cells[i].n+' и получает половину цены')}else log('У самого богатого нечего забирать')}],
-['ИИ-бум: владельцы ИИ и бигтеха получают по '+M(150),p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g10'||c.g==='g9')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,150)})],
-['Вирусный тренд: владельцы соцсетей и стриминга получают по '+M(100),p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g5')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,100)})],
-['Слияние рынков: каждый игрок получает приём',p=>alive().forEach(q=>giveCard(q))],
-['@CO: скандал в совете директоров, гендиректора отстранили. До конца круга аренда за компанию не платится',(p,i)=>{S.blk[i]=S.round}],
-['@CO выпускает хит-продукт: до конца круга аренда за компанию тройная',(p,i)=>{S.hot[i]=S.round}],
-['Утечка данных в @CO: владелец платит штраф '+M(100),(p,i)=>{const o=S.own[i];if(o)pay(S.ps[o.o],100)}],
-['@CO поглощает модный стартап: владелец получает '+M(150),(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],150)}],
-['Гендиректор @CO вернулся после скандала: акционеры ликуют, владелец получает '+M(100),(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],100)}]];
-const CARDS={x2:['Двойная аренда','До начала вашего следующего хода все платят вам вдвое больше.'],frz:['Заморозка','Выбранный соперник пропустит свой следующий ход.'],law:['Юрист','Следующую аренду вы не платите.']};
+
+
+
+
+const EV=[[EV_TEXT[0],p=>rotate()],[EV_TEXT[1],p=>rotate()],[EV_TEXT[2],p=>alive().forEach(q=>gain(q,100))],
+[EV_TEXT[3],p=>alive().forEach(q=>pay(q,Math.round(q.cash*.1)))],
+[EV_TEXT[4],p=>{S.surge=S.round}],
+[EV_TEXT[5],p=>{const r=richest();const list=OWN.filter(i=>S.own[i]&&S.own[i].o===r.id&&!S.own[i].br).sort((a,b)=>cells[a].cost-cells[b].cost);if(list.length){const i=list[0];r.cash+=money(value(i)/2);delete S.own[i];log(r.name+' лишается '+cells[i].n+' и получает половину цены')}else log('У самого богатого нечего забирать')}],
+[EV_TEXT[6],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g10'||c.g==='g9')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,150)})],
+[EV_TEXT[7],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g5')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,100)})],
+[EV_TEXT[8],p=>alive().forEach(q=>giveCard(q))],
+[EV_TEXT[9],(p,i)=>{S.blk[i]=S.round}],
+[EV_TEXT[10],(p,i)=>{S.hot[i]=S.round}],
+[EV_TEXT[11],(p,i)=>{const o=S.own[i];if(o)pay(S.ps[o.o],100)}],
+[EV_TEXT[12],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],150)}],
+[EV_TEXT[13],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],100)}]];
 function giveCard(p){if(p.cards.length>=3)return;const k=Object.keys(CARDS)[Math.floor(Math.random()*3)];p.cards.push(k);log(p.name+' получает приём «'+CARDS[k][0]+'»')}
 function cardCost(p){return Math.max(20,Math.round(p.cash*.1))}
 function useCard(p,k,target){const j=p.cards.indexOf(k);if(j<0)return;const cc=cardCost(p);if(p.cash<cc){log(p.name+': не хватает денег на приём');return}p.cash-=cc;{const a=AN();if(a)a.st[p.id].cards++}SFX.card();log(p.name+' платит '+fmt(cc)+' за приём');p.cards.splice(j,1);if(k==='x2'){p.x2=true;log(p.name+' включает «Двойную аренду»')}if(k==='law'){p.shield=true;log(p.name+' нанимает юриста: следующая аренда бесплатно')}if(k==='frz'){const t=S.ps[target];t.frozen=true;log(p.name+' замораживает '+t.name+': тот пропустит ход')}PICK=null}
-const CASES=[['Венчурные инвестиции: +'+M(150),p=>gain(p,150)],['Штраф регулятора: −'+M(100),p=>pay(p,100)],
-['Деловая встреча в @47',p=>moveTo(p,47)],['Срочный перелёт: можно переместиться на любую из 12 клеток впереди',p=>{S.tele=teleAhead(p);S.phase='tele'}],
-['Хакерская атака: '+M(30)+' за каждый филиал',p=>pay(p,30*brCount(p))],['Краудфандинг: каждый игрок платит вам '+M(30),p=>alive().forEach(q=>{if(q!==p)pay(q,30,p)})],
-['Инвестор дарит новый приём',p=>giveCard(p)],['Отступите на 3 клетки назад',p=>{mvAdd(p,p.pos,(p.pos+45)%48,'back');p.pos=(p.pos+45)%48;land(p)}],
-['Бесплатный филиал',p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,100);log('Отрасль не собрана, вместо филиала +'+M(100))}}],
-['Вернитесь на Старт',p=>moveTo(p,0)],['Презентация в @44',p=>moveTo(p,44)],['Конференция в @46',p=>moveTo(p,46)],['Переговоры в @40',p=>moveTo(p,40)]];
+
+const CASES=[[CASES_TEXT[0],p=>gain(p,150)],[CASES_TEXT[1],p=>pay(p,100)],
+[CASES_TEXT[2],p=>moveTo(p,47)],[CASES_TEXT[3],p=>{S.tele=teleAhead(p);S.phase='tele'}],
+[CASES_TEXT[4],p=>pay(p,30*brCount(p))],[CASES_TEXT[5],p=>alive().forEach(q=>{if(q!==p)pay(q,30,p)})],
+[CASES_TEXT[6],p=>giveCard(p)],[CASES_TEXT[7],p=>{mvAdd(p,p.pos,(p.pos+45)%48,'back');p.pos=(p.pos+45)%48;land(p)}],
+[CASES_TEXT[8],p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,100);log('Отрасль не собрана, вместо филиала +'+M(100))}}],
+[CASES_TEXT[9],p=>moveTo(p,0)],[CASES_TEXT[10],p=>moveTo(p,44)],[CASES_TEXT[11],p=>moveTo(p,46)],[CASES_TEXT[12],p=>moveTo(p,40)]];
 function richest(){return alive().slice().sort((a,b)=>worth(b)-worth(a))[0]}
 function audit(p,t){const f=Math.max(20,Math.round(t.cash*.15));log(p.name+' сообщает в налоговую про '+t.name+': штраф '+fmt(f));pay(t,f)}
 const teleAhead=p=>Array.from({length:12},(_,k)=>(p.pos+k+1)%48);
