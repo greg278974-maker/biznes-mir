@@ -24,6 +24,7 @@ export const hooks = {
   botJudge(b, from, T) { throw new Error('боты не подключены: installBots()'); }, // ответ бота на сделку (bots/)
   botTakeAnswer(ow, i) { throw new Error('боты не подключены: installBots()'); }, // ответ бота-владельца на перекупку (bots/)
   botRaise(p, amt) { throw new Error('боты не подключены: installBots()'); },     // бот сам добирает деньги: акции, залог, филиалы (bots/)
+  tapeStop() {},                 // остановить перелёт фишки на ленте (интерфейс)
   debtUI() {},                  // окно долга (человек не может заплатить)
   clearPick() {},               // сбросить выбранный приём (ждёт цель)
 };
