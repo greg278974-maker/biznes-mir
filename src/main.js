@@ -1,3 +1,4 @@
+import {buy,take,answer} from './rules/buy.js';
 import {auStep,auMax,startAuction,auNextStep,auRaise,auPass,auEnd} from './rules/auction.js';
 import {afterLand,nextTurn,startTurn} from './rules/turn.js';
 import {rotName,rotSet,rotUsed,rotPool,rotAllowed,rotReplace,rotateRound,rotate,newsEff,newsAdd,applyNews} from './rules/rotation.js';
@@ -64,7 +65,7 @@ cells.forEach(c=>{if(!c.g)return;c.b={n:c.n,rn:c.rn,pn:c.pn,rv:c.rv,cost:c.cost,
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
 const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
-let PICK=null;Object.assign(hooks,{net:NET,auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+let PICK=null;Object.assign(hooks,{net:NET,askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 function cellPos(i){if(i===0)return'14/14/16/16';if(i===12)return'14/1/16/3';if(i===24)return'1/1/3/3';if(i===36)return'1/14/3/16';if(i<12)return(15)+'/'+(14-i);if(i<24)return(26-i)+'/1';if(i<36)return'1/'+(i-22);return(i-34)+'/15'}
 function lanePos(i){if(i<12)return'14/'+(14-i);if(i<24)return(26-i)+'/2';if(i<36)return'2/'+(i-22);return(i-34)+'/14'}
@@ -369,13 +370,6 @@ function roll(one,fa,fb){const p=cur();const a=fa||rnd(6),b=one?0:(fb||rnd(6));S
   else{p.jt++;if(p.jt>=3){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50);S.again=false;step(p,a+b)}else{log(p.name+' остаётся на проверке ('+a+'+'+b+')');S.again=false;S.phase='end'}}return}
  S.dbl=dbl?S.dbl+1:0;S.again=dbl;if(S.dbl===3){log('Третий дубль подряд: '+p.name+' слишком везёт, это подозрительно!');toJail(p);S.dbl=0;S.again=false;S.phase='end';return}step(p,a+b)}
 function step(p,n){const o=p.pos;p.pos=(p.pos+n)%48;mvAdd(p,o,p.pos,'walk');if(p.pos<o)passStart(p);land(p);if(!['buy','take','tele','audit','auction'].includes(S.phase))afterLand()}
-function buy(yes){const p=cur(),i=S.offer;if(yes&&p.cash<value(i))return;if(yes){SFX.buy();const cost=value(i);p.cash-=cost;S.own[i]={o:p.id,br:0};{const a=AN();if(a){a.st[p.id].bought++;a.st[p.id].boughtSum+=cost;a.buys.push([S.round,p.id,i,cost,'b'])}}log(p.name+' покупает '+cells[i].n.replace('­','')+' за '+fmt(cost))}else{{const a=AN();if(a)a.st[p.id].refuse++}log(p.name+' отказывается от покупки');if(startAuction(i))return}afterLand()}
-function take(yes){const p=cur(),i=S.offer;if(!yes)return afterLand();const ow=S.ps[S.own[i].o];log(p.name+' предлагает '+ow.name+' продать '+cells[i].n.replace('­','')+' за '+fmt(S.tk));
- if(ow.bot){const c=cells[i];const others=cells.filter(x=>x.g===c.g&&x.i!==i);const keeps=others.length&&others.every(x=>S.own[x.i]&&S.own[x.i].o===ow.id);answer(!keeps&&(ow.cash<200||Math.random()<.55))}
- else{S.phase='offer';render();askOwner()}}
-function answer(ok){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],waited=S.phase==='offer';$('modal').hidden=true;
- if(ok){pay(p,S.tk,ow,true);S.own[i].o=p.id;{const a=AN();if(a){a.st[p.id].take++;a.st[p.id].takeSum+=S.tk;a.st[ow.id].sold++;a.st[ow.id].soldSum+=S.tk;a.buys.push([S.round,p.id,i,S.tk,'t'])}}if(!p.bot)SFX.deal();else if(!ow.bot)SFX.coin();log(ow.name+' соглашается: '+cells[i].n.replace('­','')+' переходит к '+p.name+' за '+fmt(S.tk))}else log(ow.name+' отказывается продавать '+cells[i].n.replace('­',''));
- afterLand();render();if(p.bot&&waited)setTimeout(botAct,750)}
 function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
  $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
  $('modal').hidden=false;$('offOk').onclick=()=>dispatch({t:'offer',ok:true});$('offNo').onclick=()=>dispatch({t:'offer',ok:false})}
