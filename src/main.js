@@ -24,12 +24,13 @@ import {CORNER} from './data/corner.js';
 import {animMode,fxProbe} from './ui/anim.js';
 import {cellPos,lanePos,side} from './ui/board.js';
 import {titleNo,stageNo,frameId,ava,emblem,leagueLine,drawFame,titleBar} from './ui/fame.js';
+import {infoBox,askOwner,waiting,modalClose,teleClose,teleUI,teleSync,modalInfo,ask,gameBox} from './ui/dialogs.js';
 import {anRec,anArchive,anon,anSend,devPanel} from './ui/analytics.js';
 import {DROT,dRot,cubeHTML,setDie,burst,spin,throwDice} from './ui/dice.js';
 import {bldBox,bldDraw,bldBuild,bldGone,bldFinish,lift} from './ui/buildings.js';
 import {FX_WAIT,fxWait,fxBusy,cellName,fxCollect,fxRun,fxSkip,fxStop,fxReveal,fxTokens,fxMove,fxEffects,fxMoney,fxBust,fxHit,fxBox,fxRow,fxCaption} from './ui/fx.js';
 import {$,esc} from './ui/dom.js';
-import {MQ,TP,TL,LS,STILL,myTurn,viewer} from './ui/common.js';
+import {MQ,TP,TL,LS,STILL,myTurn,viewer,rentOfSafe} from './ui/common.js';
 import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,pickToken,pickFace,drawSlots,drawOpts,autoOn} from './ui/cosmetics.js';
 import {PUBLIC_NAMES} from './data/flags.js';
 import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
@@ -54,12 +55,11 @@ const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square'
 
 
 let tab='my',busy=false;
-installBots();let PICK=null;Object.assign(hooks,{netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+installBots();let PICK=null;Object.assign(hooks,{dispatch:a=>dispatch(a),netModal:()=>netModal(),tapeMoving:()=>tapeMoving(),netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 
 /* setup */
 /* окно со справкой поверх всего: правила, зал славы, приёмы */
-function infoBox(html){const box=$('pickov');box.innerHTML='<div class="dlg" role="dialog">'+html+'<button type="button" class="alt" data-x="1" style="width:100%;margin-top:10px">Закрыть</button></div>';box.onclick=e=>{if(e.target===box||e.target.closest('[data-x]'))box.hidden=true};box.hidden=false}
 $('rulesBtn').onclick=()=>infoBox('<h2>Правила</h2><p class="rtext">'+$('rules').innerHTML+'</p>');
 $('fameBtn').onclick=()=>infoBox($('fame').innerHTML);
 if(PUBLIC_NAMES){document.body.classList.add('pub');const row=$('names').closest('.row');row.nextElementSibling.nextElementSibling.remove();row.style.display='none'}
@@ -89,19 +89,6 @@ if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
-function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
- $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
- $('modal').hidden=false;$('offOk').onclick=()=>dispatch({t:'offer',ok:true});$('offNo').onclick=()=>dispatch({t:'offer',ok:false})}
-/* окно, ответа в котором ждёт игра (на этом устройстве): определяется по состоянию, а не по тому, что нарисовано */
-function waiting(){if(!S||S.over)return null;const mine=q=>!!q&&!q.bot&&!q.out&&(!NET.on||q.id===NET.me);
- if(S.debts&&S.debts.length)return mine(S.ps[S.debts[0]])?['Вернуться к долгу',debtUI]:null;
- if(S.trq){const q=S.ps[S.trq.to];return mine(q)?['Вернуться к сделке',()=>tradeAsk(S.ps[S.trq.from],q,S.trq.T)]:null}
- if(S.phase==='auction')return S.au&&S.au.cur!==undefined&&S.ps.some(x=>!x.bot&&!x.out)?['Вернуться к аукциону',auDraw]:null;
- if(S.phase==='offer')return S.own[S.offer]&&mine(S.ps[S.own[S.offer].o])?['Вернуться к предложению',askOwner]:null;
- if(S.phase==='tele'&&myTurn())return['',teleUI];
- return null}
-/* закрытие информационного окна: если игра ждёт ответа, возвращаем нужное окно */
-function modalClose(){$('modal').hidden=true;const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}}
 /* auction */
 /* следующий участник: правило в rules/auction.js, здесь окно и таймеры ставок бота */
 function auNext(){const w=auNextStep();if(!w)return;const{A,id,q,nb}=w;auDraw();
@@ -439,21 +426,6 @@ function render(){const p=cur(),me=myTurn();saveGame();fxCollect();
   $('tab').innerHTML=(tiles?`<div class="cl tiles">${mine.map(i=>{const c=cells[i],o=S.own[i],nm=c.n.replace(/\u00ad/g,''),b=G[c.g].b;
    return`<div class="ci${o.m?' mg':''}" title="${esc(nm)}: аренда ${fmt(rentOfSafe(i))}"><div class="ch"><span class="dot" style="background:${G[c.g].c}"></span><b>${esc(nm)}</b><span class="num">${o.br?(o.br===5?'штаб':o.br+' ф.')+' ':''}${o.m?'залог':cmoney(rentOfSafe(i))}</span></div><div class="cb">${c.t==='p'&&!o.m?`<button class="sb" data-b="${i}" ${canTrade&&canBuild(vw,i)?'':'disabled'} title="Филиал ${fmt(b)}">+ фил.</button>`:''}${o.br?`<button class="sb alt" data-sb="${i}" ${canTrade?'':'disabled'} title="Закрыть филиал">− фил.</button>`:o.m?`<button class="sb" data-um="${i}" ${canTrade&&vw.cash>=umVal(i)?'':'disabled'} title="Выкупить ${fmt(umVal(i))}">Выкуп${vw.cash<umVal(i)?'':' '+cmoney(umVal(i))}</button>${vw.cash<umVal(i)?`<span class="umn">Не хватает ${fmt(umVal(i)-vw.cash)}</span>`:''}`:`<button class="sb alt" data-mg="${i}" ${canTrade?'':'disabled'} title="Заложить +${fmt(mgVal(i))}">Залог</button>`}</div></div>`}).join('')}</div>`:mine.length?`<div class="cl">${mine.map(i=>{const c=cells[i],o=S.own[i];return`<div class="ci${o.m?' mg':''}"><div class="ch"><span><span class="dot" style="background:${G[c.g].c}"></span><b>${esc(c.n.replace('\u00ad',''))}</b>${o.br?' · '+(o.br===5?'штаб-квартира':o.br+' фил.'):''}</span><span class="num">аренда <b>${fmt(rentOfSafe(i))}</b></span></div>${c.rv?`<small style="color:var(--soft)">в жизни ${c.rv}</small>`:''}<div class="cb">${c.t==='p'?`<button class="sb" data-b="${i}" ${canTrade&&canBuild(vw,i)?'':'disabled'}>${S.built&&S.built[i]?'Уже строили в этот ход':'Филиал '+fmt(G[c.g].b)}</button>`:''}${o.br?`<button class="sb alt" data-sb="${i}" ${canTrade?'':'disabled'}>Закрыть филиал</button>`:o.m?`<button class="sb" data-um="${i}" ${canTrade&&vw.cash>=umVal(i)?'':'disabled'}>Выкупить ${fmt(umVal(i))}</button>${vw.cash<umVal(i)?`<span class="umn">Не хватает ${fmt(umVal(i)-vw.cash)}</span>`:''}`:`<button class="sb alt" data-mg="${i}" ${canTrade?'':'disabled'}>Заложить +${fmt(mgVal(i))}</button>`}</div></div>`}).join('')}</div><p class="hint">Филиалы можно открывать, когда у вас вся отрасль одного цвета: не больше одного на компанию за ход.</p>`:'<p class="hint">Пока нет компаний. Покупайте их, когда встаёте на свободную клетку.</p>')}
  meDraw();dockFit();fxRun();autoSync()}
-let teleKey='';
-function teleClose(){const m=$('modal');if(m.dataset.kind&&m.dataset.kind.startsWith('tele')){m.dataset.kind='';m.hidden=true}}
-function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'бизнес-карточка',tax:'платёж в казну'};
- const items=teleTargets(p).map(i=>{const c=cells[i],o=S.own[i],name=CORNER[c.t]?CORNER[c.t].n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.n.replace(/\u00ad/g,'');
-  let info=CORNER[c.t]?CORNER[c.t].s:kinds[c.t]||'',who='';
-  if(c.g){info=o?(o.o===p.id?'цена ':'аренда ')+fmt(o.o===p.id?value(i):o.m?0:rentOfSafe(i)):'цена '+fmt(value(i));
-   who=o?`<i style="background:${S.ps[o.o].col}"></i>${o.o===p.id?'ваша':esc(S.ps[o.o].name)}${o.m?' · залог':''}${o.br?' · '+(o.br===5?'штаб-квартира':'филиалов: '+o.br):''}`:'свободна'}
-  return`<button class="tp" data-tp="${i}" style="--g:${c.g&&G[c.g]?G[c.g].c:'var(--gold)'}"><b>${esc(name)}</b><span>${esc(info)}</span>${who?`<span class="tw">${who}</span>`:''}${i<p.pos?'<em>через Старт: +$200 000</em>':''}</button>`}).join('');
- $('mbody').innerHTML=`<h2>Куда летим, ${esc(p.name)}?</h2><div class="tp-list">${items}</div><div class="acts tp-foot"><button class="gold" id="tpStay">Остаться на месте</button><button class="alt" id="tpField">Посмотреть поле</button></div>`;
- const m=$('modal');if(!m.dataset.kind||!NET.on)m.dataset.kind='tele';m.hidden=false;m.querySelector('.dlg').scrollTop=0;
- $('mbody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{if(!UI.rolling)dispatch({t:'tele',i:+b.dataset.tp})});
- $('tpStay').onclick=()=>dispatch({t:'stay'});$('tpField').onclick=()=>{m.hidden=true;NET.hid=NET.mkey}}
-/* без сети окно открывается один раз на каждый перелёт; по сети им управляет netModal */
-function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){if(tapeMoving()||fxBusy())return;const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}
-function rentOfSafe(i){const c=cells[i];return c.t==='ut'?rentOf(i,7):rentOf(i,0)}
 function cardBody(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
  if(c.g){const o=S.own[i],g=G[c.g];h+=`<div class="mbd">${bldBox(i)}</div><p>Отрасль: <b>${g.n}</b>.${c.rv?` В жизни: <b>${c.rv}</b>.`:''}${factor(i)!==1?` Курс из-за новостей: <b class="num" style="color:${factor(i)>1?'var(--up)':'var(--dn)'}">${factor(i)>1?'+':'−'}${Math.round(Math.abs(factor(i)-1)*100)}%</b>, это меняет цену и аренду.`:''}</p><p>Стоимость компании: <b class="num">${fmt(value(i))}</b>. Владелец: <b>${o?esc(S.ps[o.o].name):'никто'}</b>.</p>`;
   if(c.t==='p')h+=`<table><tbody>${['Без филиалов','1 филиал','2 филиала','3 филиала','4 филиала','Штаб-квартира'].map((l,k)=>`<tr><td>${l}</td><td class="r num">${fmt(money(c.rent[k]*factor(i)))}</td></tr>`).join('')}</tbody></table><p class="hint">Если у владельца вся отрасль, аренда без филиалов вдвое выше. Филиал стоит ${fmt(g.b)}.</p>`;
@@ -468,8 +440,6 @@ function card(i){if(waiting())return peek(i);const h=cardBody(i);
  const canBuyHere=S&&S.phase==='buy'&&S.offer===i&&myTurn();$('modal').dataset.kind='';$('mbody').innerHTML=h+'<div class="dfoot">'+(canBuyHere?`<button class="gold" style="width:100%;margin-top:10px" id="mbuy">Купить за ${fmt(value(i))}</button>`:'')+'<button class="alt" style="width:100%;margin-top:8px" id="mclose">Закрыть</button></div>';$('modal').hidden=false;$('mclose').onclick=modalClose;if(canBuyHere)$('mbuy').onclick=()=>{$('modal').hidden=true;dispatch({t:'buy'})};
  {const me=S&&cur();const o=S&&S.own[i];if(me&&myTurn()&&o&&o.o!==me.id&&!S.ps[o.o].out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)){const ow=S.ps[o.o];const bt=document.createElement('button');bt.className='gold';bt.style.cssText='width:100%;margin-top:10px';bt.textContent=tradable(ow,i)?'Предложить сделку: '+ow.name:'У '+ow.name+' здесь филиалы, сделка невозможна';bt.disabled=!tradable(ow,i)||!tradesLeft();bt.onclick=()=>tradeUI(me,ow,{a:[i],b:[],ma:0,mb:Math.round(coVal(i)*1.2/10)*10});$('mclose').before(bt);
   const nt=document.createElement('div');nt.className='trn';nt.textContent=tradeNote();$('mclose').before(nt)}}}
-/* фоном и Escape закрываются только информационные окна (карточка клетки, статистика) */
-const modalInfo=()=>!!$('mbody').querySelector('#mclose,#devX');
 $('modal').onclick=e=>{if(e.target.id!=='modal'||!S)return;if(modalInfo())return modalClose();if(S.over)return;
  /* окно ждёт ответа и закрывает всё поле: нажатие по затемнению над клеткой показывает её карточку */
  for(const x of document.elementsFromPoint(e.clientX,e.clientY)){const c=x.closest('.c,.lane,.tc');if(c&&c.dataset.i!==undefined)return peek(+c.dataset.i)}};
@@ -509,14 +479,6 @@ function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.f
 function endGame(){if(!S||S.over||NET.on&&!NET.host)return;if(UI.rolling)return setTimeout(endGame,300);endGameRules()}
 /* игрок выбывает: компании банку, всё, что ждало его решения, отменяется */
 function resign(id){if(!S||S.over||NET.on&&!NET.host)return;const q=S.ps[id];if(!q||q.bot||q.out)return;if(UI.rolling)return setTimeout(()=>resign(id),300);resignRules(id)}
-/* подтверждение отдельным окном, чтобы не мешать окнам хода */
-function ask(text,hint,yes,run){$('askText').textContent=text;$('askHint').textContent=hint;$('askYes').textContent=yes;$('askov').hidden=false;
- $('askYes').onclick=()=>{$('askov').hidden=true;run()};$('askNo').onclick=()=>{$('askov').hidden=true}}
-function gameBox(){const el=$('gameActs');if(!el)return;let h='';
- if(!S.over){const live=q=>q&&!q.out&&!q.bot,one=NET.on?S.ps[NET.me]:live(cur())?cur():S.ps.find(q=>q.id===S.lastHum&&live(q))||S.ps.find(live),humans=live(one)?[one]:[];
-  h=humans.map(q=>`<button type="button" class="alt" data-resign="${q.id}">Сдаться${NET.on?'':': '+esc(q.name)}</button>`).join('');
-  h+=!NET.on||NET.host?'<button type="button" class="alt" data-end="1">Завершить партию</button>':'<p class="hint">Завершить партию может только ведущий.</p>'}
- if(el._h!==h){el._h=h;el.innerHTML=h}}
 $('gameActs').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S||S.over)return;
  if(b.dataset.end)return ask('Завершить партию сейчас? Победит самый богатый','Капитал: деньги, компании, филиалы и акции.','Завершить',endGame);
  const q=S.ps[+b.dataset.resign];ask('Сдаться, '+q.name+'?','Вы выбываете из партии, ваши компании возвращаются банку. Остальные продолжают.','Сдаться',()=>{if(S&&!S.over)dispatch({t:'resign',id:q.id})})};
