@@ -1,3 +1,6 @@
+import {sndLoad,sndSave,cosLoad,cosSave as cosSaveS,animLoad,animSave,autoLoad,autoSave,themeSave,viewLoad,viewSave,nameLoad,nameSave} from './state/settings.js';
+import {saveRead,saveWrite,saveClear,archRead,archPush} from './state/save.js';
+import {fameLoad,fkey,fameOf,fameRecord,fameGuest} from './state/fame.js';
 import {AN} from './rules/stats.js';
 import {startGame,newPlayer} from './rules/start.js';
 import {installBots} from './bots/install.js';
@@ -26,7 +29,7 @@ const NETWORK_ENABLED=true;
 
 
 {
-let snd=true;try{snd=localStorage.getItem('bm-snd')!=='0'}catch(e){}
+let snd=sndLoad();
 let AC=null;function tone(f,d,t,v,dl){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;const st=AC.currentTime+(dl||0);g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(v||.08,st+.012);g.gain.exponentialRampToValueAtTime(.0001,st+d);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+d+.03)}catch(e){}}
 const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square',.03,k*.06)},land:()=>{tone(180,.07,'triangle',.12);tone(140,.09,'triangle',.1,.09);tone(320,.04,'square',.03,.16)},dbl:()=>{[784,988,1175,1568].forEach((f,k)=>tone(f,.16,'triangle',.08,k*.07))},deal:()=>{tone(1047,.1,'triangle',.09);tone(1319,.1,'triangle',.09,.08);tone(1568,.3,'triangle',.1,.16);for(let k=0;k<5;k++)tone(2600+Math.random()*900,.05,'sine',.03,.2+k*.05)},coin:()=>{tone(1568,.08,'sine',.07);tone(2093,.22,'sine',.07,.07)},bid:()=>{tone(880,.06,'triangle',.06);tone(1175,.09,'triangle',.06,.05)},gavel:()=>{tone(150,.12,'square',.06);tone(110,.18,'triangle',.1,.02)},buy:()=>{tone(1318,.12,'triangle',.09);tone(1760,.28,'triangle',.09,.09)},pay:()=>{tone(233,.16,'sawtooth',.035);tone(175,.24,'sawtooth',.035,.1)},card:()=>{tone(660,.1,'sine',.07);tone(990,.16,'sine',.07,.08)},bust:()=>{[392,330,262,196].forEach((f,k)=>tone(f,.28,'triangle',.08,k*.15))},win:()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.3,'triangle',.08,k*.12))}};
 
@@ -68,10 +71,10 @@ const themeNow=()=>{const t=document.documentElement.dataset.bm;return THEMES.so
 const TOKENS=CAT.filter(c=>c.type==='token').map(c=>c.id),isTok=t=>TOKENS.includes(t);
 /* у старых сохранений поля token нет: назначаем по порядку */
 const tokenOf=q=>isTok(q.token)?q.token:'t'+(q.id%8+1);
-const COS={slots:['t1','t2','t3','t4'],faces:[1,2,3,4],dice:'classic'};try{Object.assign(COS,JSON.parse(localStorage.getItem('bm-cos')))}catch(e){}
+const COS={slots:['t1','t2','t3','t4'],faces:[1,2,3,4],dice:'classic'};cosLoad(COS);
 /* запись прежней версии или испорченная: недостающее берём по умолчанию */
 if(!Array.isArray(COS.faces))COS.faces=[];for(let k=0;k<4;k++){const n=COS.faces[k];if(!Number.isInteger(n)||n<1||n>12)COS.faces[k]=k+1}
-const cosSave=()=>{try{localStorage.setItem('bm-cos',JSON.stringify(COS))}catch(e){}};
+const cosSave=()=>cosSaveS(COS);
 /* картинки, которые не загрузились: вместо них рисуем запасной вариант */
 const BAD={};
 const sprite=(dir,id,w,h)=>'<img src="assets/'+dir+'/'+id+'.webp" width="'+w+'" height="'+h+'" data-spr="'+dir+'/'+id+'" alt="" draggable="false">';
@@ -91,14 +94,14 @@ function drawSlots(){for(let k=0;k<4;k++){const b=$('tk'+k);if(!b)return;const m
   {const el=$('tt'+k),f=fameOf($('nm'+k).value.trim()||'Игрок '+(k+1)),x=titleBar(f.total);el.innerHTML=man?TITLES[x.n][1]+' · '+x.to+x.bar:''}$('nm'+k).placeholder=$('ty'+k).value==='b'?'Бот Роза':'Игрок '+(k+1);/* меню рисуется раньше объявления MQ, поэтому запрос здесь свой */
   const wide=!matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches,face=COS.faces[k];b.disabled=!man;{/* без перерисовки под курсором: иначе нажатие сразу после ввода имени теряется */const pic=man?wide?facePic(face):tokPic(t,PC[k]):'бот';if(b._h!==pic){b._h=pic;b.innerHTML=pic}}b.setAttribute('aria-label',(wide?'Аватар: ':'Фишка: ')+(man?wide?face:CAT.find(c=>c.id===t).name:'случайный'))}}
 /* ===== настройки анимаций: f полная, s короткая, o выкл ===== */
-const OPT={move:'s',dice:'s',build:'s'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('bm-anim')))}catch(e){}
-const autoOn=()=>{try{return localStorage.getItem('bm-auto')!=='0'}catch(e){return true}};
+const OPT={move:'s',dice:'s',build:'s'};animLoad(OPT);
+const autoOn=autoLoad;
 const OPT_N={move:'Анимация хода',dice:'Анимация кубиков',build:'Анимация стройки'};
 function drawOpts(){const h=Object.entries(OPT_N).map(([k,n])=>'<label>'+n+'<select data-opt="'+k+'">'+[['f','полная'],['s','короткая'],['o','выкл']].map(([v,t])=>'<option value="'+v+'"'+(OPT[k]===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>').join('');const allV=['f','s','o'].find(v=>Object.keys(OPT_N).every(k=>OPT[k]===v));const all='<label>Анимации<select data-anim-all="1">'+(allV?'':'<option value="" selected>разные</option>')+[['o','выкл'],['s','короткая'],['f','полная']].map(([v,t])=>'<option value="'+v+'"'+(allV===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label><details class="adv"><summary>Настроить по отдельности</summary><div class="advg">'+h+'</div></details>';const th='<label>Тема<select data-skin-theme="1">'+THEMES.map(([v,t])=>'<option value="'+v+'"'+(themeNow()===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';const au='<label>Автозавершение хода<select data-auto="1"><option value="1"'+(autoOn()?' selected':'')+'>вкл</option><option value="0"'+(autoOn()?'':' selected')+'>выкл</option></select></label>';document.querySelectorAll('.opts').forEach(e=>e.innerHTML=th+all+au)}
-document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.auto)return;try{localStorage.setItem('bm-auto',e.target.value)}catch(x){}drawOpts();if(S&&!S.over)render()});
-document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.skinTheme)return;document.documentElement.dataset.bm=e.target.value;try{localStorage.setItem('bm-theme',e.target.value)}catch(x){}drawOpts()});
-document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.animAll||!e.target.value)return;Object.keys(OPT_N).forEach(k=>OPT[k]=e.target.value);try{localStorage.setItem('bm-anim',JSON.stringify(OPT))}catch(x){}drawOpts()});
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k)return;OPT[k]=e.target.value;try{localStorage.setItem('bm-anim',JSON.stringify(OPT))}catch(x){}drawOpts()});
+document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.auto)return;autoSave(e.target.value);drawOpts();if(S&&!S.over)render()});
+document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.skinTheme)return;document.documentElement.dataset.bm=e.target.value;themeSave(e.target.value);drawOpts()});
+document.addEventListener('change',e=>{if(!e.target.dataset||!e.target.dataset.animAll||!e.target.value)return;Object.keys(OPT_N).forEach(k=>OPT[k]=e.target.value);animSave(OPT);drawOpts()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k)return;OPT[k]=e.target.value;animSave(OPT);drawOpts()});
 
 /* ===== здания. Уровень по числу филиалов (0..5): b1, b2, b3, b3, b4, b5. Инфраструктура без филиалов: технопарк ===== */
 const B_SIZE={b:[[109,97],[109,112],[109,156],[109,191],[109,266]],f:[[146,142],[146,104],[146,112],[146,124]],c:[[190,121],[190,163],[189,209]]};
@@ -247,7 +250,6 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b
  if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
  const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
  pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
-const fameOf=n=>fameLoad()[fkey(n)]||{name:n,total:0,wins:0,games:0};
 /* у ботов титулов нет */
 const titleNo=q=>q.bot?-1:Number.isInteger(q.title)&&q.title>=0&&q.title<TITLES.length?q.title:titleIdx(fameOf(q.name).total);
 const stageNo=q=>[1,2,3].includes(q.stage)?q.stage:stageOf(fameOf(q.name).total);
@@ -261,14 +263,11 @@ const leagueLine=n=>emblem(n)+'<span>'+(MQ.matches?'':'Лига '+(n+1)+' · ')+
 /* полоса до следующего титула */
 function titleBar(total){const n=titleIdx(total),next=TITLES[n+1],k=next?(total-TITLES[n][0])/(next[0]-TITLES[n][0]):1;
  return{n,bar:'<span class="tbar"><i style="transform:scaleX('+Math.max(0,Math.min(1,k)).toFixed(3)+')"></i></span>',to:next?'до '+TITLE_TO[n+1]+' '+fmt(next[0]-total):'высший титул'}}
-function fameLoad(){try{return JSON.parse(localStorage.getItem('bm-fame')||'{}')}catch(e){return{}}}
-function fameSave(f){try{localStorage.setItem('bm-fame',JSON.stringify(f))}catch(e){}}
-const fkey=n=>n.trim().toLowerCase();
 function drawFame(){const f=Object.values(fameLoad()).sort((a,b)=>b.total-a.total).slice(0,8);
  $('fame').innerHTML=f.length?`<h3 style="font:600 15px/1.2 Unbounded,sans-serif;margin:0 0 6px">Зал славы</h3><table><tbody>${f.map((x,k)=>`<tr><td>${k+1}. ${esc(x.name)}<br><small style="color:var(--soft)">${titleOf(x.total)} · побед: ${x.wins} из ${x.games}</small></td><td class="r num"><b>${fmt(x.total)}</b></td></tr>`).join('')}</tbody></table><p class="hint">Состояние копится от партии к партии и даёт титулы. В самой партии все стартуют на равных. Хранится на этом устройстве, считается по имени игрока.</p>`:'<p class="hint">Зал славы пуст. После каждой партии итоговый капитал игроков добавляется к их состоянию за всё время, а растущее состояние даёт титулы: от Стартапера до Миллиардера.</p>'}
 drawSlots();drawOpts();
-drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;try{localStorage.setItem('bm-snd',snd?'1':'0')}catch(e){}sndLabel();if(snd)SFX.card()};
-{let sv=null;try{sv=JSON.parse(localStorage.getItem('bm-save')||'null')}catch(e){}
+drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();if(snd)SFX.card()};
+{const sv=saveRead();
  if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;b.classList.replace('alt','gold');$('go').classList.replace('gold','alt');$('go').parentNode.prepend(b);$('overwrite').hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
 $('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,($('nm'+k).value.trim()||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
@@ -281,14 +280,13 @@ function anRec(fin){const a=AN();if(!a)return null;const r=[...S.ps].sort((x,y)=
   players:S.ps.map(q=>({bot:q.bot,cash:q.cash,worth:q.out?0:worth(q),cos:Object.values(S.own).filter(o=>o.o===q.id).length,place:r.indexOf(q)+1,out:q.out})),
   winner:fin?r[0].id:null,st:a.st,land:a.land,rentCell:a.rentCell,buys:a.buys,au:a.au,ev:a.ev,wr:a.wr}}
 function anArchive(fin){const rec=anRec(fin);if(!rec)return;const a=S.an;
- try{let arr=JSON.parse(localStorage.getItem('bm-arch')||'[]');arr=arr.filter(x=>x.id!==rec.id);arr.unshift(Object.assign({},rec,{pn:a.ps.map(x=>x.n),L:a.L}));
-  for(;;){try{localStorage.setItem('bm-arch',JSON.stringify(arr.slice(0,25)));break}catch(e){if(arr.length<=1)break;arr=arr.slice(0,Math.max(1,Math.min(arr.length,25)-1))}}}catch(e){}
+ archPush(rec,{pn:a.ps.map(x=>x.n),L:a.L});
  anSend(rec)}
 function anon(L,ps){const nm=ps.map((q,k)=>[q.n,(q.bot?'Бот':'Игрок')+(k+1)]).filter(x=>x[0]).sort((x,y)=>y[0].length-x[0].length);return L.map(t=>{nm.forEach(([n,l])=>{t=t.split(n).join(l)});return t})}
 let anDb=null,anBusy=false;
 (async()=>{for(let k=0;k<20&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,250));try{if(window.claude&&window.claude.use)anDb=await window.claude.use('db')}catch(e){anDb=null}})();
 async function anSend(rec){if(!anDb||anBusy)return;anBusy=true;try{await anDb.doc('games/'+rec.id).set(Object.assign({},rec,{L:(S&&S.an?anon(S.an.L.slice(-400),S.an.ps):[])}))}catch(e){}anBusy=false}
-function devPanel(){let arr=[];try{arr=JSON.parse(localStorage.getItem('bm-arch')||'[]')}catch(e){}
+function devPanel(){const arr=archRead();
  const fin=arr.filter(g=>g.fin),avgR=fin.length?Math.round(fin.reduce((s,g)=>s+g.rounds,0)/fin.length):0;
  const botW=fin.filter(g=>g.players[g.winner]&&g.players[g.winner].bot).length;
  const land=Array(48).fill(0),rent=Array(48).fill(0);arr.forEach(g=>{g.land.forEach((v,i)=>land[i]+=v);g.rentCell.forEach((v,i)=>rent[i]+=v)});
@@ -409,7 +407,7 @@ const lift=i=>S&&S.own[i]&&!MQ.matches?2+S.own[i].br*1.2:0;
 function fullPos(i){if(i<12)return'14/'+(14-i)+'/16/'+(15-i);if(i<24)return(26-i)+'/1/'+(27-i)+'/3';if(i<36)return'1/'+(i-22)+'/3/'+(i-21);return(i-34)+'/14/'+(i-33)+'/16'}
 const LS=matchMedia('(orientation:landscape) and (max-height:520px)'),MQ=matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)'),TP=matchMedia('(orientation:portrait) and (max-width:700px)');
 /* ===== лента: вид поля для телефона в вертикали. Только отображение, всё берётся из S ===== */
-let VIEW='tape';try{if(localStorage.getItem('bm-view')==='field')VIEW='field'}catch(e){}
+let VIEW=viewLoad();
 /* телефон горизонтально: лента занимает место квадратного поля */
 const TL=matchMedia('(orientation:landscape) and (max-height:500px) and (max-width:999.98px) and (pointer:coarse)');
 const tapeOn=()=>(TP.matches||TL.matches)&&VIEW==='tape';
@@ -422,7 +420,7 @@ const miniPos=i=>i<=12?'13/'+(13-i):i<=24?(25-i)+'/1':i<=36?'1/'+(i-23):(i-35)+'
 const VSW=document.createElement('div');VSW.id='vsw';VSW.setAttribute('role','group');VSW.setAttribute('aria-label','Вид поля');
 VSW.innerHTML='<span>Вид:</span><button type="button" data-view="tape">Лента</button><button type="button" data-view="field">Поле</button>';
 VSW.onclick=e=>{e.stopPropagation();/* переключатель лежит поверх миникарты: нажатие не должно выбрать клетку */
- const b=e.target.closest('button');if(!b||b.dataset.view===VIEW)return;VIEW=b.dataset.view;try{localStorage.setItem('bm-view',VIEW)}catch(x){}mobSel=null;relayout()};
+ const b=e.target.closest('button');if(!b||b.dataset.view===VIEW)return;VIEW=b.dataset.view;viewSave(VIEW);mobSel=null;relayout()};
 function tapeBuild(){let v=$('tapeview');if(v)return v;v=document.createElement('div');v.id='tapeview';
  v.innerHTML='<div id="mini">'+cells.map(c=>'<i data-m="'+c.i+'" style="grid-area:'+miniPos(c.i)+'"></i>').join('')+'<div id="mmid"><div id="mrnd"></div><div id="tdice"></div></div></div><div id="tape"><div id="ttrack">'+[0,1,2].map(k=>cells.map(c=>'<div class="tc" data-i="'+c.i+'" style="left:'+((k*48+c.i)*TW)+'px"></div>').join('')).join('')+'</div></div>';
  const look=i=>{if(!S)return;mobSel=i;render()};
@@ -508,8 +506,8 @@ const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,
 function sndLabel(){const b=document.getElementById('sndBtn');if(!b)return;b.setAttribute('aria-label','Звук: '+(snd?'вкл':'выкл'));
  if(matchMedia('(max-width:600px), (orientation:portrait) and (max-width:700px), (orientation:landscape) and (max-height:520px)').matches)b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>'+(snd?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>')+'</svg>';
  else b.textContent='Звук: '+(snd?'вкл':'выкл')}
-function saveGame(){if(NET.on){if(NET.host)netPublish();setTimeout(netModal,0);return}try{if(S&&!S.fameDone)localStorage.setItem('bm-save',JSON.stringify({v:1,pub:PUBLIC_NAMES,t:Date.now(),S,cells:cells.map(c=>{const b=c.b||c;return[b.n,c.rn,c.pn,b.rv,!!c.fresh]})}))}catch(e){}}
-function clearSave(){if(NET.on)return;try{localStorage.removeItem('bm-save')}catch(e){}}
+function saveGame(){if(NET.on){if(NET.host)netPublish();setTimeout(netModal,0);return}try{if(S&&!S.fameDone)saveWrite(S,cells,PUBLIC_NAMES)}catch(e){}}
+function clearSave(){if(NET.on)return;saveClear()}
 const AB={'Starbucks':'SBX','McDonald’s':'MCD','Airbnb':'ABN','Pepsi':'PEP','Nestlé':'NES','Coca-Cola':'KO','Adidas':'ADS','Nike':'NKE','Intel':'INT','Zara':'ITX','Take-Two':'TTW','Booking':'BKG','Nintendo':'NTD','Sony':'SNY','Spotify':'SPT','AMD':'AMD','Netflix':'NFX','Meta':'MET','Mercedes-Benz':'MBG','Toyota':'TM','Tesla':'TSL','Uber':'UBR','PDD':'PDD','Alibaba':'BAB','NVIDIA':'NVD','Amazon':'AMZ','LG':'LG','Xiaomi':'XMI','Samsung':'SMS','Microsoft':'MSF','SpaceX':'SPX','Google':'GGL','Apple':'AAP','OpenAI':'OAI','Anthropic':'ANT'};
 if(PUBLIC_NAMES)Object.values(PUB).forEach(([n,t])=>AB[n]=t);
 const CORNER={go:{n:'Старт',s:'+$200 000 за круг',r:'За каждый проход: $200 000 и новый приём (не больше трёх).'},
@@ -728,11 +726,10 @@ function shareImg(r,info){const c=document.createElement('canvas');c.width=1200;
  x.fillStyle='#f3eee2';x.font='700 28px Manrope, sans-serif';x.fillText('Сможешь лучше?',600,560);return c.toDataURL('image/png')}
 function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.fameDone){anSnap();anArchive(true)}clearSave();SFX.win();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
  /* строки титулов считает ведущий (или одиночная игра) и кладёт в состояние: у всех они одинаковые */
- if(!S.fameDone){S.fameDone=[];const f=fameLoad();S.rows=[];r.forEach((q,k)=>{if(q.bot)return;const key=fkey(q.name),x=f[key]||{name:q.name,total:0,wins:0,games:0},add=q.out?0:worth(q),seat=NET.on?NET.seats.list.find(s=>s&&s.pid===q.id):null,was=seat&&q.id!==NET.me?seat.total||0:x.total;
-   if(seat)seat.total=was+add;x.total+=add;x.games++;if(k===0)x.wins++;x.name=q.name;f[key]=x;S.rows.push({id:q.id,add,was})});fameSave(f);drawFame()}
+ if(!S.fameDone){S.fameDone=[];S.rows=fameRecord(r,NET.on?NET.seats.list:null,NET.me);drawFame()}
  /* гость записывает себе только свою строку, один раз на партию */
  if(NET.on&&!NET.host){const mark=NET.code+':'+(S.gid||0),row=(S.rows||[]).find(x=>x.id===NET.me);
-  if(row&&netRead('sessionStorage','bm-famed')!==mark){netWrite('sessionStorage','bm-famed',mark);const q=S.ps[NET.me],f=fameLoad(),key=fkey(q.name),x=f[key]||{name:q.name,total:0,wins:0,games:0};x.total+=row.add;x.games++;if(r[0].id===q.id)x.wins++;f[key]=x;fameSave(f);drawFame()}}
+  if(row&&fameGuest(S.ps[NET.me],row,r[0].id===NET.me,mark))drawFame()}
  const titles=(S.rows||[]).map(row=>{const q=S.ps[row.id],now=row.was+row.add,a=titleIdx(row.was),t=titleBar(now),up=t.n>a;
   return'<div class="tres">'+ava(q,t.n,up?64:48,stageOf(now))+'<div><p><b>'+esc(q.name)+'</b>: '+(up?TITLES[a][1]+' → <b>'+TITLES[t.n][1]+'</b>':TITLES[t.n][1])+'</p><p><b class="num">+'+fmt(row.add)+'</b> к накопленному, всего <span class="num">'+fmt(now)+'</span></p><p class="lg">'+leagueLine(t.n)+'</p>'+t.bar+'<small>'+t.to+'</small></div></div>'+(up?'<p class="newt'+(animMode('move')==='o'?'':' pop')+'">Новый титул: <b>'+TITLES[t.n][1]+'</b></p>':'')}).join('');
  /* победы за сеанс комнаты считает ведущий; в снимке они видны всем */
@@ -976,8 +973,8 @@ function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('acts');
 /* меню и комната ожидания */
 function netOpen(html){$('netbody').innerHTML=html;$('netov').hidden=false}
 function netLeave(){NET.gone=true;netForget(NET.token);location.href=location.pathname+(new URLSearchParams(location.search).has('local')?'?local':'')}
-const netSavedName=()=>{try{return localStorage.getItem('bm-name')||''}catch(e){return''}};
-function netKeepName(v){try{localStorage.setItem('bm-name',v)}catch(e){}}
+const netSavedName=nameLoad;
+function netKeepName(v){nameSave(v)}
 function netError(t){const e=$('netErr');if(e)e.textContent=t}
 function netMenu(code){netOpen(`<h2>Игра по сети</h2>
  <label class="nl">Ваше имя<input id="netName" maxlength="18" placeholder="Игрок" value="${esc(netSavedName())}"></label>
