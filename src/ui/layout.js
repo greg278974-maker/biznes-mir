@@ -10,7 +10,8 @@ import {cellPos,lanePos,side} from './board.js';
 import {bldDraw} from './buildings.js';
 import {fxStop,fxReveal,fxTokens} from './fx.js';
 import {preloadGame} from './cosmetics.js';
-import {tapePlace} from './tape.js';
+import {tapePlace,tapeOn} from './tape.js';
+import {newsBar} from './panels.js';
 import {tradeUI} from './trade.js';
 export const CPTS={0:[[.28,0],[1,0],[1,1],[0,1],[0,.28]],12:[[0,0],[.72,0],[1,.28],[1,1],[0,1]],24:[[0,0],[1,0],[1,.72],[.72,1],[0,1]],36:[[0,0],[1,0],[1,1],[.28,1],[0,.72]]};
 export function roundPath(P,r){const n=P.length;let d='';for(let k=0;k<n;k++){const p0=P[(k+n-1)%n],p1=P[k],p2=P[(k+1)%n];const l1=Math.hypot(p0[0]-p1[0],p0[1]-p1[1]),l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);const rr=Math.min(r,l1/2,l2/2);const a=[p1[0]+(p0[0]-p1[0])*rr/l1,p1[1]+(p0[1]-p1[1])*rr/l1],b=[p1[0]+(p2[0]-p1[0])*rr/l2,p1[1]+(p2[1]-p1[1])*rr/l2];d+=(k?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)+'Q'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1)}return d+'Z'}
@@ -42,3 +43,10 @@ MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 export function buildBoard(){preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="cinfo"><div class="cbar"><i id="cbar"></i></div><div class="clead" id="clead"></div></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="bxl" id="bxl"></div><div class="fxl" id="fxl"></div>`;
  placeMobile(1);b3dSet();cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return hooks.render()}return hooks.dispatch({t:'tele',i})}if(MQ.matches){UI.mobSel=+el.dataset.i;return hooks.render()}hooks.card(+el.dataset.i)}}
+/* вертикальный телефон с лентой: лист всегда одной высоты, от строки игроков до новостей */
+export function dockFit(){const t=document.querySelector('.turn'),ps=$('psum');if(!t)return;
+ if(!(tapeOn()&&TP.matches)){if(t.style.height)t.style.height=t.style.maxHeight='';return}
+ if(!ps||!ps.getClientRects().length||!newsBar.getClientRects().length)return;
+ const h=Math.max(200,Math.round(newsBar.getBoundingClientRect().top-ps.getBoundingClientRect().bottom-scrollY-8))+'px';
+ if(t.style.height!==h){t.style.maxHeight='none';t.style.height=h}}
+addEventListener('resize',()=>{if(S)dockFit()});
