@@ -13,10 +13,9 @@ alter table public.rooms add column if not exists host_uid uuid;
 alter table public.moves add column if not exists uid uuid default auth.uid();
 alter table public.moves alter column uid set default auth.uid();
 
--- 1б. Новый клиент не пишет host_token и updated_at: колонка host_token больше не обязательна, updated_at ставит база
-alter table public.rooms alter column host_token drop not null;
+-- 1б. Новый клиент не пишет updated_at: его ставит база (колонка host_token уже удалена выше)
 alter table public.rooms alter column updated_at set default now();
-create or replace function public.rooms_touch() returns trigger language plpgsql as $ begin new.updated_at = now(); return new; end $;
+create or replace function public.rooms_touch() returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists rooms_touch_t on public.rooms;
 create trigger rooms_touch_t before update on public.rooms for each row execute function public.rooms_touch();
 
