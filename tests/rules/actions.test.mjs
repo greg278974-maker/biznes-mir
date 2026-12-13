@@ -1,0 +1,27 @@
+// Проверки rules/actions.js в Node, без браузера. Запуск: node tests/rules/actions.test.mjs
+import assert from 'node:assert/strict';
+import {S,set} from '../../src/state/store.js';
+import * as R from '../../src/rules/index.js';
+const sounds=[];R.hooks.sfx=n=>sounds.push(n);
+const P=(id,o={})=>Object.assign({id,name:'И'+id,bot:false,cash:1000,pos:0,jail:0,out:false,sh:{},cards:[]},o);
+const mk=(ps,own={})=>{const price={},ipo={};for(let i=0;i<48;i++){price[i]=ipo[i]=10}price[1]=ipo[1]=6;price[3]=ipo[3]=6;
+  set({ps,turn:0,round:3,price,ipo,own,log:[],built:null,debts:undefined});};
+let n=0;const t=(name,f)=>{sounds.length=0;f();n++;console.log('ОК',name)};
+t('log: новая запись сверху, хвост до 200',()=>{mk([P(0)]);for(let i=0;i<205;i++)R.log('x'+i);assert.equal(S.log.length,200);assert.equal(S.log[0],'x204');assert.equal(S.msg,'x204')});
+t('gain',()=>{mk([P(0)]);R.gain(S.ps[0],50);assert.equal(S.ps[0].cash,1050)});
+t('pay: обычный платёж и получатель',()=>{mk([P(0,{bot:true}),P(1)]);R.pay(S.ps[0],200,S.ps[1]);assert.equal(S.ps[0].cash,800);assert.equal(S.ps[1].cash,1200)});
+t('pay: человек платит со звуком',()=>{mk([P(0)]);R.pay(S.ps[0],10);assert.deepEqual(sounds,['pay'])});
+t('pay: бот без денег закладывает и платит',()=>{mk([P(0,{bot:true,cash:10}),P(1)],{1:{o:0,br:0}});R.pay(S.ps[0],40,S.ps[1]);assert.equal(S.own[1].m,1);assert.equal(S.ps[0].cash,10+30-40);assert.equal(S.ps[1].cash,1040)});
+t('pay: бот банкротится, если имущества мало',()=>{mk([P(0,{bot:true,cash:10}),P(1)]);R.pay(S.ps[0],500,S.ps[1]);assert.equal(S.ps[0].out,true);assert.equal(S.ps[0].cash,0);assert.equal(S.ps[1].cash,1010);assert.ok(sounds.includes('bust'))});
+t('pay: человек в долге получает окно долга',()=>{let ui=0;R.hooks.debtUI=()=>ui++;mk([P(0,{cash:10}),P(1)],{1:{o:0,br:0}});R.pay(S.ps[0],40,S.ps[1]);assert.deepEqual(S.debts,[0]);assert.equal(S.ps[0].cash,-30)});
+t('залог и выкуп',()=>{mk([P(0)],{1:{o:0,br:0}});const p=S.ps[0];R.mortgage(p,1);assert.equal(S.own[1].m,1);assert.equal(p.cash,1030);R.unmortgage(p,1);assert.equal(S.own[1].m,0);assert.equal(p.cash,1030-33)});
+t('залог: нельзя с филиалом',()=>{mk([P(0)],{1:{o:0,br:1}});R.mortgage(S.ps[0],1);assert.ok(!S.own[1].m)});
+t('канбилд: нужна вся отрасль; один филиал за ход',()=>{mk([P(0)],{1:{o:0,br:0},3:{o:0,br:0}});const p=S.ps[0];assert.ok(R.canBuild(p,1));R.build(p,1);assert.equal(S.own[1].br,1);assert.equal(p.cash,950);assert.ok(!R.canBuild(p,1));R.build(p,1);assert.equal(S.own[1].br,1)});
+t('канбилд: без отрасли нельзя',()=>{mk([P(0)],{1:{o:0,br:0}});assert.ok(!R.canBuild(S.ps[0],1))});
+t('продажа филиала и компании',()=>{mk([P(0)],{1:{o:0,br:2}});const p=S.ps[0];R.sellBr(p,1);assert.equal(S.own[1].br,1);assert.equal(p.cash,1025);R.sellCo(p,1);assert.equal(S.own[1],undefined);assert.equal(p.cash,1055)});
+t('goBust: имущество в банк, деньги кредитору',()=>{mk([P(0,{cash:30}),P(1)],{1:{o:0,br:0}});R.goBust(S.ps[0],S.ps[1],' сдаётся');assert.equal(S.ps[1].cash,1030);assert.equal(S.own[1],undefined);assert.equal(S.log[0],'И0 сдаётся')});
+t('Старт: +200 и приём',()=>{mk([P(0)]);const r=Math.random;Math.random=()=>0;R.passStart(S.ps[0]);Math.random=r;assert.equal(S.ps[0].cash,1200);assert.deepEqual(S.ps[0].cards,['x2'])});
+t('giveCard: не больше трёх',()=>{mk([P(0,{cards:['x2','x2','x2']})]);R.giveCard(S.ps[0]);assert.equal(S.ps[0].cards.length,3)});
+t('useCard: цена приёма и эффект',()=>{mk([P(0,{cards:['x2'],cash:500}),P(1)]);R.useCard(S.ps[0],'x2');assert.equal(S.ps[0].x2,true);assert.equal(S.ps[0].cash,450);assert.deepEqual(S.ps[0].cards,[])});
+t('toJail и mvAdd',()=>{mk([P(0,{pos:7})]);R.toJail(S.ps[0]);assert.equal(S.ps[0].pos,12);assert.equal(S.ps[0].jail,1);assert.equal(S.mv[0].from,7);assert.equal(S.mv[0].to,12)});
+console.log('всего проверок',n);

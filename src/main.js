@@ -1,3 +1,5 @@
+import {anLog,log,gain,mvAdd,raise,goBust,pay,mortgage,unmortgage,passStart,toJail,giveCard,cardCost,useCard,canBuild,build,sellBr,sellCo} from './rules/actions.js';
+import {hooks} from './rules/hooks.js';
 import {money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
 import {S,set as setS} from './state/store.js';
 import {PUBLIC_NAMES} from './data/flags.js';
@@ -67,9 +69,6 @@ const EV=[[EV_TEXT[0],p=>rotate()],[EV_TEXT[1],p=>rotate()],[EV_TEXT[2],p=>alive
 [EV_TEXT[11],(p,i)=>{const o=S.own[i];if(o)pay(S.ps[o.o],100)}],
 [EV_TEXT[12],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],150)}],
 [EV_TEXT[13],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],100)}]];
-function giveCard(p){if(p.cards.length>=3)return;const k=Object.keys(CARDS)[Math.floor(Math.random()*3)];p.cards.push(k);log(p.name+' получает приём «'+CARDS[k][0]+'»')}
-function cardCost(p){return Math.max(20,Math.round(p.cash*.1))}
-function useCard(p,k,target){const j=p.cards.indexOf(k);if(j<0)return;const cc=cardCost(p);if(p.cash<cc){log(p.name+': не хватает денег на приём');return}p.cash-=cc;{const a=AN();if(a)a.st[p.id].cards++}SFX.card();log(p.name+' платит '+fmt(cc)+' за приём');p.cards.splice(j,1);if(k==='x2'){p.x2=true;log(p.name+' включает «Двойную аренду»')}if(k==='law'){p.shield=true;log(p.name+' нанимает юриста: следующая аренда бесплатно')}if(k==='frz'){const t=S.ps[target];t.frozen=true;log(p.name+' замораживает '+t.name+': тот пропустит ход')}PICK=null}
 
 const CASES=[[CASES_TEXT[0],p=>gain(p,150)],[CASES_TEXT[1],p=>pay(p,100)],
 [CASES_TEXT[2],p=>moveTo(p,47)],[CASES_TEXT[3],p=>{S.tele=teleAhead(p);S.phase='tele'}],
@@ -96,7 +95,7 @@ cells.forEach(c=>{if(!c.g)return;c.b={n:c.n,rn:c.rn,pn:c.pn,rv:c.rv,cost:c.cost,
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
 const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
-let PICK=null; /* выбранный приём ждёт цель: только на этом устройстве */
+let PICK=null;Object.assign(hooks,{sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 function cellPos(i){if(i===0)return'14/14/16/16';if(i===12)return'14/1/16/3';if(i===24)return'1/1/3/3';if(i===36)return'1/14/3/16';if(i<12)return(15)+'/'+(14-i);if(i<24)return(26-i)+'/1';if(i<36)return'1/'+(i-22);return(i-34)+'/15'}
 function lanePos(i){if(i<12)return'14/'+(14-i);if(i<24)return(26-i)+'/2';if(i<36)return'2/'+(i-22);return(i-34)+'/14'}
@@ -201,7 +200,6 @@ const animMode=k=>STILL.matches||PERF.on?'o':OPT[k]||'s';
 function fxProbe(){if(PERF.on||PERF.run||document.hidden||STILL.matches)return;PERF.run=true;let n=0,t0=0;
  const tick=t=>{if(!t0)t0=t;else n++;const d=t-t0;if(d<600)return requestAnimationFrame(tick);PERF.run=false;if(document.hidden||d>3000)return;PERF.bad=n*1000/d<30?PERF.bad+1:0;if(PERF.bad>=3){PERF.on=true;document.body.classList.add('lite')}};requestAnimationFrame(tick)}
 /* журнал перемещений для отрисовки пути; по сети уезжает гостям вместе с S */
-function mvAdd(p,from,to,k){if(from===to)return;S.mvN=(S.mvN||0)+1;S.mv=[...(S.mv||[]),{n:S.mvN,id:p.id,from,to,k}].slice(-8)}
 const FX={S:null,n:0,run:{},new:{},el:{},own:{},cash:{},out:{},until:0,bd:{},br:{},build:{}};
 const FX_WAIT=1500;
 const fxWait=()=>Date.now()<FX.until;
@@ -341,7 +339,6 @@ const AV=1;
 function AN(){if(!S)return null;if(!S.an){const n=S.ps.length;S.an={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),v:AV,t0:Date.now(),lim:S.limit,names:$('names')?$('names').value:'',
  ps:S.ps.map(q=>({bot:q.bot,n:q.name})),st:S.ps.map(()=>({rentPaid:0,rentGot:0,bought:0,boughtSum:0,auWon:0,auSum:0,take:0,takeSum:0,sold:0,soldSum:0,tax:0,cards:0,dbl:0,jail:0,refuse:0,outR:0})),
  land:Array(48).fill(0),rentCell:Array(48).fill(0),buys:[],au:[],ev:{},wr:[],L:[]}}return S.an}
-function anLog(t){const a=AN();if(!a)return;a.L.push(S.round+'|'+t);if(a.L.length>4000)a.L.splice(0,a.L.length-4000)}
 function anSnap(){const a=AN();if(!a)return;a.wr.push(S.ps.map(q=>q.out?0:worth(q)))}
 function anRec(fin){const a=AN();if(!a)return null;const r=[...S.ps].sort((x,y)=>(x.out-y.out)||worth(y)-worth(x));
  return{id:a.id,v:a.v,t0:a.t0,t1:Date.now(),fin:!!fin,lim:a.lim,names:a.names,rounds:S.round,
@@ -369,24 +366,6 @@ document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&
 {let n=0,t=0;document.addEventListener('click',e=>{if(!e.target.closest('.mid h1'))return;const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;devPanel()}})}
 if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
-function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t}
-function gain(p,a){p.cash+=a}
-function mortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||o.m||o.br)return;o.m=1;p.cash+=mgVal(i);log(p.name+' закладывает '+cells[i].n.replace('­','')+' в банк за '+fmt(mgVal(i)))}
-function unmortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||!o.m||p.cash<umVal(i))return;p.cash-=umVal(i);o.m=0;log(p.name+' выкупает '+cells[i].n.replace('­','')+' из залога за '+fmt(umVal(i)))}
-function raise(p,amt){
- for(const i of Object.keys(p.sh)){if(p.cash>=amt)return;p.cash+=money(p.sh[i]*S.price[i]);log(p.name+' продаёт акции '+cells[i].n.replace('­','')+' для оплаты');delete p.sh[i]}
- const mine=()=>Object.entries(S.own).filter(([,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
- const full=i=>{const c=cells[i];return c.t==='p'&&groupOwned(p,c.g)};
- for(const[i,o]of mine().filter(([i,o])=>!o.m&&!o.br&&!full(i)).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}
- for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=G[cells[i].g].b/2;log(p.name+' закрывает филиал '+cells[i].n.replace('­','')+' для оплаты')}}
- for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
-function goBust(p,to,why){if(to)to.cash+=Math.max(0,p.cash);p.cash=0;p.out=true;{const a=AN();if(a)a.st[p.id].outR=S.round}SFX.bust();p.sh={};for(const[i,o]of Object.entries(S.own))if(o.o===p.id)delete S.own[i];log(p.name+(why||' обанкротился и выбывает'))}
-function pay(p,amt,to,quiet){amt=Math.round(amt);if(amt<=0||p.out)return;if(!p.bot&&!quiet)SFX.pay();
- if(!p.bot&&p.cash<amt){if(p.cash+liquid(p)>=amt){p.cash-=amt;if(to)to.cash+=amt;S.debts=S.debts||[];if(!S.debts.includes(p.id))S.debts.push(p.id);log(p.name+': не хватает '+fmt(-p.cash)+', нужно продать или заложить имущество');setTimeout(debtUI,50);return}return goBust(p,to)}
- if(p.cash<amt)raise(p,amt);
- if(p.cash>=amt){p.cash-=amt;if(to)to.cash+=amt}else goBust(p,to)}
-function passStart(p){p.cash+=200;log(p.name+' проходит Старт: +'+fmt(200));giveCard(p)}
-function toJail(p){mvAdd(p,p.pos,12,'fly');p.pos=12;p.jail=1;{const a=AN();if(a)a.st[p.id].jail++}p.jt=0;S.again=false;log(p.name+' отправляется на налоговую проверку')}
 function moveTo(p,t){if(t<p.pos)passStart(p);mvAdd(p,p.pos,t,'fly');p.pos=t;land(p)}
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
@@ -544,10 +523,6 @@ function botOffer(b){if(!tradesLeft()||S.lastTr&&S.lastTr[b.id]>=S.round-2)retur
   S.trades=(S.trades||0)+1;S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};render();
   tradeAsk(b,ow,T);return true}
  return false}
-function canBuild(p,i){const o=S.own[i],c=cells[i];return o&&o.o===p.id&&c.t==='p'&&o.br<5&&groupOwned(p,c.g)&&!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].m)&&!(S.built&&S.built[i])&&p.cash>=G[c.g].b}
-function build(p,i){const c=cells[i];S.built=S.built||{};if(S.built[i])return;S.built[i]=1;p.cash-=G[c.g].b;S.own[i].br++;log(p.name+(S.own[i].br===5?' строит штаб-квартиру ':' открывает филиал ')+c.n.replace('­',''))}
-function sellBr(p,i){const c=cells[i];if(!S.own[i]||!S.own[i].br)return;S.own[i].br--;p.cash+=G[c.g].b/2;log(p.name+' закрывает филиал '+c.n.replace('­',''))}
-function sellCo(p,i){p.cash+=money(value(i)/2);delete S.own[i];log(p.name+' продаёт '+cells[i].n.replace('­','')+' банку')}
 function trade(p,i,n){const pr=S.price[i];if(n>0){n=Math.min(n,Math.floor(money(p.cash)/pr));if(n<=0)return;p.cash-=money(n*pr);p.sh[i]=(p.sh[i]||0)+n}else{n=Math.min(-n,p.sh[i]||0);if(!n)return;p.cash+=money(n*pr);p.sh[i]-=n;if(!p.sh[i])delete p.sh[i]}}
 function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.06);
  for(const i of OWN){S.prev[i]=S.price[i];const o=S.own[i];const d=tr[cells[i].g]+(Math.random()-.5)*.1+(o?o.br*.005:0)+(S.ipo[i]-S.price[i])/S.ipo[i]*.03;S.price[i]=Math.max(S.ipo[i]*.25,S.price[i]*(1+d))}}
