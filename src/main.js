@@ -1,3 +1,4 @@
+import {money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
 import {S,set as setS} from './state/store.js';
 import {PUBLIC_NAMES} from './data/flags.js';
 import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
@@ -24,7 +25,6 @@ if(PUBLIC_NAMES)for(const g in BENCH)BENCH[g]=BENCH[g].map(([rn])=>[PUB[rn][0],P
 /* какой набор названий в этой партии */
 const rotName=(c,real,typo)=>PUBLIC_NAMES?PUB[real][0]:c.b.n===c.b.rn?real:typo;
 /* единственное место, где решается, какая компания сейчас стоит на клетке */
-function cellInfo(i){const c=cells[i],r=S&&S.rot&&S.rot[i],b=c.b||c;return{n:r?r.n:b.n,code:r?r.code:'',cost:r?r.cost:b.cost,rent:r?r.rent:b.rent,rv:r?'':b.rv}}
 function rotSet(i,e){S.rot=S.rot||{};S.used=S.used||[];S.rot[i]=e;S.used.push(e.n);S.ipo[i]=e.cost/10;S.price[i]=S.prev[i]=S.ipo[i];if(S.feed)S.feed=S.feed.filter(e=>e.i!==i)}
 const rotUsed=n=>!!(S.used&&S.used.includes(n));
 const rotPool=g=>(POOL[g]||[]).filter(([real,typo])=>!rotUsed(rotName(cells.find(c=>c.g===g),real,typo)));
@@ -88,8 +88,6 @@ function teleRandom(p){const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.
 function teleport(p,i){if(!teleTargets(p).includes(i))return false;if(i<p.pos)passStart(p);mvAdd(p,p.pos,i,'fly');p.pos=i;log(p.name+' перемещается на '+cells[i].n);S.phase='end';land(p);if(!['buy','take','tele','audit','auction'].includes(S.phase))afterLand()}
 
 const $=id=>document.getElementById(id);
-const money=v=>Math.round(v); /* единое округление денег до $1 000 (суммы в игре — в тысячах) */
-const fmt=n=>(n<0?'−$':'$')+(Math.abs(money(n))*1000).toLocaleString('ru-RU');
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const rnd=n=>1+Math.floor(Math.random()*n);
 let tab='my',busy=false;
@@ -304,14 +302,9 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b
  if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
  const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
  pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
-function titleOf(t){let r=TITLES[0][1];for(const[x,n]of TITLES)if(t>=x)r=n;return r}
-function nextTitle(t){return TITLES.find(([x])=>x>t)}
-/* номер титула по накопленной сумме; он же номер рамки assets/frames/fN.webp */
-const titleIdx=t=>TITLES.reduce((n,[x],k)=>t>=x?k:n,0);
 const fameOf=n=>fameLoad()[fkey(n)]||{name:n,total:0,wins:0,games:0};
 /* у ботов титулов нет */
 const titleNo=q=>q.bot?-1:Number.isInteger(q.title)&&q.title>=0&&q.title<TITLES.length?q.title:titleIdx(fameOf(q.name).total);
-const stageOf=total=>{const n=titleIdx(total),next=TITLES[n+1];if(!next)return 3;const k=(total-TITLES[n][0])/(next[0]-TITLES[n][0]);return k<1/3?1:k<2/3?2:3};
 const stageNo=q=>[1,2,3].includes(q.stage)?q.stage:stageOf(fameOf(q.name).total);
 /* широкий экран: рамка по стадии f{титул}_{стадия}, без неё старая f{титул} */
 const frameId=(n,st)=>{const id='f'+(n+1)+'_'+st;return!MQ.matches&&!BAD['frames/'+id]?id:'f'+(n+1)};
@@ -376,27 +369,10 @@ document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&
 {let n=0,t=0;document.addEventListener('click',e=>{if(!e.target.closest('.mid h1'))return;const now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;devPanel()}})}
 if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
-const cur=()=>S.ps[S.turn];const alive=()=>S.ps.filter(p=>!p.out);
 function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t}
 function gain(p,a){p.cash+=a}
-function value(i){return money(S.price[i]*10)}
-function shareVal(p){return Object.entries(p.sh).reduce((s,[i,n])=>s+n*S.price[i],0)}
-function worth(p){let w=p.cash+shareVal(p);for(const[i,o]of Object.entries(S.own))if(o.o===p.id)w+=(o.m?value(i)/2:value(i))+o.br*(G[cells[i].g].b||0);return Math.round(w)}
-function brCount(p){return Object.values(S.own).filter(o=>o.o===p.id).reduce((s,o)=>s+o.br,0)}
-function groupOwned(p,g){return cells.filter(c=>c.g===g).every(c=>S.own[c.i]&&S.own[c.i].o===p.id)}
-function factor(i){return Math.min(2.5,Math.max(.5,S.price[i]/S.ipo[i]))}
-/* аренда сервисов по числу компаний у владельца, множитель кубиков у инфраструктуры, поправка на курс */
-const TR_RENT=n=>25*2**(n-1);
-const priced=(i,r)=>Math.max(1,money(r*factor(i)));
-function rentOf(i,roll){const c=cells[i],o=S.own[i],ow=S.ps[o.o];let r;if(o.m)return 0;
- if(c.t==='p'){r=c.rent[o.br];if(o.br===0&&groupOwned(ow,c.g))r*=2}
- else if(c.t==='tr'){const n=cells.filter(x=>x.t==='tr'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=TR_RENT(n)}
- else{const n=cells.filter(x=>x.t==='ut'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=roll*UT_X[n]}
- return priced(i,r)}
-const mgVal=i=>money(value(i)/2),umVal=i=>money(value(i)*.55);
 function mortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||o.m||o.br)return;o.m=1;p.cash+=mgVal(i);log(p.name+' закладывает '+cells[i].n.replace('­','')+' в банк за '+fmt(mgVal(i)))}
 function unmortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||!o.m||p.cash<umVal(i))return;p.cash-=umVal(i);o.m=0;log(p.name+' выкупает '+cells[i].n.replace('­','')+' из залога за '+fmt(umVal(i)))}
-function liquid(p){let v=shareVal(p);for(const[i,o]of Object.entries(S.own))if(o.o===p.id){v+=o.br*((G[cells[i].g]||{}).b||0)/2;if(!o.m)v+=mgVal(i)}return Math.floor(v)||0}
 function raise(p,amt){
  for(const i of Object.keys(p.sh)){if(p.cash>=amt)return;p.cash+=money(p.sh[i]*S.price[i]);log(p.name+' продаёт акции '+cells[i].n.replace('­','')+' для оплаты');delete p.sh[i]}
  const mine=()=>Object.entries(S.own).filter(([,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
@@ -412,7 +388,6 @@ function pay(p,amt,to,quiet){amt=Math.round(amt);if(amt<=0||p.out)return;if(!p.b
 function passStart(p){p.cash+=200;log(p.name+' проходит Старт: +'+fmt(200));giveCard(p)}
 function toJail(p){mvAdd(p,p.pos,12,'fly');p.pos=12;p.jail=1;{const a=AN();if(a)a.st[p.id].jail++}p.jt=0;S.again=false;log(p.name+' отправляется на налоговую проверку')}
 function moveTo(p,t){if(t<p.pos)passStart(p);mvAdd(p,p.pos,t,'fly');p.pos=t;land(p)}
-const clampPrice=(i,v)=>Math.min(S.ipo[i]*4,Math.max(S.ipo[i]*.25,v));
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
 function newsEff(i,pOld){const pNew=S.price[i],r=[],o=S.own[i];if(o&&S.ps[o.o]){const d=(money(pNew*10)-money(pOld*10))*(o.m?.5:1);if(d)r.push(S.ps[o.o].name+' '+(d>0?'+':'')+fmt(d))}for(const q of S.ps){const n=q.sh&&q.sh[i];if(!n||q.out)continue;const d=money(n*pNew)-money(n*pOld);if(d)r.push(q.name+' (акции) '+(d>0?'+':'')+fmt(d))}return r.length?' → '+r.join(', '):' → никого не касается'}
