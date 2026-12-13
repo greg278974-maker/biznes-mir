@@ -3,30 +3,30 @@ import {S} from '../state/store.js';
 import {hooks} from './hooks.js';
 import {rand01,rnd} from './rng.js';
 import {cells,OWN} from '../data/cells.js';
-import {M,EV_TEXT,CASES_TEXT} from '../data/events.js';
+import {M,SUM,CELL_AT,EV_TEXT,CASES_TEXT} from '../data/events.js';
 import {money,fmt,value,cur,alive,worth,rentOf,brCount,groupOwned} from './math.js';
 import {log,gain,pay,mvAdd,passStart,toJail,giveCard} from './actions.js';
 import {afterLand} from './turn.js';
 import {startAuction} from './auction.js';
 import {rotate,newsAdd} from './rotation.js';
-export const EV=[[EV_TEXT[0],p=>rotate()],[EV_TEXT[1],p=>rotate()],[EV_TEXT[2],p=>alive().forEach(q=>gain(q,100))],
+export const EV=[[EV_TEXT[0],p=>rotate()],[EV_TEXT[1],p=>rotate()],[EV_TEXT[2],p=>alive().forEach(q=>gain(q,SUM.boom))],
 [EV_TEXT[3],p=>alive().forEach(q=>pay(q,Math.round(q.cash*.1)))],
 [EV_TEXT[4],p=>{S.surge=S.round}],
 [EV_TEXT[5],p=>{const r=richest();const list=OWN.filter(i=>S.own[i]&&S.own[i].o===r.id&&!S.own[i].br).sort((a,b)=>cells[a].cost-cells[b].cost);if(list.length){const i=list[0];r.cash+=money(value(i)/2);delete S.own[i];log(r.name+' лишается '+cells[i].n+' и получает половину цены')}else log('У самого богатого нечего забирать')}],
-[EV_TEXT[6],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g10'||c.g==='g9')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,150)})],
-[EV_TEXT[7],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g5')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,100)})],
+[EV_TEXT[6],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g10'||c.g==='g9')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,SUM.ai)})],
+[EV_TEXT[7],p=>alive().forEach(q=>{if(cells.some(c=>(c.g==='g5')&&S.own[c.i]&&S.own[c.i].o===q.id))gain(q,SUM.viral)})],
 [EV_TEXT[8],p=>alive().forEach(q=>giveCard(q))],
 [EV_TEXT[9],(p,i)=>{S.blk[i]=S.round}],
 [EV_TEXT[10],(p,i)=>{S.hot[i]=S.round}],
-[EV_TEXT[11],(p,i)=>{const o=S.own[i];if(o)pay(S.ps[o.o],100)}],
-[EV_TEXT[12],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],150)}],
-[EV_TEXT[13],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],100)}]];
-export const CASES=[[CASES_TEXT[0],p=>gain(p,150)],[CASES_TEXT[1],p=>pay(p,100)],
-[CASES_TEXT[2],p=>moveTo(p,47)],[CASES_TEXT[3],p=>{S.tele=teleAhead(p);S.phase='tele'}],
-[CASES_TEXT[4],p=>pay(p,30*brCount(p))],[CASES_TEXT[5],p=>alive().forEach(q=>{if(q!==p)pay(q,30,p)})],
+[EV_TEXT[11],(p,i)=>{const o=S.own[i];if(o)pay(S.ps[o.o],SUM.leak)}],
+[EV_TEXT[12],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],SUM.startup)}],
+[EV_TEXT[13],(p,i)=>{const o=S.own[i];if(o)gain(S.ps[o.o],SUM.ceo)}]];
+export const CASES=[[CASES_TEXT[0],p=>gain(p,SUM.venture)],[CASES_TEXT[1],p=>pay(p,SUM.fine)],
+[CASES_TEXT[2],p=>moveTo(p,CELL_AT.meet)],[CASES_TEXT[3],p=>{S.tele=teleAhead(p);S.phase='tele'}],
+[CASES_TEXT[4],p=>pay(p,SUM.hack*brCount(p))],[CASES_TEXT[5],p=>alive().forEach(q=>{if(q!==p)pay(q,SUM.crowd,p)})],
 [CASES_TEXT[6],p=>giveCard(p)],[CASES_TEXT[7],p=>{mvAdd(p,p.pos,(p.pos+45)%48,'back');p.pos=(p.pos+45)%48;land(p)}],
-[CASES_TEXT[8],p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,100);log('Отрасль не собрана, вместо филиала +'+M(100))}}],
-[CASES_TEXT[9],p=>moveTo(p,0)],[CASES_TEXT[10],p=>moveTo(p,44)],[CASES_TEXT[11],p=>moveTo(p,46)],[CASES_TEXT[12],p=>moveTo(p,40)]];
+[CASES_TEXT[8],p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,SUM.freeBranch);log('Отрасль не собрана, вместо филиала +'+M(SUM.freeBranch))}}],
+[CASES_TEXT[9],p=>moveTo(p,0)],[CASES_TEXT[10],p=>moveTo(p,CELL_AT.present)],[CASES_TEXT[11],p=>moveTo(p,CELL_AT.conf)],[CASES_TEXT[12],p=>moveTo(p,CELL_AT.talks)]];
 export function richest(){return alive().slice().sort((a,b)=>worth(b)-worth(a))[0]}
 export function audit(p,t){const f=Math.max(20,Math.round(t.cash*.15));log(p.name+' сообщает в налоговую про '+t.name+': штраф '+fmt(f));pay(t,f)}
 export const teleAhead=p=>Array.from({length:12},(_,k)=>(p.pos+k+1)%48);
