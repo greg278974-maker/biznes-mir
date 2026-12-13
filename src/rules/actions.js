@@ -34,3 +34,4 @@ export function build(p,i){const c=cells[i];S.built=S.built||{};if(S.built[i])re
 export function sellBr(p,i){const c=cells[i];if(!S.own[i]||!S.own[i].br)return;S.own[i].br--;p.cash+=G[c.g].b/2;log(p.name+' закрывает филиал '+c.n.replace('­',''))}
 export function sellCo(p,i){p.cash+=money(value(i)/2);delete S.own[i];log(p.name+' продаёт '+cells[i].n.replace('­','')+' банку')}
 export function anSnap(){const a=hooks.an();if(!a)return;a.wr.push(S.ps.map(q=>q.out?0:worth(q)))}
+export function trade(p,i,n){const pr=S.price[i];if(n>0){n=Math.min(n,Math.floor(money(p.cash)/pr));if(n<=0)return;p.cash-=money(n*pr);p.sh[i]=(p.sh[i]||0)+n}else{n=Math.min(-n,p.sh[i]||0);if(!n)return;p.cash+=money(n*pr);p.sh[i]-=n;if(!p.sh[i])delete p.sh[i]}}

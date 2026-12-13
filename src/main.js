@@ -1,3 +1,4 @@
+import {debtSettle,sellShares,bankrupt,endGame as endGameRules,resign as resignRules} from './rules/debt.js';
 import {tradable,botWorth,giftRisk,botJudge,tradesLeft,tradeNote,proposeTrade,tradeAnswer,tradeDesc,doTrade} from './rules/trade.js';
 import {EV,CASES,richest,audit,teleAhead,teleTargets,teleRandom,teleport,moveTo,land,roll,step} from './rules/land.js';
 import {buy,take,answer} from './rules/buy.js';
@@ -5,7 +6,7 @@ import {auStep,auMax,startAuction,auNextStep,auRaise,auPass,auEnd} from './rules
 import {afterLand,nextTurn,startTurn} from './rules/turn.js';
 import {rotName,rotSet,rotUsed,rotPool,rotAllowed,rotReplace,rotateRound,rotate,newsEff,newsAdd,applyNews} from './rules/rotation.js';
 import {rnd} from './rules/rng.js';
-import {anSnap,anLog,log,gain,mvAdd,raise,goBust,pay,mortgage,unmortgage,passStart,toJail,giveCard,cardCost,useCard,canBuild,build,sellBr,sellCo} from './rules/actions.js';
+import {trade,anSnap,anLog,log,gain,mvAdd,raise,goBust,pay,mortgage,unmortgage,passStart,toJail,giveCard,cardCost,useCard,canBuild,build,sellBr,sellCo} from './rules/actions.js';
 import {hooks} from './rules/hooks.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
 import {S,set as setS} from './state/store.js';
@@ -37,7 +38,7 @@ let tab='my',busy=false;
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
 const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
-let PICK=null;Object.assign(hooks,{net:NET,tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+let PICK=null;Object.assign(hooks,{net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 function cellPos(i){if(i===0)return'14/14/16/16';if(i===12)return'14/1/16/3';if(i===24)return'1/1/3/3';if(i===36)return'1/14/3/16';if(i<12)return(15)+'/'+(14-i);if(i<24)return(26-i)+'/1';if(i<36)return'1/'+(i-22);return(i-34)+'/15'}
 function lanePos(i){if(i<12)return'14/'+(14-i);if(i<24)return(26-i)+'/2';if(i<36)return'2/'+(i-22);return(i-34)+'/14'}
@@ -348,8 +349,7 @@ function auDraw(){const A=S.au;if(!A)return;const humans=S.ps.filter(q=>!q.bot&&
  <div class="au-ps">${ps}</div><div class="au-feed">${A.feed.slice(-3).reverse().map(t=>`<div>${esc(t)}</div>`).join('')}</div>
  ${me?`<p><b>${esc(q.name)}</b>, ваш ход. Шаг ставки ${fmt(auStep())}. У вас ${fmt(q.cash)}.</p><div class="acts"><button class="gold" id="auUp">Ставлю ${fmt(nb)}</button>${q.cash>=nb+40?`<button class="alt" id="auUp5">Сразу ${fmt(nb+40)}</button>`:''}<button class="alt" id="auNo">Пас</button></div>`:`<p class="hint">${NET.on&&!q.bot?'Ждём ставку: ':'Думает '}${esc(q.name)}...</p><div class="au-bar run" style="--t:.6s"></div>`}`;
  $('modal').hidden=false;if(me){$('auUp').onclick=()=>dispatch({t:'bid',amt:nb});if($('auUp5'))$('auUp5').onclick=()=>dispatch({t:'bid',amt:nb+40});$('auNo').onclick=()=>dispatch({t:'pass'})}}
-function debtUI(){if(!S||!S.debts||!S.debts.length)return;const p=S.ps[S.debts[0]];
- if(p.out||p.cash>=0){S.debts.shift();if(S.debts.length)return debtUI();if(!NET.on||p.id===NET.me)$('modal').hidden=true;if(cur().out&&S.phase!=='auction')return nextTurn();render();if(cur().bot&&S.phase!=='auction')setTimeout(botAct,600);return}
+function debtUI(){if(debtSettle())return;const p=S.ps[S.debts[0]];
  if(NET.on&&p.id!==NET.me){saveGame();return}
  const rows=[];for(const[i,n]of Object.entries(p.sh))rows.push(`<div class="debt-row"><span>Акции ${esc(cells[i].n.replace('­',''))} (${n} шт.)</span><button class="alt" data-dsh="${i}">Продать +${fmt(n*S.price[i])}</button></div>`);
  for(const[i,o]of Object.entries(S.own)){if(o.o!==p.id)continue;const c=cells[i],nm=esc(c.n.replace('­',''));
@@ -388,7 +388,6 @@ function botOffer(b){if(!tradesLeft()||S.lastTr&&S.lastTr[b.id]>=S.round-2)retur
   S.trades=(S.trades||0)+1;S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};render();
   tradeAsk(b,ow,T);return true}
  return false}
-function trade(p,i,n){const pr=S.price[i];if(n>0){n=Math.min(n,Math.floor(money(p.cash)/pr));if(n<=0)return;p.cash-=money(n*pr);p.sh[i]=(p.sh[i]||0)+n}else{n=Math.min(-n,p.sh[i]||0);if(!n)return;p.cash+=money(n*pr);p.sh[i]-=n;if(!p.sh[i])delete p.sh[i]}}
 function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.06);
  for(const i of OWN){S.prev[i]=S.price[i];const o=S.own[i];const d=tr[cells[i].g]+(Math.random()-.5)*.1+(o?o.br*.005:0)+(S.ipo[i]-S.price[i])/S.ipo[i]*.03;S.price[i]=Math.max(S.ipo[i]*.25,S.price[i]*(1+d))}}
 
@@ -765,26 +764,10 @@ function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.f
  $('modal').hidden=false;render();$('again').onclick=()=>{if(NET.on)return netExit();$('modal').dataset.kind='';setS(null);$('modal').hidden=true;$('setup').hidden=false;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}}
 
 /* ===== досрочный конец партии и «Сдаться» ===== */
-/* досрочно завершает только ведущий (или одиночная игра): победит самый богатый */
-function endGame(){if(!S||S.over||NET.on&&!NET.host)return;if(rolling)return setTimeout(endGame,300);
- S.over=true;S.au=null;S.debts=[];S.offer=null;delete S.trq;delete S.phase0;S.phase='end';log('Партия завершена досрочно');over()}
+/* досрочно завершает только ведущий (или одиночная игра): победит самый богатый; ждёт окончания броска */
+function endGame(){if(!S||S.over||NET.on&&!NET.host)return;if(rolling)return setTimeout(endGame,300);endGameRules()}
 /* игрок выбывает: компании банку, всё, что ждало его решения, отменяется */
-function resign(id){if(!S||S.over||NET.on&&!NET.host)return;const q=S.ps[id];if(!q||q.bot||q.out)return;if(rolling)return setTimeout(()=>resign(id),300);
- const turn=cur()===q,off=S.phase==='offer'?S.trq?(S.trq.from===id||S.trq.to===id):!!S.own[S.offer]&&(S.own[S.offer].o===id||turn):false;
- const debt=S.debts?S.debts.indexOf(id):-1,A=S.phase==='auction'?S.au:null;
- goBust(q,null,' сдаётся и выбывает');q.jail=0;
- if(alive().length<2||!S.ps.some(x=>!x.bot&&!x.out))return endGame();
- let wake=false;
- if(debt>=0){S.debts.splice(debt,1);if(debt===0&&(!NET.on||id===NET.me))$('modal').hidden=true;wake=debt===0&&!S.debts.length}
- if(off){delete S.trq;if(S.phase0){S.phase=S.phase0;delete S.phase0}else if(S.phase==='offer')afterLand();$('modal').hidden=true;wake=true}
- /* чужое право выкупа на уже ничью компанию */
- if(S.phase==='take'&&!S.own[S.offer]){afterLand();if(!turn&&cur().bot)wake=true}
- if(A){const was=A.cur===id,j=A.act.indexOf(id);
-  if(A.lead===id){log('Ставка выбывшего отменена, торги начинаются заново');S.au=null;if(!startAuction(A.i)){$('modal').hidden=true;afterLand();wake=true}}
-  else if(j>=0){A.act.splice(j,1);if(A.k>j)A.k--;A.feed.push(q.name+': выбывает');if(was)auNext();else auDraw()}}
- if(turn){S.again=false;if(S.phase!=='auction'&&!(S.debts&&S.debts.length)){teleClose();if(!NET.on)$('modal').hidden=true;return nextTurn()}render();if(S.debts&&S.debts.length)debtUI();return}
- render();if(S.debts&&S.debts.length)return debtUI();
- if(wake&&cur().bot&&S.phase!=='auction')setTimeout(botAct,700)}
+function resign(id){if(!S||S.over||NET.on&&!NET.host)return;const q=S.ps[id];if(!q||q.bot||q.out)return;if(rolling)return setTimeout(()=>resign(id),300);resignRules(id)}
 /* подтверждение отдельным окном, чтобы не мешать окнам хода */
 function ask(text,hint,yes,run){$('askText').textContent=text;$('askHint').textContent=hint;$('askYes').textContent=yes;$('askov').hidden=false;
  $('askYes').onclick=()=>{$('askov').hidden=true;run()};$('askNo').onclick=()=>{$('askov').hidden=true}}
@@ -809,10 +792,10 @@ function apply(a){
   case'pass':return auPass(S.au.cur);
   case'trade':return proposeTrade(a);
   case'tradeAns':return tradeAnswer(a.ok);
-  case'dsh':{const q=S.ps[S.debts[0]],i=a.i;q.cash+=money(q.sh[i]*S.price[i]);log(q.name+' продаёт акции '+cells[i].n.replace('­',''));delete q.sh[i];return debtUI()}
+  case'dsh':sellShares(a.i);return debtUI();
   case'dbr':sellBr(S.ps[S.debts[0]],a.i);return debtUI();
   case'dmg':mortgage(S.ps[S.debts[0]],a.i);return debtUI();
-  case'bankrupt':{const q=S.ps[S.debts[0]];q.cash=0;goBust(q,null);S.debts.shift();$('modal').hidden=true;if(alive().length<2)return over();if(q===cur())return nextTurn();render();if(cur().bot)setTimeout(botAct,600);return}
+  case'bankrupt':return bankrupt();
  }
  const p=cur();
  switch(a.t){
