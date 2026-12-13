@@ -1,3 +1,4 @@
+import {auStep,auMax,startAuction,auNextStep,auRaise,auPass,auEnd} from './rules/auction.js';
 import {afterLand,nextTurn,startTurn} from './rules/turn.js';
 import {rotName,rotSet,rotUsed,rotPool,rotAllowed,rotReplace,rotateRound,rotate,newsEff,newsAdd,applyNews} from './rules/rotation.js';
 import {rnd} from './rules/rng.js';
@@ -63,7 +64,7 @@ cells.forEach(c=>{if(!c.g)return;c.b={n:c.n,rn:c.rn,pn:c.pn,rv:c.rv,cost:c.cost,
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
 const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
-let PICK=null;Object.assign(hooks,{net:NET,render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+let PICK=null;Object.assign(hooks,{net:NET,auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),an:()=>AN(),debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
 function cellPos(i){if(i===0)return'14/14/16/16';if(i===12)return'14/1/16/3';if(i===24)return'1/1/3/3';if(i===36)return'1/14/3/16';if(i<12)return(15)+'/'+(14-i);if(i<24)return(26-i)+'/1';if(i<36)return'1/'+(i-22);return(i-34)+'/15'}
 function lanePos(i){if(i<12)return'14/'+(14-i);if(i<24)return(26-i)+'/2';if(i<36)return'2/'+(i-22);return(i-34)+'/14'}
@@ -389,23 +390,10 @@ function waiting(){if(!S||S.over)return null;const mine=q=>!!q&&!q.bot&&!q.out&&
 /* закрытие информационного окна: если игра ждёт ответа, возвращаем нужное окно */
 function modalClose(){$('modal').hidden=true;const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}}
 /* auction */
-function auStep(){return 10}
-function auMax(q,i){const c=cells[i],v=value(i);const others=cells.filter(x=>x.g===c.g&&x.i!==i);const mine=others.filter(x=>S.own[x.i]&&S.own[x.i].o===q.id).length;const blocks=others.some(x=>S.own[x.i]&&S.own[x.i].o!==q.id);
- let k=.55+Math.random()*.35;if(mine)k+=mine===others.length?.7:.3;if(blocks&&!mine)k-=.15;if(S.price[i]<S.ipo[i]*.8)k+=.15;return Math.min(money(v*k),q.cash-(q.cash>400?120:40))}
-function startAuction(i){const p=cur();const v=value(i),start=Math.max(10,Math.round(v*.5/10)*10);const ord=[];for(let k=1;k<=S.ps.length;k++){const q=S.ps[(p.id+k)%S.ps.length];if(!q.out&&q.cash>start)ord.push(q.id)}
- if(!ord.length)return false;S.au={i,bid:start-auStep(),lead:null,act:ord,k:0,feed:[],max:{}};ord.forEach(id=>{const q=S.ps[id];if(q.bot)S.au.max[id]=auMax(q,i)});S.phase='auction';log('Аукцион: '+cells[i].n.replace('­','')+', старт '+fmt(start));render();auNext();return true}
-function auNext(){const A=S.au;if(!A)return;
- const live=A.act.filter(id=>id!==A.lead);if(!live.length||(A.lead===null&&!A.act.length))return auEnd();
- let id=A.act[A.k%A.act.length];if(id===A.lead){A.k++;id=A.act[A.k%A.act.length]}
- const q=S.ps[id],nb=A.bid+auStep();A.cur=id;auDraw();
+/* следующий участник: правило в rules/auction.js, здесь окно и таймеры ставок бота */
+function auNext(){const w=auNextStep();if(!w)return;const{A,id,q,nb}=w;auDraw();
  if(q.cash<nb){const A0=A;return setTimeout(()=>{if(S&&S.au===A0&&A0.cur===id)auPass(id)},350)}
  if(q.bot){const fast=!S.ps.some(x=>!x.bot&&!x.out);setTimeout(()=>{if(!S||S.au!==A)return;(nb<=A.max[id])?auRaise(id,nb):auPass(id)},fast?120:(A.lead===null?700:520+Math.random()*350))}}
-function auRaise(id,amt){const A=S.au;A.bid=amt;A.lead=id;A.feed.push(S.ps[id].name+': '+fmt(amt));SFX.bid();A.k=A.act.indexOf(id)+1;saveGame();auNext()}
-function auPass(id){const A=S.au;const j=A.act.indexOf(id);A.act.splice(j,1);A.feed.push(S.ps[id].name+': пас');if(A.k>j)A.k--;saveGame();auNext()}
-function auEnd(){const A=S.au,i=A.i,c=cells[i];S.au=null;$('modal').hidden=true;
- if(A.lead!==null){const w=S.ps[A.lead];w.cash-=A.bid;S.own[i]={o:w.id,br:0};{const a=AN();if(a){a.st[w.id].auWon++;a.st[w.id].auSum+=A.bid;a.buys.push([S.round,w.id,i,A.bid,'a']);a.au.push([S.round,i,value(i),A.bid,w.id])}}SFX.gavel();if(!w.bot)setTimeout(SFX.deal,150);log('Продано! '+c.n.replace('­','')+' уходит к '+w.name+' за '+fmt(A.bid))}
- else{const a=AN();if(a)a.au.push([S.round,i,value(i),0,-1])}if(A.lead===null)log('На аукционе '+c.n.replace('­','')+' никто не купил');
- if(cur().out)return nextTurn();afterLand();if(alive().length<2)return over();render();if(cur().bot)setTimeout(botAct,750)}
 function auDraw(){const A=S.au;if(!A)return;const humans=S.ps.filter(q=>!q.bot&&!q.out);if(!humans.length){$('modal').hidden=true;return}
  const c=cells[A.i],q=S.ps[A.cur],nb=A.bid+auStep(),me=!q.bot&&q.cash>=nb&&(!NET.on||q.id===NET.me);
  const ps=S.ps.filter(x=>!x.out).map(x=>`<span class="${A.lead===x.id?'lead':''}${A.act.includes(x.id)?'':' out'}" style="${A.cur===x.id?'outline:2px solid '+x.col:''}">${esc(x.name)}</span>`).join('');

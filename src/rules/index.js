@@ -5,3 +5,4 @@ export { hooks } from './hooks.js';
 export { rand01 } from './rng.js';
 export * from './rotation.js';
 export * from './turn.js';
+export * from './auction.js';
