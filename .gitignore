@@ -8,3 +8,5 @@ building-gen/
 node_modules/
 dist/
 dist-test/
+public/config.test.js
+config.test.js

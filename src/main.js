@@ -1,3 +1,6 @@
+import {netRandom,netIsLocal,netTransport} from './net/transport.js';
+import {seatOf,seatJoin,seatLeave,seatValid} from './net/seats.js';
+import {sessionSaved,sessionForget,sessionRemember} from './net/session.js';
 import {sndLoad,sndSave,cosLoad,cosSave as cosSaveS,animLoad,animSave,autoLoad,autoSave,themeSave,viewLoad,viewSave,nameLoad,nameSave} from './state/settings.js';
 import {saveRead,saveWrite,saveClear,archRead,archPush} from './state/save.js';
 import {fameLoad,fkey,fameOf,fameRecord,fameGuest} from './state/fame.js';
@@ -43,7 +46,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let tab='my',busy=false;
 /* состояние сетевой игры; в одиночной on=false и ничего не меняется */
-const NET={on:false,host:false,me:null,code:'',token:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
+const NET={on:false,host:false,me:null,code:'',uid:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0};
 const myTurn=()=>{const p=cur();return!p.bot&&(!NET.on||p.id===NET.me)};
 installBots();let PICK=null;Object.assign(hooks,{net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{PICK=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 
@@ -798,81 +801,20 @@ function apply(a){
  if(alive().length<2)return over();render()}
 
 /* ===== сетевая игра по комнатам. Ведущий (создатель комнаты) считает правила и ботов, гости шлют действия и рисуют снимок ===== */
-const NET_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+/* транспорт, места и запись сеанса: src/net/ */
 const NET_BOTS=['Бот Вера','Бот Алия','Бот Арман','Бот Дана'];
-const netRandom=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,v=>NET_CHARS[v%NET_CHARS.length]).join('')};
-const netIsLocal=()=>{const c=window.BM_CONFIG;return!c||!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY||new URLSearchParams(location.search).has('local')};
-/* всё, что пришло из сети, чистим от разметки */
-const netClean=v=>JSON.parse(JSON.stringify(v===undefined?null:v),(k,x)=>typeof x==='string'?x.replace(/[<>"]/g,''):x);
-
-/* транспорт: create, get, update, send, listen, close */
-function LocalTransport(){const key=c=>'bm-room-'+c;let ch=null,h=null,code='';
- const read=c=>{try{return JSON.parse(localStorage.getItem(key(c)))}catch(e){return null}};
- const open=c=>{if(ch&&code===c)return;if(ch)ch.close();code=c;ch=new BroadcastChannel('bm-net-'+c);ch.onmessage=e=>{const m=e.data;if(!h)return;if(m.k==='move'&&h.move)h.move(netClean(m.action));if(m.k==='room'&&h.room)h.room(netClean(m.room))}};
- return{name:'local',
-  async create(room){const old=read(room.code);if(old&&Date.now()-old.t<864e5)return false;localStorage.setItem(key(room.code),JSON.stringify(Object.assign({t:Date.now()},room)));return true},
-  async get(c){return netClean(read(c))},
-  async update(c,patch){open(c);const r=Object.assign(read(c)||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
-  async send(c,seat,action){open(c);ch.postMessage({k:'move',action})},
-  async listen(c,handlers){open(c);h=handlers;if(h.status)h.status('в сети')},
-  refresh(){if(!code)return;if(ch)ch.close();ch=null;open(code);if(h&&h.status)h.status('в сети')},
-  close(){if(ch)ch.close();ch=null}}}
-let supaLoad=null;
-function loadSupa(){if(window.supabase)return Promise.resolve();return supaLoad||(supaLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src=SUPA_JS;s.onload=ok;s.onerror=()=>{supaLoad=null;s.remove();no(new Error('не загрузилась библиотека связи'))};document.head.appendChild(s)}))}
-function SupabaseTransport(cfg){let db=null,ch=null,timer=null,again=null;
- const client=async()=>{if(db)return db;await loadSupa();return db=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(u,o)=>fetch(u,o&&o.method==='PATCH'&&String(o.body).length<30000?Object.assign({},o,{keepalive:true}):o)}})};
- const must=r=>{if(r.error)throw new Error(r.error.message);return r.data};
- const now=()=>new Date().toISOString();
- const t={name:'supabase',got:{realtime:0,poll:0},
-  async create(room){const d=await client();const r=await d.from('rooms').insert(Object.assign({updated_at:now()},room));if(r.error){if(r.error.code==='23505')return false;throw new Error(r.error.message)}return true},
-  async get(c){const d=await client();return netClean(must(await d.from('rooms').select('code,host_token,state,seats,version').eq('code',c).maybeSingle()))},
-  async update(c,patch){const d=await client();must(await d.from('rooms').update(Object.assign({updated_at:now()},patch)).eq('code',c))},
-  async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat,action}))},
-  /* основной канал realtime; раз в 2,5 с подстраховка запросом, если realtime молчит */
-  async listen(c,h){const d=await client();const seen=new Set();let cursor=0,busy=false;
-   if(h.move){const top=must(await d.from('moves').select('id').eq('room',c).order('id',{ascending:false}).limit(1));cursor=top[0]?top[0].id:0}
-   const base=cursor;
-   const move=(row,via)=>{if(row.id<=base||seen.has(row.id))return;seen.add(row.id);t.got[via]++;h.move(netClean(row.action))};
-   const room=(row,via)=>{if(row&&row.seats&&row.version>h.ver()){t.got[via]++;h.room(netClean(row))}};
-   const subscribe=()=>{if(ch)d.removeChannel(ch);const mine=ch=d.channel('bm-'+c+'-'+netRandom(4));
-    if(h.move)ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'moves',filter:'room=eq.'+c},p=>move(p.new,'realtime'));
-    if(h.room)ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'code=eq.'+c},p=>room(p.new,'realtime'));
-    mine.subscribe(s=>{if(s==='SUBSCRIBED'&&ch===mine)h.status('в сети')})};
-   const poll=async()=>{if(busy)return;busy=true;try{
-     if(h.move){const rows=must(await d.from('moves').select('id,action').eq('room',c).gt('id',cursor).order('id'));for(const r of rows){cursor=r.id;move(r,'poll')}}
-     if(h.room)room(must(await d.from('rooms').select('code,state,seats,version').eq('code',c).gt('version',h.ver()).maybeSingle()),'poll');
-     h.status('в сети')}catch(e){h.status('переподключение')}busy=false};
-   subscribe();timer=setInterval(poll,2500);again=()=>{subscribe();poll()}},
-  refresh(){if(again)again()},
-  close(){clearInterval(timer);if(db&&ch)db.removeChannel(ch);ch=null}};
- return t}
-const netTransport=()=>netIsLocal()?LocalTransport():SupabaseTransport(window.BM_CONFIG);
-
 const roundText=()=>S.over||S.limit&&S.round>S.limit?'Партия окончена':'Круг '+S.round+(S.limit?' из '+S.limit:'');
 function netLabel(){return NET.on?' · комната '+NET.code+' · '+NET.status:''}
 function netSetStatus(s){if(NET.status===s)return;NET.status=s;const a=$('netStat');if(a)a.textContent=s;if(S&&$('rnd'))$('rnd').textContent=roundText()+netLabel()}
-const netRead=(store,k)=>{try{return window[store].getItem(k)||''}catch(e){return''}};
-const netWrite=(store,k,v)=>{try{v===null?window[store].removeItem(k):window[store].setItem(k,v)}catch(e){}};
-function netMyToken(){let t=netRead('sessionStorage','bm-token')||(netIsLocal()?'':netRead('localStorage','bm-token'));if(!t)t=netRandom(20);
- netWrite('sessionStorage','bm-token',t);if(!netIsLocal()&&!netRead('localStorage','bm-token'))netWrite('localStorage','bm-token',t);return t}
-
-/* запись bm-session: куда вернуться. В sessionStorage копия этой вкладки, в localStorage последняя (для закрытой вкладки) */
-const NET_TTL=12*3600e3;
-const netParse=s=>{try{const r=JSON.parse(s);return r&&/^[A-Z2-9]{4}$/.test(r.code)&&r.token?r:null}catch(e){return null}};
-function netSaved(){const r=netParse(netRead('sessionStorage','bm-session'))||netParse(netRead('localStorage','bm-session'));
- if(!r||!!r.local!==netIsLocal())return null;if(!(Date.now()-r.savedAt<NET_TTL)){netForget(r.token);return null}return r}
-function netForget(token){netWrite('sessionStorage','bm-session',null);const l=netParse(netRead('localStorage','bm-session'));if(!l||l.token===token)netWrite('localStorage','bm-session',null)}
-function netRemember(){if(!NET.on||NET.gone||!NET.seats)return;if(S&&S.over)return netForget(NET.token);
- const seat=NET.seats.list.findIndex(x=>x&&x.token===NET.token);if(seat<0)return;
- const v=JSON.stringify({code:NET.code,token:NET.token,host:NET.host,seat,savedAt:Date.now(),local:netIsLocal()});netWrite('sessionStorage','bm-session',v);netWrite('localStorage','bm-session',v)}
+const netSaved=()=>sessionSaved(netIsLocal());
+const netForget=sessionForget;
+function netRemember(){if(!NET.on||NET.gone||!NET.seats)return;if(S&&S.over)return netForget(NET.code);
+ const seat=seatOf(NET.seats.list,NET.uid);if(seat<0)return;sessionRemember(NET.code,NET.host,seat,netIsLocal())}
 /* открыта ли уже вкладка этого игрока в этом браузере: два ведущих одной комнаты быть не должно */
 const netPeer=NETWORK_ENABLED&&window.BroadcastChannel?new BroadcastChannel('bm-alive'):null;
-if(netPeer)netPeer.onmessage=e=>{const m=e.data;if(m&&m.ask&&NET.on&&!NET.gone&&m.ask===NET.code&&m.token===NET.token)netPeer.postMessage({here:m.token,code:NET.code})};
-function netAlive(code,token){return new Promise(ok=>{if(!netPeer)return ok(false);const c=new BroadcastChannel('bm-alive');const done=v=>{clearTimeout(t);c.close();ok(v)};const t=setTimeout(()=>done(false),300);
- c.onmessage=e=>{if(e.data&&e.data.here===token&&e.data.code===code)done(true)};c.postMessage({ask:code,token})})}
-async function netTokenFor(code){const r=netSaved();const t=r&&r.code===code?r.token:netMyToken();
- const fresh=await netAlive(code,t)?netRandom(20):t;netWrite('sessionStorage','bm-token',fresh);return fresh}
+if(netPeer)netPeer.onmessage=e=>{const m=e.data;if(m&&m.ask&&NET.on&&!NET.gone&&m.ask===NET.code&&m.uid===NET.uid)netPeer.postMessage({here:m.uid,code:NET.code})};
+function netAlive(code,uid){return new Promise(ok=>{if(!netPeer)return ok(false);const c=new BroadcastChannel('bm-alive');const done=v=>{clearTimeout(t);c.close();ok(v)};const t=setTimeout(()=>done(false),300);
+ c.onmessage=e=>{if(e.data&&e.data.here===uid&&e.data.code===code)done(true)};c.postMessage({ask:code,uid})})}
 
 /* ведущий: снимок состояния в комнату */
 let netTimer=null,netBusy=false,netAgain=false,netLast='';
@@ -916,22 +858,22 @@ function can(a,from){if(!S||S.over||rolling||!a)return false;const q=S.ps[from];
  return false}
 
 /* ведущий: действия гостей */
-function netMove(a){if(!a||!NET.host)return;if(a.t==='join')return netSeat(a);
- if(a.t==='leave'){const L=NET.seats.list,k=L.findIndex(x=>x&&x.token===a.token);if(k<1||!S||!S.over)return;L[k]=null;if($('rmSeats'))$('rmSeats').textContent=netTable();return netPublish()}
- const s=NET.seats.list.find(x=>x&&x.token===a.token);if(!s||s.pid===undefined)return;
+/* uid: автор хода из строки moves (JWT) или id вкладки; содержимому action про автора не верим */
+function netMove(a,uid){if(!a||!NET.host||!uid)return;if(a.t==='join')return netSeat(a,uid);
+ if(a.t==='leave'){if(!S||!S.over)return;if(seatLeave(NET.seats.list,uid)<0)return;if($('rmSeats'))$('rmSeats').textContent=netTable();return netPublish()}
+ const s=NET.seats.list.find(x=>x&&x.uid===uid);if(!s||s.pid===undefined)return;
  if(a.t==='face'){if(S&&isFace(a.avatar)&&!S.ps.some(q=>q.id!==s.pid&&avatarNo(q)===a.avatar)){s.avatar=S.ps[s.pid].avatar=a.avatar;render();netPublish()}return}
  if(a.t==='skin'){if(S&&isTok(a.skin)&&!S.ps.some(q=>q.id!==s.pid&&tokenOf(q)===a.skin)){s.skin=S.ps[s.pid].token=a.skin;render();netPublish()}return}if(a.t==='resign'){resign(s.pid);return netPublish()}if(!can(a,s.pid))return;apply(a);netPublish()}
-function netSeat(a){const L=NET.seats.list;if(S||!a.token||!Number.isInteger(a.seat)||a.seat<0||a.seat>=L.length||L[a.seat]&&L[a.seat].token!==a.token)return;
- L.forEach((x,k)=>{if(x&&x.token===a.token)L[k]=null});L[a.seat]={name:String(a.name||'').trim().slice(0,18)||'Игрок '+(a.seat+1),token:a.token,skin:isTok(a.skin)?a.skin:'',avatar:isFace(a.avatar)?a.avatar:0,total:Number.isFinite(a.total)?Math.max(0,Math.min(1e9,a.total)):0};netPublish();netLobby()}
+function netSeat(a,uid){if(S||!seatJoin(NET.seats.list,uid,a,{tok:isTok,face:isFace}))return;netPublish();netLobby()}
 
 /* гость: отправка действия и приём снимков */
 function netSend(a){if(NET.me===null)return;const m=$('modal');if(m.dataset.kind){m.querySelectorAll('button').forEach(b=>b.disabled=true);clearTimeout(netSend.t);netSend.t=setTimeout(()=>{NET.mkey='';netModal()},6000)}
- NET.t.send(NET.code,NET.me,Object.assign({token:NET.token},a)).catch(()=>netSetStatus('переподключение'))}
+ NET.t.send(NET.code,NET.me,Object.assign({},a)).catch(()=>netSetStatus('переподключение'))}
 function netRoom(r){if(!r||!r.seats||r.version<=NET.ver)return;NET.ver=r.version;NET.seats=r.seats;
- const s=r.seats.list.find(x=>x&&x.token===NET.token);NET.me=s&&s.pid!==undefined?s.pid:null;
+ const s=r.seats.list.find(x=>x&&x.uid===NET.uid);NET.me=s&&s.pid!==undefined?s.pid:null;
  if(!r.state){netLobby();return}
- netRemember();if(r.state.over)netForget(NET.token);
- if(NET.me===null){netForget(NET.token);netOpen(`<h2>Партия уже началась</h2><p>В этой комнате для вас нет места.</p><button class="alt" id="netBack">Назад</button>`);$('netBack').onclick=netLeave;return}
+ netRemember();if(r.state.over)netForget(NET.code);
+ if(NET.me===null){netForget(NET.code);netOpen(`<h2>Партия уже началась</h2><p>В этой комнате для вас нет места.</p><button class="alt" id="netBack">Назад</button>`);$('netBack').onclick=netLeave;return}
  NET.next=r.state;netTake()}
 function netTake(){if(NET.anim||!NET.next)return;const st=NET.next;
  if(S&&(st.gid||0)!==(S.gid||0))netFresh();
@@ -972,7 +914,7 @@ function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('acts');
 
 /* меню и комната ожидания */
 function netOpen(html){$('netbody').innerHTML=html;$('netov').hidden=false}
-function netLeave(){NET.gone=true;netForget(NET.token);location.href=location.pathname+(new URLSearchParams(location.search).has('local')?'?local':'')}
+function netLeave(){NET.gone=true;netForget(NET.code);location.href=location.pathname+(new URLSearchParams(location.search).has('local')?'?local':'')}
 const netSavedName=nameLoad;
 function netKeepName(v){nameSave(v)}
 function netError(t){const e=$('netErr');if(e)e.textContent=t}
@@ -993,25 +935,26 @@ function netMenu(code){netOpen(`<h2>Игра по сети</h2>
  $('netBack').onclick=()=>{$('netov').hidden=true};$('netCreate').onclick=netCreate;$('netFind').onclick=netJoin}
 function netTkDraw(){const b=$('netTk');if(!b)return;
  if(!MQ.matches){b.innerHTML=facePic(COS.faces[0]);b.setAttribute('aria-label','Выбрать аватар');b.parentNode.firstChild.textContent='Ваш аватар';
-  b.onclick=()=>pickFace(COS.faces[0],[],n=>{COS.faces[0]=n;cosSave();netTkDraw();drawSlots();const L=NET.on&&NET.seats&&NET.seats.list,k=L?L.findIndex(x=>x&&x.token===NET.token):-1;if(k<0)return;
-   if(NET.host){L[k].avatar=n;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,token:NET.token,skin:COS.slots[0],avatar:n,total:L[k].total}).catch(()=>{})});return}
+  b.onclick=()=>pickFace(COS.faces[0],[],n=>{COS.faces[0]=n;cosSave();netTkDraw();drawSlots();const L=NET.on&&NET.seats&&NET.seats.list,k=L?seatOf(L,NET.uid):-1;if(k<0)return;
+   if(NET.host){L[k].avatar=n;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,skin:COS.slots[0],avatar:n,total:L[k].total}).catch(()=>{})});return}
 b.innerHTML=tokPic(COS.slots[0],PC[0]);b.setAttribute('aria-label','Выбрать фишку');b.onclick=()=>pickToken(COS.slots[0],[],t=>{COS.slots[0]=t;cosSave();netTkDraw();drawSlots();
  /* уже сидим за столом: сообщаем новый выбор ведущему */
- const L=NET.on&&NET.seats&&NET.seats.list,k=L?L.findIndex(x=>x&&x.token===NET.token):-1;if(k<0)return;if(NET.host){L[k].skin=t;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,token:NET.token,skin:t,avatar:COS.faces[0],total:L[k].total}).catch(()=>{})})}
+ const L=NET.on&&NET.seats&&NET.seats.list,k=L?seatOf(L,NET.uid):-1;if(k<0)return;if(NET.host){L[k].skin=t;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,skin:t,avatar:COS.faces[0],total:L[k].total}).catch(()=>{})})}
 function netName(){const v=($('netName')?$('netName').value:'').trim().slice(0,18);if(v)netKeepName(v);return v}
-async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netName()||'Игрок 1',token=netMyToken(),t=netTransport();
- const seats={list:Array.from({length:n},(_,k)=>k?null:{name,token,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
+async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netName()||'Игрок 1',t=netTransport();
  btn.disabled=true;netError('Создаём комнату…');
- try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_token:token,state:null,seats,version:1}))continue;
-   Object.assign(NET,{on:true,host:true,code,token,t,seats,ver:1,status:'подключение'});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netLobby();return}
+ let uid;try{uid=await t.uid()}catch(e){btn.disabled=false;return netError('Не получилось: '+e.message)}
+ const seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
+
+ try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1}))continue;
+   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение'});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netLobby();return}
   throw new Error('не удалось подобрать свободный код')}catch(e){btn.disabled=false;netError('Не получилось: '+e.message)}}
 async function netJoin(){const btn=$('netFind'),code=$('netCode').value.trim().toUpperCase(),t=netTransport();netName();
  if(!/^[A-Z2-9]{4}$/.test(code))return netError('Код состоит из 4 букв и цифр.');
  btn.disabled=true;netError('Ищем комнату…');
- const token=await netTokenFor(code);
- try{const room=await t.get(code);if(!room||!room.seats)throw new Error('комната '+code+' не найдена');
-  if(room.state&&!room.seats.list.some(x=>x&&x.token===token))throw new Error('партия в этой комнате уже началась');
-  Object.assign(NET,{on:true,host:false,code,token,t,me:null,ver:0,status:'подключение'});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver});netRoom(room)}
+ try{const uid=await t.uid();const room=await t.get(code);if(!room||!room.seats)throw new Error('комната '+code+' не найдена');
+  if(room.state&&seatOf(room.seats.list,uid)<0)throw new Error('партия в этой комнате уже началась');
+  Object.assign(NET,{on:true,host:false,code,uid,t,me:null,ver:0,status:'подключение'});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver});netRoom(room)}
  catch(e){btn.disabled=false;netError('Не получилось: '+e.message)}}
 const netLink=()=>location.href.split(/[?#]/)[0]+'?room='+NET.code+(netIsLocal()?'&local':'');
 const netInvite=()=>'Играем в Бизнес Мир. Код комнаты: '+NET.code;
@@ -1028,7 +971,7 @@ async function netShare(){if(!navigator.share)return netCopyLink('netShare');
  try{await navigator.share({text:netInvite(),url:netLink()})}catch(e){if(!e||e.name!=='AbortError')netCopyLink('netShare')}}
 function netShareHtml(){const link=netLink(),u=encodeURIComponent(link),t=encodeURIComponent(netInvite());
  return`<div class="nshare"><button class="gold" id="netShare">Поделиться</button><button class="alt" id="netCopy">Скопировать ссылку</button><a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a></div>`}
-function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.findIndex(x=>x&&x.token===NET.token),typed=$('netSeatName')?$('netSeatName').value:netSavedName();
+function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=seatOf(L,NET.uid),typed=$('netSeatName')?$('netSeatName').value:netSavedName();
  const link=netLink();
  netOpen(`<h2>Комната <span id="netRoomCode">${esc(NET.code)}</span></h2>
  ${netShareHtml()}
@@ -1041,7 +984,7 @@ function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=L.find
  $('netBack').onclick=netLeave;if($('netStart'))$('netStart').onclick=netStart;netTkDraw();
  $('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
  $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{const name=$('netSeatName').value.trim().slice(0,18);if(name)netKeepName(name);b.disabled=true;
-  NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,token:NET.token,skin:COS.slots[0],total:fameOf(name||'Игрок '+(+b.dataset.seat+1)).total,avatar:COS.faces[0]}).catch(e=>netError('Не получилось: '+e.message))})}
+  NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,skin:COS.slots[0],total:fameOf(name||'Игрок '+(+b.dataset.seat+1)).total,avatar:COS.faces[0]}).catch(e=>netError('Не получилось: '+e.message))})}
 /* кто сядет за стол в новой партии */
 const netTable=()=>{const L=NET.seats.list,men=L.filter(Boolean).map(s=>s.name),free=L.length-men.length;return'За столом: '+men.join(', ')+(free?NET.seats.bots?' и боты: '+free:'. Свободных мест: '+free:'')};
 function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[],bot=NET.seats.bot||{};
@@ -1050,7 +993,7 @@ function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[],bot=NE
  giveTokens(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].skin:bot[seatOf[p.id]]])));
  {const was=NET.seats.botFace||{};giveAvatars(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].avatar:was[seatOf[p.id]]])))}
  NET.seats.bot={};NET.seats.botFace={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k]){L[k].skin=p.token;L[k].avatar=p.avatar}else{NET.seats.bot[k]=p.token;NET.seats.botFace[k]=p.avatar}});
- NET.me=L.find(x=>x&&x.token===NET.token).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);
+ NET.me=L.find(x=>x&&x.uid===NET.uid).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);
  /* номер партии в комнате: по нему гости понимают, что началась новая */
  S.gid=NET.seats.gid||0;netPublish()}
 /* убрать всё от прошлой партии перед новой */
@@ -1059,18 +1002,17 @@ function netRematch(rounds){if(!NET.host||!S||!S.over)return;const L=NET.seats.l
  if(L.filter(Boolean).length<2&&!NET.seats.bots)return $('rmSeats').textContent='Нужно минимум 2 игрока: за столом никого не осталось.';
  NET.seats.rounds=rounds;NET.seats.gid=(NET.seats.gid||0)+1;netFresh();netStart()}
 /* «Выйти»: гость сообщает ведущему, чтобы тот освободил место */
-async function netExit(){if(!NET.host&&NET.me!==null){try{await Promise.race([NET.t.send(NET.code,NET.me,{t:'leave',token:NET.token}),new Promise(ok=>setTimeout(ok,1200))])}catch(e){}}netLeave()}
-/* можно ли вернуться по записи: комната есть, партия не окончена, токен подходит */
-const netValid=(rec,room)=>!!room&&!!room.seats&&!(room.state&&room.state.over)&&(rec.host?room.host_token===rec.token:!room.state||room.seats.list.some(x=>x&&x.token===rec.token));
-async function netOffer(rec){if(await netAlive(rec.code,rec.token))return false;
- try{if(!netValid(rec,await netTransport().get(rec.code))){netForget(rec.token);return false}}catch(e){/* нет связи: всё равно предложим, проверим при нажатии */}
+async function netExit(){if(!NET.host&&NET.me!==null){try{await Promise.race([NET.t.send(NET.code,NET.me,{t:'leave'}),new Promise(ok=>setTimeout(ok,1200))])}catch(e){}}netLeave()}
+/* можно ли вернуться по записи: комната есть, партия не окончена, uid подходит (seatValid в net/seats.js) */
+async function netOffer(rec){const t=netTransport();let uid='';try{uid=await t.uid()}catch(e){}
+ if(uid&&await netAlive(rec.code,uid))return false;
+ try{if(!seatValid(rec,await t.get(rec.code),uid)){netForget(rec.code);return false}}catch(e){/* нет связи: всё равно предложим, проверим при нажатии */}
  if(S||NET.on)return true;
  netOpen(`<h2>Вернуться в комнату <span id="netRoomCode">${esc(rec.code)}</span>?</h2><p class="hint">${rec.host?'Вы вели эту партию: она продолжится с того же места.':'Ваше место за столом сохранено.'}</p><p class="hint" id="netErr"></p><button class="gold" id="netYes">Вернуться</button><button class="alt" id="netBack">Нет</button>`);
- $('netBack').onclick=()=>{netForget(rec.token);$('netov').hidden=true};$('netYes').onclick=()=>netReturn(rec);return true}
+ $('netBack').onclick=()=>{netForget(rec.code);$('netov').hidden=true};$('netYes').onclick=()=>netReturn(rec);return true}
 async function netReturn(rec){const btn=$('netYes'),t=netTransport();btn.disabled=true;netError('Подключаемся…');
- try{const room=await t.get(rec.code);if(!netValid(rec,room)){netForget(rec.token);btn.remove();return netError('Этой комнаты больше нет или партия окончена.')}
-  netWrite('sessionStorage','bm-token',rec.token);
-  const base={on:true,host:!!rec.host,code:rec.code,token:rec.token,t,status:'подключение'};
+ try{const uid=await t.uid(),room=await t.get(rec.code);if(!seatValid(rec,room,uid)){netForget(rec.code);btn.remove();return netError('Этой комнаты больше нет или партия окончена.')}
+  const base={on:true,host:!!rec.host,code:rec.code,uid,t,status:'подключение'};
   if(!rec.host){Object.assign(NET,base,{me:null,ver:0});await t.listen(rec.code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver});return netRoom(room)}
   /* ведущий. Версию берём с запасом: запись, отправленная перед перезагрузкой, могла ещё не дойти */
   Object.assign(NET,base,{seats:room.seats,ver:room.version+5});await t.listen(rec.code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});
@@ -1078,7 +1020,7 @@ async function netReturn(rec){const btn=$('netYes'),t=netTransport();btn.disable
   netRestore(room.state)}
  catch(e){NET.on=false;if(btn.isConnected)btn.disabled=false;netError('Не получилось: '+e.message)}}
 function netRestore(st){st.cells.forEach(([n,rn,pn,rv,fr],i)=>Object.assign(cells[i],{n,rn,pn,rv,fresh:fr}));delete st.cells;if(st.over)st.fameDone=[];
- setS(st);rolling=false;const s=NET.seats.list.find(x=>x&&x.token===NET.token);NET.me=s&&s.pid!==undefined?s.pid:0;
+ setS(st);rolling=false;const s=NET.seats.list.find(x=>x&&x.uid===NET.uid);NET.me=s&&s.pid!==undefined?s.pid:0;
  $('setup').hidden=true;$('netov').hidden=true;buildBoard();render();netPublish();
  /* возобновляем то, что держалось на таймерах */
  if(S.debts&&S.debts.length)debtUI();

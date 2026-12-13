@@ -8,7 +8,8 @@
     "golden": "node golden/run.js check",
     "golden:write": "node golden/run.js write",
     "golden:node": "node golden/node.js",
-    "bench": "node golden/bench.mjs"
+    "bench": "node golden/bench.mjs",
+    "net": "node net/net.test.mjs && node net/browser.js"
   },
   "keywords": [],
   "author": "",
