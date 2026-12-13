@@ -8,3 +8,4 @@ export * from './turn.js';
 export * from './auction.js';
 export * from './buy.js';
 export * from './land.js';
+export * from './trade.js';

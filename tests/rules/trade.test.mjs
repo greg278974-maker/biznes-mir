@@ -1,0 +1,20 @@
+// Сделки в Node. Запуск: node tests/rules/trade.test.mjs
+import assert from 'node:assert/strict';
+import {S,set} from '../../src/state/store.js';
+import * as R from '../../src/rules/index.js';
+import {cells,OWN} from '../../src/data/cells.js';
+const calls=[];Object.assign(R.hooks,{render:()=>{},botNext:ms=>calls.push('bot'+ms),closeModal:()=>calls.push('close'),tradeAsk:()=>calls.push('ask')});
+const P=(id,o={})=>Object.assign({id,name:'И'+id,bot:false,cash:1000,out:false,sh:{},cards:[]},o);
+const mk=(ps,own={},o={})=>{const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].cost/10});
+  set(Object.assign({ps,turn:0,round:3,price,ipo,prev,own,log:[],msg:'',phase:'end',trades:0},o));calls.length=0};
+let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
+t('tradable: нельзя, если в отрасли есть филиалы',()=>{mk([P(0),P(1)],{1:{o:0,br:0},3:{o:0,br:1}});assert.equal(R.tradable(S.ps[0],1),false);mk([P(0),P(1)],{1:{o:0,br:0}});assert.equal(R.tradable(S.ps[0],1),true);assert.equal(R.tradable(S.ps[1],1),false)});
+t('doTrade: компании и деньги меняются местами',()=>{mk([P(0),P(1)],{1:{o:0,br:0},5:{o:1,br:0}});R.doTrade(S.ps[0],S.ps[1],{a:[5],b:[1],ma:0,mb:30});assert.equal(S.own[1].o,1);assert.equal(S.own[5].o,0);assert.equal(S.ps[0].cash,970);assert.equal(S.ps[1].cash,1030);assert.ok(S.log[0].startsWith('Сделка:'))});
+t('лимит предложений: две за ход, третья отклоняется без изменений',()=>{mk([P(0),P(1)],{5:{o:1,br:0}});const T=()=>({a:[5],b:[],ma:0,mb:0});assert.equal(R.tradesLeft(),2);R.proposeTrade({to:1,T:T()});R.tradeAnswer(false);R.proposeTrade({to:1,T:T()});R.tradeAnswer(false);assert.equal(R.tradesLeft(),0);const r=R.proposeTrade({to:1,T:T()});assert.equal(r.ok,false);assert.equal(S.trades,2)});
+t('предложение человеку: ждёт ответа, окно через hook',()=>{mk([P(0),P(1)],{5:{o:1,br:0}});const r=R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:0}});assert.equal(r.pending,true);assert.ok(S.trq&&calls.includes('ask'))});
+t('ответ «да»: сделка проходит; «нет»: отклонена',()=>{mk([P(0),P(1)],{5:{o:1,br:0}});R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:100}});R.tradeAnswer(true);assert.equal(S.own[5].o,0);assert.equal(S.ps[0].cash,900);assert.equal(S.trq,undefined);
+  mk([P(0),P(1)],{5:{o:1,br:0}});R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:100}});R.tradeAnswer(false);assert.equal(S.own[5].o,1);assert.ok(S.log.some(x=>x.includes('отклоняет')))});
+t('ответ «да», но денег уже нет: сделка срывается',()=>{mk([P(0),P(1)],{5:{o:1,br:0}});R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:100}});S.ps[0].cash=50;R.tradeAnswer(true);assert.equal(S.own[5].o,1);assert.ok(S.log.some(x=>x.includes('сорвалась')))});
+t('бот: принимает выгодное, отклоняет невыгодное с подсказкой',()=>{mk([P(0),P(1,{bot:true})],{5:{o:1,br:0}});let r=R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:400}});assert.equal(r.ok,true);assert.equal(S.own[5].o,0);
+  mk([P(0),P(1,{bot:true})],{5:{o:1,br:0}});r=R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:50}});assert.equal(r.ok,false);assert.ok(r.msg.includes('Согласится, если добавите'),r.msg)});
+console.log('всего проверок',n);
