@@ -1,3 +1,4 @@
+import {botStep,botRoll} from './bots/bot.js';
 import {debtSettle,sellShares,bankrupt,endGame as endGameRules,resign as resignRules} from './rules/debt.js';
 import {tradable,botWorth,giftRisk,botJudge,tradesLeft,tradeNote,proposeTrade,tradeAnswer,tradeDesc,doTrade} from './rules/trade.js';
 import {EV,CASES,richest,audit,teleAhead,teleTargets,teleRandom,teleport,moveTo,land,roll,step} from './rules/land.js';
@@ -381,13 +382,6 @@ function tradeUI(p,q,T){T=T||{a:[],b:[],ma:0,mb:0};// a: companies q gives? -> k
 function tradeAsk(p,q,T){if(NET.on&&q.id!==NET.me)return;const d=tradeDesc(T);
  $('mbody').innerHTML=`<h2>Предложение для ${esc(q.name)}</h2><p><b>${esc(p.name)}</b> предлагает сделку.</p><p>Вы получаете: <b>${esc(d.g)}</b></p><p>Вы отдаёте: <b>${esc(d.r)}</b></p><div class="acts" style="margin-top:12px"><button class="gold" id="taOk">Принять</button><button class="alt" id="taNo">Отказаться</button></div>`;
  $('modal').hidden=false;$('taOk').onclick=()=>dispatch({t:'tradeAns',ok:true});$('taNo').onclick=()=>dispatch({t:'tradeAns',ok:false})}
-function botOffer(b){if(!tradesLeft()||S.lastTr&&S.lastTr[b.id]>=S.round-2)return false;
- for(const g of Object.keys(G)){const grp=cells.filter(x=>x.g===g);const mine=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===b.id);if(mine.length!==grp.length-1)continue;
-  const miss=grp.find(x=>!S.own[x.i]||S.own[x.i].o!==b.id);if(!S.own[miss.i])continue;const ow=S.ps[S.own[miss.i].o];if(ow.bot||ow.out||!tradable(ow,miss.i))continue;
-  const price=Math.round(coVal(miss.i)*(1.35+Math.random()*.4)/10)*10;if(b.cash-price<250)continue;
-  S.trades=(S.trades||0)+1;S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};render();
-  tradeAsk(b,ow,T);return true}
- return false}
 function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.06);
  for(const i of OWN){S.prev[i]=S.price[i];const o=S.own[i];const d=tr[cells[i].g]+(Math.random()-.5)*.1+(o?o.br*.005:0)+(S.ipo[i]-S.price[i])/S.ipo[i]*.03;S.price[i]=Math.max(S.ipo[i]*.25,S.price[i]*(1+d))}}
 
@@ -396,17 +390,11 @@ function botAct(){if(!S||S.over||S.phase==='offer'||S.phase==='auction'||(S.debt
  /* после быстрого аукциона цепочек таймеров бывает две: ждём одним таймером и не передаём ход дважды */
  if(botAct.end)return;
  if(tapeWait()||fxWait()){clearTimeout(botAct.w);botAct.w=setTimeout(botAct,150);return}
- if(S.phase==='audit'){const t=alive().filter(q=>q!==p).sort((a,b)=>b.cash-a.cash)[0];if(t)audit(p,t);afterLand();if(alive().length<2)return over();render();return setTimeout(botAct,750)}
- if(S.phase==='tele'){const T=teleTargets(p);const tg=T.filter(i=>OWN.includes(i)&&!S.own[i]&&value(i)<=p.cash-100).sort((a,b)=>cells[b].cost-cells[a].cost)[0];if(tg!==undefined)teleport(p,tg);else{log(p.name+' остаётся на месте');afterLand()}if(alive().length<2)return over();render();return setTimeout(botAct,750)}
- if(S.phase==='roll'){if(p.cards.includes('law')&&!p.shield)useCard(p,'law');if(p.cards.includes('x2')&&Object.values(S.own).filter(o=>o.o===p.id).length>=3)useCard(p,'x2');if(p.cards.includes('frz')){const t=alive().filter(q=>q!==p).sort((a,b)=>worth(b)-worth(a))[0];if(t)useCard(p,'frz',t.id)}if(p.jail&&p.free){p.free--;p.jail=0;log(p.name+' использует карточку «Аудит пройден»')}else if(p.jail&&p.cash>500){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50)}render();return spin(false,(x,y)=>{roll(false,x,y);if(alive().length<2)return over();render();setTimeout(botAct,750)})}
- else if(S.phase==='take'){const i=S.offer,c=cells[i];const completes=cells.filter(x=>x.g===c.g&&x.i!==i).every(x=>S.own[x.i]&&S.own[x.i].o===p.id);take(completes||(p.cash-S.tk>400&&Math.random()<.5))}
- else if(S.phase==='buy'){const i=S.offer,cost=value(i),c=cells[i];const completes=cells.filter(x=>x.g===c.g&&x.i!==i).every(x=>S.own[x.i]&&S.own[x.i].o===p.id);buy(p.cash-cost>=(completes?40:150)||(S.price[i]<S.ipo[i]*.8&&p.cash-cost>60))}
- else{if(botOffer(p))return;botManage(p);render();botAct.end=setTimeout(()=>{botAct.end=0;if(S)nextTurn()},650);return}
- if(alive().length<2)return over();render();setTimeout(botAct,750)}
-function botManage(p){for(const[i,o]of Object.entries(S.own))if(o.o===p.id&&o.m&&p.cash-umVal(+i)>=350)unmortgage(p,+i);
- for(const[i,n]of Object.entries(p.sh))if(S.price[i]>S.ipo[i]*1.3||p.cash<120){trade(p,+i,-n);log(p.name+' продаёт '+n+' акц. '+cells[i].n.replace('­',''))}
- let guard=0;for(;guard<20;guard++){const opts=OWN.filter(i=>canBuild(p,i)&&p.cash-G[cells[i].g].b>=250).sort((a,b)=>S.own[a].br-S.own[b].br);if(!opts.length)break;build(p,opts[0])}
- if(p.cash>700){const cheap=OWN.filter(i=>S.price[i]<S.ipo[i]*.85).sort((a,b)=>S.price[a]/S.ipo[a]-S.price[b]/S.ipo[b]);if(cheap.length){const i=cheap[0],n=Math.floor(p.cash*.15/S.price[i]);if(n>0){trade(p,i,n);log(p.name+' покупает '+n+' акц. '+cells[i].n.replace('­',''))}}}}
+ /* решения бота: src/bots/bot.js; здесь только задержки «бот думает» */
+ const r=botStep(p);
+ if(r==='again')return setTimeout(botAct,750);
+ if(r==='spin')return spin(false,(x,y)=>{if(botRoll(x,y))setTimeout(botAct,750)});
+ if(r==='end')botAct.end=setTimeout(()=>{botAct.end=0;if(S)nextTurn()},650)}
 
 /* render */
 const CPTS={0:[[.28,0],[1,0],[1,1],[0,1],[0,.28]],12:[[0,0],[.72,0],[1,.28],[1,1],[0,1]],24:[[0,0],[1,0],[1,.72],[.72,1],[0,1]],36:[[0,0],[1,0],[1,1],[.28,1],[0,.72]]};
