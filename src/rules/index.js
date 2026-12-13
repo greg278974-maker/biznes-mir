@@ -3,3 +3,4 @@ export * from './math.js';
 export * from './actions.js';
 export { hooks } from './hooks.js';
 export { rand01 } from './rng.js';
+export * from './rotation.js';

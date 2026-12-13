@@ -29,3 +29,4 @@ export function nextTitle(t){return TITLES.find(([x])=>x>t)}
 /* номер титула по накопленной сумме; он же номер рамки assets/frames/fN.webp */
 export const titleIdx=t=>TITLES.reduce((n,[x],k)=>t>=x?k:n,0);
 export const stageOf=total=>{const n=titleIdx(total),next=TITLES[n+1];if(!next)return 3;const k=(total-TITLES[n][0])/(next[0]-TITLES[n][0]);return k<1/3?1:k<2/3?2:3};
+export function coVal(i){return S.own[i]&&S.own[i].m?money(value(i)/2):value(i)}

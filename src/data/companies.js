@@ -1,3 +1,4 @@
+import {PUBLIC_NAMES} from './flags.js';
 /* Компании: пародийные названия и тикеры, запас и пул для замены, настройки смены. Только данные. */
 /* PUB_CODE выводится из PUB; BENCH в публичной версии подменяется в main.js (зависит от PUBLIC_NAMES) */
 export const PUB={
@@ -22,3 +23,5 @@ export const POOL={g1:[['Subway','Subwey','SUB'],['Domino’s','Dominoz','DOM'],
  g3:[['Uniqlo','Uniklo','UNQ'],['Lacoste','Lakost','LAC'],['New Balance','Nyu Balans','NWB']],g4:[['Capcom','Kapkom','CAP'],['Electronic Arts','Elektronic Arts','EA'],['Sega','Siga','SEG']],
  g5:[['Pinterest','Pinteres','PIN'],['Reddit','Redit','RDT']],g6:[['Porsche','Porshe','PRS'],['Hyundai','Hundai','HYU']],g7:[['MercadoLibre','MercadoLibro','MELI'],['Shein','Shain','SHN']],
  g8:[['Panasonic','Panasonik','PAN'],['ASUS','AZUS','ASU']],g9:[['Salesforce','Saleforse','CRM'],['SAP','SAPP','SAP']],g10:[['Palantir','Palantyr','PLTR'],['ServiceNow','ServisNow','NOW']]};
+/* публичная версия: запас BENCH с пародийными названиями (зависит только от флага и PUB) */
+if(PUBLIC_NAMES)for(const g in BENCH)BENCH[g]=BENCH[g].map(([rn])=>[PUB[rn][0],PUB[rn][0]]);
