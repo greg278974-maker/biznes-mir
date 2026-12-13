@@ -984,3 +984,7 @@ body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .
 .fgrid .on{border-color:var(--gold);box-shadow:inset 0 0 0 3px var(--gold)}
 .lg,.lg b{display:flex;align-items:center;gap:6px;margin:2px 0}.emb{width:30px;height:30px;flex:none}.prof .emb{width:40px;height:40px}
 .ovg .tres .lg{font-size:12.5px;line-height:1.2}.ovg .tres .emb{width:26px;height:26px}
+
+/* окно долга: на ПК шире, кнопки в одну строку, аренда под названием (не обрезается справа) */
+.dlg:has(.dlist){width:min(680px,100%)}.dlist .debt-row>span{min-width:0;flex:1 1 auto}.dlist .debt-row>span small{display:block}.dlist .debt-row button{flex:0 0 auto;white-space:nowrap;padding:3px 10px}
+@media(max-width:700px){.dlist .debt-row button{white-space:normal}.dlist .debt-row>span small{display:inline}}
