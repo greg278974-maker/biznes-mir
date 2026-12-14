@@ -960,6 +960,7 @@ body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .
 @media(max-width:700px){.dlist .debt-row button{white-space:normal}.dlist .debt-row>span small{display:inline}}
 /* Этап 9б-2: карточка клетки на телефоне. Одна кнопка хода занимает меньше места, таблица аренды плотнее */
 @media (orientation:portrait) and (max-width:700px), (max-width:600px) and (min-height:520.02px){
+
  body.tape .turn.dock .acts:not(:has(>button:nth-of-type(2))){height:56px}
  body.tape #ccard .rt{font-size:12.5px;line-height:1.05;margin-top:2px}body.tape #ccard .rt td{padding:0 6px}body.tape .turn.dock #ccard{padding-top:5px;padding-bottom:6px}body.tape .turn.dock #ccard .g b{font-size:15px;line-height:1.15}body.tape .turn.dock #ccard .g{gap:2px 10px}body.tape .turn.dock #ccard .pg{margin-top:1px}body.tape #ccard .rt caption{display:none}body.tape .turn.dock #ccard>.k{display:none}body.tape .turn.dock #ccard .t{font-size:19px;margin-bottom:1px}body.tape .turn.dock #ccard .rt+.g{margin-top:3px}body.tape .turn.dock #ccard:has(.rt) .ev{display:none}
 }
@@ -967,3 +968,39 @@ body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .
 @media (max-width:400px) and (max-height:700px){.tp-list{gap:4px}.tp-list .tp{min-height:52px;padding:4px 8px 4px 10px;gap:1px}.tp-list .tp b{font-size:13px}.tp-list .tp span{font-size:12px;line-height:1.2}.tp-list em{font-size:10.5px}.dlg>.tp-foot{margin-top:6px}}
 /* Этап 9б-5: цена на клетках поля сокращена (220K) и крупнее, чтобы читалась на обычном экране */
 @media (min-width:700.02px) and (min-height:520.02px){:root body .board .c small.pz{font-size:1.4em;line-height:1.05;letter-spacing:0}:root body .board .c small.pz.rnt{font-size:1.15em}}
+/* Этап 9: главный экран. Слева профиль, в центре лиги и «Играть», справа стол; на телефоне колонкой, стол открывается кнопкой */
+.sdlg.home{width:min(1040px,100%)}
+.home .hgrid{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:18px;align-items:start;margin-top:10px}
+.home .hprof{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.04)}
+.home .hprof .hn{font-size:17px;font-weight:800;color:var(--ink);word-break:break-word}
+.home .hprof .lg{justify-content:center;margin:0}.home .hprof .hpb{width:100%}.home .hprof small{font-size:11.5px;color:var(--soft)}
+.home .hlg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.home .hl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:1px solid var(--line);border-radius:12px;font-size:11px;line-height:1.15;text-align:center;color:var(--soft);opacity:.5}
+.home .hl .emb{width:44px;height:44px}
+.home .hl.on{opacity:1;color:var(--ink);font-weight:800;border-color:var(--gold);background:rgba(226,194,122,.14);box-shadow:0 0 0 1px var(--gold)}
+.home #go{width:100%;min-height:68px;font-size:22px;border-radius:14px}
+.home .hsec{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.home .hsec button{flex:1 1 150px;min-height:44px;font-size:13.5px}.home .hsec small{display:block;font-size:11px;opacity:.8}
+.home #tblBtn,.home #tblOk{display:none}
+.home #overwrite{margin:8px 0 0}
+.home .hmore{margin-top:12px}.home .hmore summary{cursor:pointer;color:var(--soft);font-size:13px;padding:4px 0}.home .hmore .row{margin-top:6px}
+.home .htbl{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.03)}
+.home .htbl h3{margin:0 0 6px;font-size:13px;color:var(--soft);font-weight:700;letter-spacing:.04em}
+.home .shead{margin-top:14px}
+@media(max-width:768px){
+ .home .hgrid{display:block;margin-top:6px}
+ .home .hprof{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:2px 10px;padding:8px 10px;align-items:center}
+ .home .hprof .ava{--s:64px!important}.home .hprof .hn{flex:1 1 0;min-width:0;font-size:16px}.home .hprof .lg,.home .hprof .hpb,.home .hprof small{flex:1 1 100%;margin-left:74px;justify-content:flex-start;margin-top:0;width:auto}
+ .home .hprof .hn{margin-left:0}
+ .home .hlg{margin:8px 0;gap:4px}.home .hl{padding:4px 0 3px;font-size:9.5px}.home .hl .emb{width:30px;height:30px}
+ .home #go{min-height:56px;font-size:20px}
+ .home .hsec{gap:6px;margin-top:8px}.home .hsec button{flex:1 1 40%;min-height:42px;font-size:13px;padding:4px 6px}.home #tblBtn{display:block}
+ .home .htbl{display:none}.sdlg.home.showt .hprof,.sdlg.home.showt .hmid{display:none}.sdlg.home.showt .htbl{display:block}.home.showt #tblOk{display:block;width:100%;margin-top:8px}
+ .home .hmore{margin-top:6px}.home .shead{margin-top:8px}
+}
+@media(max-width:768px) and (max-height:700px){.home .hlg{display:none}.home .hprof .ava{--s:52px!important}.home .hprof .lg,.home .hprof .hpb,.home .hprof small{margin-left:62px}}
+.home .hl span{max-width:100%;overflow-wrap:normal;word-break:normal}.home .hl.on span{font-size:9.5px}
+.home .hl{font-size:10px}
+.home .hgrid{grid-template-columns:230px minmax(0,1fr) 340px}
+.home .htbl select{min-width:0}
+/* пока открыт главный экран, страница под ним не прокручивается */
+html:has(#setup:not([hidden])),body:has(#setup:not([hidden])){overflow:hidden}

@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core');const serve=require('./serve');
 async function run(b,url,seed){const ctx=await b.newContext({viewport:{width:1366,height:768}}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
  await p.addInitScript(sd=>{localStorage.setItem('bm-snd','0');let a=sd;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},seed);
  await p.clock.install({time:0});await p.goto(url);await p.clock.pauseAt(60000);
- for(let k=0;k<4;k++)await p.selectOption('#ty'+k,'b');await p.selectOption('#rounds','12');await p.click('#go');
+ for(let k=0;k<4;k++)await p.selectOption('#ty'+k,'b');await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.selectOption('#rounds','12');await p.click('#go');
  for(let k=0;k<600;k++){await p.clock.runFor(5000);if(await p.evaluate(()=>window.__t('!!S&&!!S.over')))break}
  const out=await p.evaluate(()=>window.__t('JSON.stringify({over:!!S.over,round:S.round,log:S.log,own:S.own,price:S.price,ps:S.ps.map(q=>[q.name,q.cash,q.pos,q.out,q.cards])})'));
  await ctx.close();return{out,errs}}

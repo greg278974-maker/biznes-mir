@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core');const serve=require('./serve');const
 const OUT='E:/Мои игры/Бизнес мир 2.0/screenshots';let fails=0;const SUPA=process.argv[2]==='supa';
 const ok=(c,t,extra)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||extra===undefined?'':' -> '+JSON.stringify(extra)));if(!c)fails++};
 const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeout(ms);
-async function newGame(p,rounds){await p.selectOption('#ty1','h');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');if(rounds!==undefined)await p.selectOption('#rounds',rounds);await p.click('#go');await wait(p,300)}
+async function newGame(p,rounds){await p.selectOption('#ty1','h');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');if(rounds!==undefined)await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.selectOption('#rounds',rounds);await p.click('#go');await wait(p,300)}
 /* довести партию до смены круга: ходит последний, нажимаем конец хода */
 const endRound=(p,r)=>T(p,`S.round=${r};S.turn=S.ps.length-1;S.phase="end";S.debts=[];S.ps.forEach(q=>{q.bot=false;q.frozen=false});nextTurn()`);
 (async()=>{const srv=await serve();const b=await chromium.launch({channel:'msedge'});const errs=[];

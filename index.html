@@ -19,21 +19,30 @@
 </aside>
 </div>
 
-<div class="ov" id="setup"><div class="dlg sdlg">
+<div class="ov" id="setup"><div class="dlg sdlg home">
  <h2>Бизнес Мир</h2>
- <div class="scols"><div>
- <div id="slots"></div>
- <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
- <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="12" selected>Короткая: 12 кругов, ~20 мин</option><option value="18">Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
- <p class="hint">Настоящие названия подходят для игры с друзьями. Если будете выкладывать игру публично, переключите на пародийные, чтобы не было претензий от брендов.</p>
- </div><div class="opts"></div></div>
- <div class="sgo"><button class="gold" id="go">Начать игру</button>
- <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 12 кругов</small></button>
- <button class="alt" id="netBtn" hidden>Играть по сети</button>
- <button class="alt" id="resume" hidden>Продолжить сохранённую партию</button></div>
- <p class="hint" id="overwrite" hidden style="margin:8px 0 0">Сохранённая партия будет заменена, если начать новую.</p>
+ <div class="hgrid">
+  <aside class="hprof" id="hprof" aria-label="Профиль игрока"></aside>
+  <div class="hmid">
+   <div class="hlg" id="hlg" role="list" aria-label="Лиги"></div>
+   <button class="gold" id="go">Играть</button>
+   <div class="hsec">
+    <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 12 кругов</small></button>
+    <button class="alt" id="netBtn" hidden>С друзьями</button>
+    <button class="alt" id="resume" hidden>Продолжить сохранённую партию</button>
+    <button class="alt" id="tblBtn" type="button">Игроки за столом</button>
+   </div>
+   <p class="hint" id="overwrite" hidden>Сохранённая партия будет заменена, если начать новую.</p>
+   <details class="hmore" id="hmore"><summary>Ещё</summary>
+    <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
+    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="12" selected>Короткая: 12 кругов, ~20 мин</option><option value="18">Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
+   </details>
+  </div>
+  <section class="htbl" id="htbl"><h3>Стол</h3><div id="slots"></div><button class="alt" id="tblOk" type="button">Готово</button></section>
+ </div>
  <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="fameBtn" type="button">Зал славы</button><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
  <p id="rules" hidden><b>Правила за минуту.</b> Бросайте кубик и покупайте компании. Соперник встал на вашу — платит аренду. Соберите всю отрасль одного цвета, и аренда удвоится, а ещё можно строить филиалы. Перед броском выбирайте: один кубик или два. Владельцу чужой компании без филиалов можно предложить продать её за полторы цены, а он решает, соглашаться ли. Особые клетки: на Мальдивах можно перелететь на одну из 12 случайных клеток поля, «Донос» штрафует выбранного соперника, а налоговая проверка бьёт по самому богатому. Партия 20–30 минут, побеждает самый богатый. Каждые 6 кругов одна компания может уйти с рынка: владелец получает её стоимость, а на клетке появляется новая компания той же отрасли. Предлагать сделки можно не больше двух раз за свой ход.</p>
+ 
  <div id="fame" hidden></div>
  <p style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>

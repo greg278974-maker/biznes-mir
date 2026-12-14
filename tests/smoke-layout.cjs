@@ -9,7 +9,7 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
   await p.addInitScript(t=>{localStorage.setItem('bm-theme',t)},th);
   const T=c=>p.evaluate(x=>window.__t(x),c);const tag=w+'x'+h+' '+th+': ';
-  await p.goto('http://localhost:'+s.address().port+P);await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');await p.click('#go');
+  await p.goto('http://localhost:'+s.address().port+P);if(await p.isVisible('#tblBtn'))await p.click('#tblBtn');await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');
   await p.waitForSelector('#board .c',{state:'attached'});
   ok(await p.locator('#board .c').count()>=40,tag+'поле построено',await p.locator('#board .c').count());
   if(mob){ok(await p.evaluate(()=>!!document.getElementById('tapeview')&&document.body.classList.contains('tape')),tag+'лента включена на телефоне')}

@@ -33,7 +33,7 @@ async function drive(p){let steps=0,last='',guard=0;
  const results=await Promise.all(SIZES.map(async size=>{const[w,h]=size.split('x').map(Number),phone=w<900;
   const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:phone,hasTouch:phone,deviceScaleFactor:1}),p=await ctx.newPage();const errs=[];
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
-  await p.addInitScript(init,[7]);await p.goto(srv.url);await p.selectOption('#ty3','b').catch(()=>{});await p.selectOption('#rounds','0');await p.click('#go');await p.waitForTimeout(1500);
+  await p.addInitScript(init,[7]);await p.goto(srv.url);await p.selectOption('#ty3','b').catch(()=>{});await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.selectOption('#rounds','0');await p.click('#go');await p.waitForTimeout(1500);
   await p.screenshot({path:`${OUT}/jump-${TAG}-${size}-начало.png`});
   await p.evaluate(()=>{window.__on=true});await p.evaluate(watch);
   const steps=await drive(p);

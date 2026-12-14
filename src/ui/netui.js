@@ -4,7 +4,7 @@ import {$,esc} from './dom.js';
 import {sessionSaved,sessionForget,sessionRemember} from '../net/session.js';
 import {netIsLocal,netTransport,netRandom} from '../net/transport.js';
 import {seatOf,seatLeave,seatJoin,seatValid} from '../net/seats.js';
-import {NETWORK_ENABLED} from '../data/flags.js';
+import {NETWORK_ENABLED,PLATFORM} from '../data/flags.js';
 import {cells} from '../data/cells.js';
 import {auStep} from '../rules/auction.js';
 import {value,titleIdx,stageOf,alive,cur} from '../rules/math.js';
@@ -188,7 +188,7 @@ export async function netCopyLink(id){if(!await netCopyText(netLink()))return ne
 export async function netShare(){if(!navigator.share)return netCopyLink('netShare');
  try{await navigator.share({text:netInvite(),url:netLink()})}catch(e){if(!e||e.name!=='AbortError')netCopyLink('netShare')}}
 export function netShareHtml(){const link=netLink(),u=encodeURIComponent(link),t=encodeURIComponent(netInvite());
- return`<div class="nshare"><button class="gold" id="netShare">Поделиться</button><button class="alt" id="netCopy">Скопировать ссылку</button><a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a></div>`}
+ return`<div class="nshare"><button class="gold" id="netShare">Поделиться</button><button class="alt" id="netCopy">Скопировать ссылку</button>${PLATFORM?'':`<a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`}
 export function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine=seatOf(L,NET.uid),typed=$('netSeatName')?$('netSeatName').value:netSavedName();
  const link=netLink();
  netOpen(`<h2>Комната <span id="netRoomCode">${esc(NET.code)}</span></h2>

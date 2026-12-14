@@ -3,7 +3,7 @@ const OUT='E:/Мои игры/Бизнес мир 2.0/screenshots';let fails=0;
 const ok=(c,t,extra)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||extra===undefined?'':' -> '+JSON.stringify(extra)));if(!c)fails++};
 const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeout(ms);
 const ONLY=process.argv[2]||'';
-async function newGame(p){await p.selectOption('#ty1','h');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');await p.click('#go');await wait(p,300)}
+async function newGame(p){if(await p.isVisible('#tblBtn'))await p.click('#tblBtn');await p.selectOption('#ty1','h');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');await wait(p,300)}
 const bar=p=>p.evaluate(()=>document.getElementById('newsbar').textContent);
 /* что накрывает строка и накрыта ли она сама */
 const geo=p=>p.evaluate(()=>{const b=document.getElementById('newsbar'),r=b.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
@@ -53,7 +53,7 @@ const geo=p=>p.evaluate(()=>{const b=document.getElementById('newsbar'),r=b.getB
   await T(p,'S.ps.forEach(q=>q.bot=false);S.turn=S.ps.length-1;S.phase="end";nextTurn()');ok(await T(p,'S.feed.length>=1'),'и дальше получает новости');await ctx.close()}
  if(!ONLY||ONLY==='bots'){for(const seed of[1,2]){const ctx=await b.newContext({viewport:{width:1300,height:950}}),p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
    await p.addInitScript(sd=>{let a=sd;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},seed);
-   await p.clock.install({time:0});await p.goto(srv.url);await p.clock.pauseAt(60000);for(let k=0;k<4;k++)await p.selectOption('#ty'+k,'b');await p.selectOption('#rounds','0');await p.click('#go');
+   await p.clock.install({time:0});await p.goto(srv.url);await p.clock.pauseAt(60000);for(let k=0;k<4;k++)await p.selectOption('#ty'+k,'b');await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.selectOption('#rounds','0');await p.click('#go');
    const bad=new Set();let round=1,end=false,rots=0;
    for(let k=0;k<1500&&!end&&round<=21;k++){await p.clock.runFor(1500);
     const s=await T(p,'(()=>({round:S.round,over:!!S.over,rot:Object.keys(S.rot||{}).length,out:OWN.filter(i=>S.price[i]>S.ipo[i]*4+.01||S.price[i]<S.ipo[i]*.25-.01),gone:(S.feed||[]).filter(e=>!e.text.startsWith(cellInfo(e.i).n.replace(/\\u00ad/g,"")+": ")).map(e=>e.text),bar:!document.getElementById("newsbar").hidden}))()');
