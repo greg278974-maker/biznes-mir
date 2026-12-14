@@ -1,0 +1,18 @@
+{
+  "name": "business-world",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "npm run test:rules && npm run test:net && npm run golden:node",
+    "test:rules": "node tests/rules/actions.test.mjs && node tests/rules/auction.test.mjs && node tests/rules/buy.test.mjs && node tests/rules/debt.test.mjs && node tests/rules/economy.test.mjs && node tests/rules/events.test.mjs && node tests/rules/imports.test.mjs && node tests/rules/land.test.mjs && node tests/rules/math.test.mjs && node tests/rules/rotation.test.mjs && node tests/rules/trade.test.mjs && node tests/rules/turn.test.mjs && node tests/bots/bot.test.mjs && node tests/state/state.test.mjs",
+    "test:net": "node tests/net/net.test.mjs",
+    "golden:node": "node tests/golden/node.js"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

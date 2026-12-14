@@ -1,0 +1,28 @@
+// Решения ботов в Node. Запуск: node tests/bots/bot.test.mjs
+import assert from 'node:assert/strict';
+import {S,set} from '../../src/state/store.js';
+import * as R from '../../src/rules/index.js';
+import * as B from '../../src/bots/bot.js';
+import {installBots} from '../../src/bots/install.js';
+import {cells,OWN} from '../../src/data/cells.js';
+installBots();const calls=[];Object.assign(R.hooks,{render:()=>calls.push('render'),over:()=>calls.push('over'),botNext:()=>{},tradeAsk:()=>calls.push('ask'),auNext:()=>{R.auNextStep()}});
+const P=(id,o={})=>Object.assign({id,name:'Б'+id,bot:true,cash:1000,pos:0,jail:0,jt:0,out:false,sh:{},cards:[],x2:false,shield:false,frozen:false},o);
+const mk=(ps,own={},o={})=>{const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].cost/10});
+  set(Object.assign({ps,turn:0,round:3,price,ipo,prev,own,log:[],msg:'',phase:'roll',again:false,dbl:0,dice:[1,2],trades:0},o));calls.length=0};
+const withRand=(v,f)=>{const o=Math.random;Math.random=()=>v;try{return f()}finally{Math.random=o}};
+let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
+t('фаза roll: карты и Проверка, потом просит бросок',()=>{mk([P(0,{jail:1,cash:800}),P(1)]);assert.equal(B.botStep(S.ps[0]),'spin');assert.equal(S.ps[0].jail,0);assert.equal(S.ps[0].cash,750)});
+t('фаза roll: «Юрист» включается, если щита нет',()=>{mk([P(0,{cards:['law']}),P(1)]);B.botStep(S.ps[0]);assert.equal(S.ps[0].shield,true)});
+t('покупка: берёт, если денег с запасом; не берёт впритык',()=>{mk([P(0,{cash:300}),P(1)],{},{phase:'buy',offer:1});assert.equal(B.buyChoice(S.ps[0]),true);S.ps[0].cash=100;assert.equal(B.buyChoice(S.ps[0]),false);S.price[1]=S.ipo[1]*.7;S.ps[0].cash=130;assert.equal(B.buyChoice(S.ps[0]),true)});
+t('покупка: достраивание отрасли — запас всего 40',()=>{mk([P(0,{cash:105}),P(1)],{3:{o:0,br:0}},{phase:'buy',offer:1});assert.equal(B.buyChoice(S.ps[0]),true)});
+t('шаг покупки: деньги списаны и ход продолжается',()=>{mk([P(0,{cash:300}),P(1)],{},{phase:'buy',offer:1});assert.equal(B.botStep(S.ps[0]),'again');assert.equal(S.own[1].o,0)});
+t('перекупка: при случайности ниже .5 и деньгах берёт, иначе нет',()=>{mk([P(0,{cash:1000}),P(1)],{1:{o:1,br:0}},{phase:'take',offer:1,tk:90});assert.equal(withRand(.3,()=>B.takeChoice(S.ps[0])),true);assert.equal(withRand(.7,()=>B.takeChoice(S.ps[0])),false)});
+t('Мальдивы: летит на самую дорогую по цене клетки (сервисы дороже)',()=>{mk([P(0)],{},{phase:'tele',tele:[1,6,9,5]});const tg=B.teleChoice(S.ps[0]);assert.equal(tg,5);S.ps[0].cash=150;assert.equal(B.teleChoice(S.ps[0]),undefined)});
+t('Донос: цель — у кого больше денег',()=>{mk([P(0),P(1,{cash:900}),P(2,{cash:1500})],{},{phase:'audit'});assert.equal(B.auditTarget(S.ps[0]).id,2);assert.equal(B.botStep(S.ps[0]),'again');assert.equal(S.ps[2].cash,1275)});
+t('ход без дел: управление имуществом и конец хода',()=>{mk([P(0,{cash:2000}),P(1)],{1:{o:0,br:0},3:{o:0,br:0,m:1}},{phase:'end'});assert.equal(B.botStep(S.ps[0]),'end');assert.equal(S.own[3].m,0);assert.equal(S.own[1].br,1)});
+t('потолок ставки на аукционе: не больше денег за вычетом запаса',()=>{mk([P(0,{cash:300}),P(1)]);for(const r of [0,.5,.99]){const v=withRand(r,()=>B.auMax(S.ps[0],1));assert.ok(v<=300-120)}});
+t('бот сам добирает деньги: сначала акции, потом залог',()=>{mk([P(0,{cash:10,sh:{1:20}}),P(1)],{3:{o:0,br:0}});R.pay(S.ps[0],100,S.ps[1]);assert.equal(S.ps[0].sh[1],undefined);assert.ok(S.ps[0].cash>=0);assert.ok(!S.own[3].m);
+  mk([P(0,{cash:10}),P(1)],{3:{o:0,br:0},5:{o:0,br:0}});R.pay(S.ps[0],60,S.ps[1]);assert.equal(S.own[3].m,1);assert.ok(S.ps[0].cash>=0)});
+t('суждение о сделке: выгодную принимает, дарить не станет',()=>{mk([P(0),P(1,{cash:1000})],{5:{o:1,br:0}});assert.equal(B.botJudge(S.ps[1],S.ps[0],{a:[5],b:[],ma:0,mb:0}).ok,false);assert.equal(B.botJudge(S.ps[1],S.ps[0],{a:[],b:[5],ma:0,mb:0}).ok,true)});
+t('предложение бота выкупить последнюю компанию отрасли у человека',()=>{mk([P(0),P(1,{bot:false})],{1:{o:0,br:0},3:{o:1,br:0}},{phase:'end'});const r=withRand(0,()=>B.botOffer(S.ps[0]));assert.equal(r,true);assert.equal(S.phase,'offer');assert.equal(S.trq.to,1);assert.ok(calls.includes('ask'));assert.equal(S.trades,1)});
+console.log('всего проверок',n);

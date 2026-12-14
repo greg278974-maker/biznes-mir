@@ -1,0 +1,24 @@
+{
+  "name": "pw",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "golden": "node golden/run.js check",
+    "golden:write": "node golden/run.js write",
+    "golden:node": "node golden/node.js",
+    "bench": "node golden/bench.mjs",
+    "net": "node net/net.test.mjs && node net/browser.js && node net/scenarios.js",
+    "build:test": "node build-test.js",
+    "build:nonet": "node build-nonet.js",
+    "legacy": "sh runall.sh logs-legacy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

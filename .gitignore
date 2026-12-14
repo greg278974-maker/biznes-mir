@@ -5,3 +5,9 @@ sprites-src/
 net-*.png
 Claude outputs/
 building-gen/
+node_modules/
+dist/
+dist-test/
+public/config.test.js
+config.test.js
+dist-test-nonet/
