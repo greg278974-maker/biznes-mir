@@ -40,15 +40,18 @@ export function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animat
    k и n: место в веере, когда фишек на клетке несколько. Возвращает [x, y] середины */
 export function fxSpot(i,k,n){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
  const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0,up=lift(i);
- if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),T+H/2+Math.abs(d)*3-up];
+ if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),m?T+H/2+Math.abs(d)*3-up:T+H*.95-Math.abs(d)*1-up];
+ /* 9л: фишки на компьютере стоят в зоне полоски сектора и выстраиваются вдоль неё, на название и цену не заходят */
+ {const ln=$('l'+i);if(!m&&ln&&ln.offsetWidth){const lx=ln.offsetLeft,ly=ln.offsetTop,lw=ln.offsetWidth,lh=ln.offsetHeight;return(s==='b'||s==='t')?[lx+lw/2+fan(lw,.9),ly+lh/2-up]:[lx+lw/2,ly+lh/2+fan(lh,.9)-up]}}
  const e=m?4:9;
  if(s==='b'||s==='t')return[L+W/2+fan(W,.76),(s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2)-up];
  return[s==='l'?L+W-e-Math.abs(d)*2:L+e+Math.abs(d)*2,T+H/2+fan(H,.76)-up]}
 /* конец render: по одному постоянному элементу на игрока; движение анимирует его же */
-export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
+export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w0=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
  for(const q of live){let e=FX.el[q.id];if(!e||!e.isConnected){e=FX.el[q.id]=document.createElement('u');e.className='tk';e.dataset.p=q.id;l.appendChild(e)}
-  const pc=piece(q),pic=pc.html;if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
+  const pc=piece(q),pic=pc.html;let w=w0;if(!MQ.matches){const l1=$('l1'),Tl=l1?Math.min(l1.offsetWidth,l1.offsetHeight):0;if(Tl){let hT=Tl*1.2;if(q.pos%12===0)hT=Math.min(hT,$('c'+q.pos).offsetWidth*.2);w=Math.max(10,Math.round(hT/pc.ratio))}}
+  if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
   const h=w*pc.ratio,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
   e.style.transform='translate('+end[0]+'px,'+end[1]+'px)';e.style.zIndex=Math.round(y+h/2)+same.indexOf(q);
   if(FX.new[q.id])fxMove(q,e,w,h,end)}}

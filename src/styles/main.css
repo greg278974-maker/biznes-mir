@@ -1069,7 +1069,7 @@ body[data-league] .c.corner:not(.tgt){background:var(--lg-cell) var(--lg-card) 0
  :root body .board .lane[style*="--sc"]{background:var(--sc)!important}
  :root body .board .lane.own{box-shadow:inset 0 0 0 .55cqi var(--oc)}
  :root body .board .lane.own::before{content:none}
- body[data-league] .c.corner:not(.tgt)::before{content:'';position:absolute;inset:0;background:var(--lg-edge);clip-path:var(--cring);pointer-events:none;z-index:3}
+ body[data-league] .c.corner:not(.tgt)::before{content:'';position:absolute;inset:0;background:var(--lg-rim,var(--lg-edge));clip-path:var(--cring);pointer-events:none;z-index:3}
  :root body .board .mid{background:none;border:0;border-radius:0;box-shadow:none;margin:.72cqi;padding:2.4cqi 2.4cqi 2.6cqi;gap:1.2cqi}
  :root body .board .mid .log{flex:1 1 0;height:auto;min-height:38px;max-height:15cqi}
  :root body[data-league="1"] .board .mid,:root body[data-league="2"] .board .mid{--mid-ink:#2b2218;--mid-soft:#5b4a36;--gold:#7d4f14;--line:rgba(60,40,10,.35);--tint:0,0,0;--well:rgba(255,255,255,.4);--title:linear-gradient(180deg,#5a3a10,#2b1a06)}
@@ -1085,3 +1085,43 @@ body[data-league] .c.corner:not(.tgt){background:var(--lg-cell) var(--lg-card) 0
  :root body .board .mid .log{min-height:0;max-height:7cqi}
  :root body .board .mid .cinfo{height:20px}
 }
+/* Этап 9л: клетка как одна цельная карточка (тело + полоска сектора без зазора), обводка цветом каёмки лиги rim, крупный текст. Компьютер и планшет; телефон прежний */
+body[data-league="1"]{--lg-rim:#b0623f}
+body[data-league="2"]{--lg-rim:#9aa3a8}
+body[data-league="3"]{--lg-rim:#d9946f}
+body[data-league="4"]{--lg-rim:#c9a45c}
+body[data-league="5"]{--lg-rim:#aeb3bd}
+body[data-league="6"]{--lg-rim:#c9a86a}
+@media (min-width:700.02px) and (min-height:520.02px){
+ :root body .board{--rr:.38cqi;--g:.388cqi;--sd:0 2px 5px rgba(0,0,0,.25)}
+ :root body .board .c,:root body .board .lane{--w:1px;--e:var(--lg-rim,#b79b5e);--sl:inset var(--w) 0 0 var(--e);--sr:inset calc(var(--w)*-1) 0 0 var(--e);--st:inset 0 var(--w) 0 var(--e);--sb:inset 0 calc(var(--w)*-1) 0 var(--e)}
+ :root body .board .c.owned,:root body .board .lane.own{--w:2px;--e:var(--oc,var(--lg-rim))}
+ /* тело */
+ :root body .board .c:not(.corner):not(.tgt):not(.sel).side-t{border-radius:var(--rr) var(--rr) 0 0;box-shadow:var(--sl),var(--sr),var(--st)}
+ :root body .board .c:not(.corner):not(.tgt):not(.sel).side-b{border-radius:0 0 var(--rr) var(--rr);box-shadow:var(--sl),var(--sr),var(--sb),var(--sd)}
+ :root body .board .c:not(.corner):not(.tgt):not(.sel).side-l{border-radius:var(--rr) 0 0 var(--rr);box-shadow:var(--st),var(--sb),var(--sl),var(--sd)}
+ :root body .board .c:not(.corner):not(.tgt):not(.sel).side-r{border-radius:0 var(--rr) var(--rr) 0;box-shadow:var(--st),var(--sb),var(--sr),var(--sd)}
+ :root body .board .c:not(.corner):not(.tgt):not(.sel):not(.spc){background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.6)) 0 0/100% 1px no-repeat,var(--lg-card) 0 0/128px 128px repeat,var(--lg-cell)}
+ /* полоска сектора примыкает к телу (отрицательное поле гасит зазор сетки) */
+ :root body .board .lane.ls-t{margin-top:calc(var(--g)*-1);border-radius:0 0 var(--rr) var(--rr);box-shadow:var(--sl),var(--sr),var(--sb),var(--sd)}
+ :root body .board .lane.ls-b{margin-bottom:calc(var(--g)*-1);border-radius:var(--rr) var(--rr) 0 0;box-shadow:var(--sl),var(--sr),var(--st)}
+ :root body .board .lane.ls-l{margin-left:calc(var(--g)*-1);border-radius:0 var(--rr) var(--rr) 0;box-shadow:var(--st),var(--sb),var(--sr),var(--sd)}
+ :root body .board .lane.ls-r{margin-right:calc(var(--g)*-1);border-radius:var(--rr) 0 0 var(--rr);box-shadow:var(--st),var(--sb),var(--sl),var(--sd)}
+ :root body .board .lane[style*="--sc"]{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.14)),var(--sc)!important}
+ :root body .board .lane.own::after{content:'';position:absolute;left:.45cqi;top:.45cqi;width:.9cqi;height:.9cqi;border-radius:50%;background:var(--oc);box-shadow:0 0 0 1px #fff;pointer-events:none}
+ /* текст: название около 14 px и цена около 18 px на 1920x1080, пропорционально меньше на малых окнах, название не меньше 10 px */
+ :root body .board .c{font-size:clamp(10px,1.5cqi,13.6px);padding-left:1px;padding-right:1px}
+ :root body .board .c.side-t{padding-bottom:6px}:root body .board .c.side-b{padding-top:6px}:root body .board .c.side-l{padding-right:6px}:root body .board .c.side-r{padding-left:6px}
+ :root body .board .c b,:root body .board .c b.lng{overflow-wrap:anywhere!important;hyphens:auto!important;font-size:1em}
+ :root body .board .c b.lng{font-size:max(10px,.96em)}:root body .board .c b{letter-spacing:-.02em!important}
+ :root body .board .c small.pz{font-size:1.3em}:root body .board .c small.pz.rnt{font-size:1.05em}
+ :root body .board .c.corner{font-size:clamp(7px,1.1cqi,12.5px)}
+ :root body .board .c.corner b{font-size:1.45em}
+}
+@media (min-width:700.02px) and (min-height:520.02px){
+ :root body .bxl .bd::before{display:none}
+ :root body .bxl .bd .bi{position:absolute;display:block;line-height:0}
+ :root body .bxl .bd .bi>img,:root body .bxl .bd .bi>i{display:block;width:100%;height:auto}
+ :root body .bxl .bd>em{right:-2px;bottom:-2px;min-width:11px;height:11px;font-size:8px;line-height:10px;z-index:3}
+}
+@media (min-width:700.02px) and (min-height:520.02px){:root body .board .c.corner{padding-bottom:24%!important}}
