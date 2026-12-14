@@ -10,3 +10,4 @@ dist/
 dist-test/
 public/config.test.js
 config.test.js
+dist-test-nonet/

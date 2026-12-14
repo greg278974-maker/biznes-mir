@@ -8,7 +8,7 @@ const front=p=>p.evaluate(()=>[0,1].map(k=>{const c=document.querySelector('#d'+
 (async()=>{const srv=await serve();const b=await chromium.launch({channel:'msedge'});const errs=[];
  const open=async(size,extra,block)=>{const[w,h]=size.split('x').map(Number),phone=w<900;const ctx=await b.newContext(Object.assign({viewport:{width:w,height:h},isMobile:phone,hasTouch:phone},extra)),p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(size+' '+e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
-  if(block)await p.route(block,r=>r.fulfill({status:404}));await p.goto(srv.url);return p};
+  if(block)await p.route(u=>/[.](webp|png|jpe?g|svg)$/.test(u.pathname),r=>r.fulfill({status:404}));await p.goto(srv.url);return p};
  const start=async p=>{await p.selectOption('#ty1','h');await p.selectOption('#ty3','b').catch(()=>{});await p.click('#go');await p.waitForTimeout(600)};
  /* кубики: 200 бросков */
  let p=await open('1366x768');await p.evaluate(()=>{for(const s of document.querySelectorAll('[data-opt]'))if(s.dataset.opt==='dice'){s.value='s';s.dispatchEvent(new Event('change',{bubbles:true}))}});await start(p);

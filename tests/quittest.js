@@ -5,6 +5,8 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
 (async()=>{const srv=await serve();const b=await chromium.launch({channel:'msedge'});const errs=[];
  const open=async(ctx,url)=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.goto(url);return p};
  const ctx=await b.newContext({viewport:{width:1300,height:950}}),p=await open(ctx,srv.url);
+ /* гость в той же вкладке-браузере, что и ведущий: запись bm-session общая (localStorage). Если по ней предлагают «Вернуться в комнату», отказываемся и входим по коду, как человек */
+ const guest=async(ctx,url,code)=>{const g=await open(ctx,url);await g.waitForSelector('#netFind,#netYes');if(await g.isVisible('#netYes')){await g.click('#netBack');await g.click('#netBtn');await g.fill('#netCode',code)}return g};
  /* четыре игрока: два человека, два бота */
  const fresh=async(types=['h','h','b','b'])=>{await p.goto(srv.url);await p.evaluate(()=>localStorage.removeItem('bm-save'));await p.reload();for(let k=0;k<4;k++)await p.selectOption('#ty'+k,types[k]||'x');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');await p.click('#go');await wait(p,300)};
  const state=()=>T(p,'JSON.stringify({turn:S.turn,phase:S.phase,out:S.ps.map(q=>q.out),own:S.own,over:!!S.over,debts:S.debts||[],au:S.au&&{lead:S.au.lead,act:S.au.act,cur:S.au.cur},trq:S.trq||null,round:S.round,log:S.log.length,cash:S.ps.map(q=>q.cash)})').then(JSON.parse);
@@ -80,7 +82,7 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
   ok(q,name+': подтверждение помещается на экране');await m.screenshot({path:`${OUT}/quit-${name}-вопрос.png`});await m.click('#askYes');await wait(m,400);ok(await m.isVisible('#modal #again')||await m.locator('#again').count()===1,name+': итоговый экран');await c.close()}
  /* сеть */
  {const c=await b.newContext({viewport:{width:1300,height:950}}),A=await open(c,srv.url+'?local');await A.click('#netBtn');await A.fill('#netName','Хост');await A.selectOption('#netN','3');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
-  const join=async(name,seat)=>{const g=await open(c,srv.url+'?room='+code+'&local');await g.waitForSelector('#netFind');await g.fill('#netName',name);await g.click('#netFind');await g.waitForSelector(`[data-seat="${seat}"]`);await g.click(`[data-seat="${seat}"]`);await wait(g,700);return g};
+  const join=async(name,seat)=>{const g=await guest(c,srv.url+'?room='+code+'&local',code);await g.fill('#netName',name);await g.click('#netFind');await g.waitForSelector(`[data-seat="${seat}"]`);await g.click(`[data-seat="${seat}"]`);await wait(g,700);return g};
   const B=await join('Гость',1),C=await join('Третий',2);await A.click('#netStart');for(const g of[B,C])await g.waitForFunction(()=>{try{return!!window.__t('S')}catch(e){return false}});await wait(A,900);
   ok(await A.isVisible('#gameActs [data-end]')&&await B.locator('#gameActs [data-end]').count()===0&&(await B.textContent('#gameActs')).includes('Завершить партию может только ведущий'),'сеть: «Завершить партию» только у ведущего, гость видит пояснение');
   await T(B,'endGame()');await wait(A,900);ok(await T(A,'!S.over')&&await T(B,'!S.over'),'сеть: гость не может завершить партию в обход кнопки');
@@ -93,7 +95,7 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
   for(const g of[A,B,C])ok(await g.locator('#again').count()===1&&(await g.textContent('#mbody h2'))==='Игра окончена','сеть: итоговый экран у игрока');
   await c.close()}
  {const c=await b.newContext({viewport:{width:1300,height:950}}),A=await open(c,srv.url+'?local');await A.click('#netBtn');await A.fill('#netName','Хост');await A.selectOption('#netN','3');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
-  const B=await open(c,srv.url+'?room='+code+'&local');await B.waitForSelector('#netFind');await B.fill('#netName','Гость');await B.click('#netFind');await B.waitForSelector('[data-seat="1"]');await B.click('[data-seat="1"]');await wait(B,700);await A.click('#netStart');await B.waitForFunction(()=>{try{return!!window.__t('S')}catch(e){return false}});await wait(A,900);
+  const B=await guest(c,srv.url+'?room='+code+'&local',code);await B.fill('#netName','Гость');await B.click('#netFind');await B.waitForSelector('[data-seat="1"]');await B.click('[data-seat="1"]');await wait(B,700);await A.click('#netStart');await B.waitForFunction(()=>{try{return!!window.__t('S')}catch(e){return false}});await wait(A,900);
   await A.click('#gameActs [data-end]');await A.click('#askYes');await wait(B,1500);
   ok(await T(B,'S.over')&&(await B.textContent('#mbody h2'))==='Игра окончена'&&(await B.textContent('#mbody p b'))===(await A.textContent('#mbody p b')),'сеть: ведущий завершил досрочно, у гостя тот же итог');
   for(const[g,n]of[[A,'ведущий'],[B,'гость']]){await g.reload();await wait(g,1500);ok(await g.locator('#netYes').count()===0&&await T(g,'!S'),'сеть: после перезагрузки '+n+' не приглашается в законченную комнату')}

@@ -127,8 +127,8 @@ let fails=0;const ok=(c,t,extra)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||e
  await C.waitForTimeout(800);ok((await C.textContent('#netErr')).includes('уже началась'),'третий не может войти в идущую партию');
  await C.fill('#netCode','ZZZZ');await click(C,'#netFind');await C.waitForTimeout(500);ok((await C.textContent('#netErr')).includes('не найдена'),'несуществующий код: понятное сообщение');
 
- /* NETWORK_ENABLED=false */
- const off=await serve({noNet:true});const D=await open(off.url+'?local&room='+code,390,844);
+ /* NETWORK_ENABLED=false: константа подставляется при сборке, поэтому отдельная сборка dist-test-nonet (node build-nonet.js) */
+ const off=await serve({dist:'dist-test-nonet'});const D=await open(off.url+'?local&room='+code,390,844);
  ok(await D.evaluate(()=>!document.getElementById('netBtn')&&!document.getElementById('netov')),'NETWORK_ENABLED=false: нет кнопки и меню, ссылка с кодом игнорируется');
  await click(D,'#go');await click(D,'.turn [data-a="roll"]');await D.waitForTimeout(1500);ok(await D.evaluate(()=>window.__t("S.log.length>1")),'NETWORK_ENABLED=false: одиночная игра работает',await D.evaluate(()=>window.__t("JSON.stringify({pos:S.ps[0].pos,turn:S.turn,ph:S.phase,log:S.log.slice(0,5)})")));off.close();
 

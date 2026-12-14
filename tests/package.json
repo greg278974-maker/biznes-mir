@@ -11,6 +11,7 @@
     "bench": "node golden/bench.mjs",
     "net": "node net/net.test.mjs && node net/browser.js && node net/scenarios.js",
     "build:test": "node build-test.js",
+    "build:nonet": "node build-nonet.js",
     "legacy": "sh runall.sh logs-legacy"
   },
   "keywords": [],
