@@ -16,7 +16,7 @@ export function proposeTrade(a){const p=cur(),q=S.ps[a.to],T=a.T;
  log(p.name+' предлагает сделку '+q.name);
  const note=r=>{if(hooks.net.on)S.trRes={n:((S.trRes&&S.trRes.n)||0)+1,to:p.id,ok:r.ok,msg:r.msg||''};return r};
  if(q.bot){const j=hooks.botJudge(q,p,T);if(j.ok){doTrade(p,q,T);const r=note({ok:true});hooks.render();return r}
-  log(q.name+' отклоняет сделку');hooks.sfx('pay');const r=note({ok:false,msg:q.name+(j.why?': '+j.why:' отказывается.'+(j.need>0&&j.need<=p.cash-T.mb?' Согласится, если добавите ещё '+fmt(j.need)+'.':' Нужно предложить больше.'))});hooks.render();return r}
+  log(q.name+' отклоняет сделку'+(j.why?': '+j.why:''));hooks.sfx('pay');const r=note({ok:false,msg:q.name+(j.why?': '+j.why:' отказывается.'+(j.need>0&&j.need<=p.cash-T.mb?' Согласится, если добавите ещё '+fmt(j.need)+'.':' Нужно предложить больше.'))});hooks.render();return r}
  S.trq={from:p.id,to:q.id,T};if(hooks.net.on){S.phase0=S.phase;S.phase='offer'}hooks.render();hooks.tradeAsk(p,q,T);return{pending:true}}
 export function tradeAnswer(ok){const Q=S.trq;if(!Q)return;delete S.trq;const p=S.ps[Q.from],q=S.ps[Q.to],T=Q.T;if(!hooks.net.on||Q.to===hooks.net.me)hooks.closeModal();
  if(ok){if(T.mb>p.cash||T.ma>q.cash||!T.a.every(i=>tradable(q,i))||!T.b.every(i=>tradable(p,i))){log('Сделка сорвалась: не хватает денег')}else doTrade(p,q,T)}else log(q.name+' отклоняет сделку');

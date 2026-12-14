@@ -10,12 +10,12 @@ const probe=()=>{const d=document.querySelector('.sdlg'),vis=e=>{if(!e)return fa
  return{dlgScroll:d.scrollHeight>d.clientHeight+1,docScroll:document.documentElement.scrollHeight>innerHeight+1&&getComputedStyle(document.documentElement).overflowY!=='hidden'&&getComputedStyle(document.body).overflowY!=='hidden',dlg:[Math.round(r.top),Math.round(r.bottom)],vh:innerHeight,mainButtons:big,overlaps:ov.slice(0,5),clippedText:[...d.querySelectorAll('.hl span,.hsec button,#go,.hn')].filter(e=>vis(e)&&(e.scrollWidth>e.clientWidth+1)).map(e=>e.textContent.slice(0,16)),resume:vis(document.getElementById('resume')),net:vis(document.getElementById('netBtn')),tg:!!document.querySelector('#netTg,#shTg')}};
 (async()=>{const sA=serve(path.resolve(__dirname,'..','dist-test')),sB=serve(path.resolve(__dirname,'..','dist-test-platform'));
  await new Promise(r=>sA.listen(0,r));await new Promise(r=>sB.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;
- for(const [w,h] of [[1300,950],[768,1024],[360,640]]){
+ for(const [w,h] of [[1920,1080],[1366,768],[1300,950],[768,1024],[390,844],[360,640]]){
   for(const st of ['новая','сохранение','platform']){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
    const port=(st==='platform'?sB:sA).address().port,url='http://localhost:'+port+P;
    if(st==='сохранение'){await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));await p.goto(url);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(1500);await p.reload()}
    else await p.goto(url);
-   await p.waitForTimeout(600);await p.screenshot({path:OUT+`/${w}x${h}-${st}.png`});const r=await p.evaluate(probe);
-   const okp=!r.dlgScroll&&!r.docScroll&&r.mainButtons.length===1&&!r.overlaps.length&&!r.clippedText.length&&errs.length===0&&(st==='сохранение'?r.resume:!r.resume)&&(st==='platform'?(!r.net&&!r.tg):true);
+   await p.waitForTimeout(600);await p.screenshot({path:OUT+`/${w}x${h}-${st}.png`});const r=await p.evaluate(probe);const wrapHidden=await p.evaluate(()=>getComputedStyle(document.querySelector('.wrap')).display==='none');await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.waitForTimeout(150);const r2=await p.evaluate(probe);if(st==='новая')await p.screenshot({path:OUT+`/${w}x${h}-ещё.png`});r.moreScroll=r2.dlgScroll||r2.docScroll;r.moreOverlaps=r2.overlaps.length;r.wrapHidden=wrapHidden;
+   const okp=r.wrapHidden&&!r.moreScroll&&!r.moreOverlaps&&!r.dlgScroll&&!r.docScroll&&r.mainButtons.length===1&&!r.overlaps.length&&!r.clippedText.length&&errs.length===0&&(st==='сохранение'?r.resume:!r.resume)&&(st==='platform'?(!r.net&&!r.tg):true);
    console.log((okp?'ОК ':'СБОЙ ')+w+'x'+h+' '+st+' '+JSON.stringify(r)+(errs.length?' ОШИБКИ '+errs.join('|'):''));if(!okp)bad++;await ctx.close()}}
  await b.close();sA.close();sB.close();console.log(bad?'SHOTS-HOME: замечаний '+bad:'shots-home пройден');process.exit(bad?1:0)})();
