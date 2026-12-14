@@ -1125,3 +1125,11 @@ body[data-league="6"]{--lg-rim:#c9a86a}
  :root body .bxl .bd>em{right:-2px;bottom:-2px;min-width:11px;height:11px;font-size:8px;line-height:10px;z-index:3}
 }
 @media (min-width:700.02px) and (min-height:520.02px){:root body .board .c.corner{padding-bottom:24%!important}}
+/* Этап 9м: узкие клетки верхнего и нижнего рядов: слова не рвутся, цена в одну строку (размер названия и подписи задаёт fitwords.js) */
+@media (min-width:700.02px) and (min-height:520.02px){
+ :root body .board .c:not(.corner).side-t b,:root body .board .c:not(.corner).side-b b,:root body .board .c:not(.corner).side-t b.lng,:root body .board .c:not(.corner).side-b b.lng{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;font-size:13px}
+ :root body .board .c.side-t small.pz,:root body .board .c.side-b small.pz{font-size:clamp(11px,1.7cqi,15.5px);white-space:nowrap}
+ :root body .board .c.side-t small.pz.rnt,:root body .board .c.side-b small.pz.rnt{font-size:11px;line-height:1.05}
+ :root body .board .c.side-t small.rnt i,:root body .board .c.side-b small.rnt i{display:inline;margin-right:2px}
+}
+:root body .board .c b.brk{overflow-wrap:anywhere!important}

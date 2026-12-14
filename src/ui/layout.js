@@ -25,7 +25,8 @@ export function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClien
  const X=x=>fx?B-x:x,Y=y=>fy?B-y:y,sw=(fx!==fy)?1:0;
  el.style.clipPath=`path('M${f(X(0))} ${f(Y(0))}L${f(X(B))} ${f(Y(0))}L${f(X(B))} ${f(Y(B-rho))}A${f(rho)} ${f(rho)} 0 0 ${sw} ${f(X(B-rho))} ${f(Y(B))}L${f(X(0))} ${f(Y(B))}Z')`;
  el.style.setProperty('--tx',f(X(B*.5))+'px');el.style.setProperty('--ty',f(Y(B*.58))+'px')}
-export function cornerClip(){if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=2,e=1,out=roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r),inn=roundPath(CPTS[id].map(([x,y])=>[e+x*(w-2*e),e+y*(h-2*e)]),r);el.style.clipPath=`path('${out}')`;el.style.setProperty('--cring',`path(evenodd,'${out}${inn}')`)}}
+import {fitWords} from './fitwords.js';
+export function cornerClip(){fitWords();if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=2,e=1,out=roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r),inn=roundPath(CPTS[id].map(([x,y])=>[e+x*(w-2*e),e+y*(h-2*e)]),r);el.style.clipPath=`path('${out}')`;el.style.setProperty('--cring',`path(evenodd,'${out}${inn}')`)}}
 import {frameFit} from './boardframe.js';
 export const cornerRO=new ResizeObserver(()=>{cornerClip()});
 export function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.length===2)n=[n[0],n[1],n[0]+1,n[1]+1];const T=j=>j<=2?j:j<=13?j+1:j===14?16:17;
