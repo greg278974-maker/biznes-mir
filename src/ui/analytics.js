@@ -15,7 +15,7 @@ export function anArchive(fin){const rec=anRec(fin);if(!rec)return;const a=S.an;
  archPush(rec,{pn:a.ps.map(x=>x.n),L:a.L});
  anSend(rec)}
 export function anon(L,ps){const nm=ps.map((q,k)=>[q.n,(q.bot?'Бот':'Игрок')+(k+1)]).filter(x=>x[0]).sort((x,y)=>y[0].length-x[0].length);return L.map(t=>{nm.forEach(([n,l])=>{t=t.split(n).join(l)});return t})}
-export let anDb=null,anBusy=false;
+let anDb=null,anBusy=false;
 (async()=>{for(let k=0;k<20&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,250));try{if(window.claude&&window.claude.use)anDb=await window.claude.use('db')}catch(e){anDb=null}})();
 export async function anSend(rec){if(!anDb||anBusy)return;anBusy=true;try{await anDb.doc('games/'+rec.id).set(Object.assign({},rec,{L:(S&&S.an?anon(S.an.L.slice(-400),S.an.ps):[])}))}catch(e){}anBusy=false}
 export function devPanel(){const arr=archRead();
