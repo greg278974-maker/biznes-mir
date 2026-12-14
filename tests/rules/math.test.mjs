@@ -22,7 +22,7 @@ t('залог и выкуп',()=>{mk();assert.equal(M.mgVal(1),30);assert.equal(
 t('капитал: наличные + компания + филиалы',()=>{mk({1:{o:0,br:2}});assert.equal(M.worth({id:0,cash:1000,sh:{}}),1000+60+2*25)});
 t('капитал: заложенная идёт за половину',()=>{mk({1:{o:0,br:0,m:1}});assert.equal(M.worth({id:0,cash:1000,sh:{}}),1030)});
 t('brCount и groupOwned',()=>{mk({1:{o:0,br:2},3:{o:0,br:1}});const p={id:0};assert.equal(M.brCount(p),3);assert.equal(M.groupOwned(p,'g1'),true);assert.equal(M.groupOwned(p,'g2'),false)});
-t('liquid: филиалы за полцены и залог',()=>{mk({1:{o:0,br:2}});assert.equal(M.liquid({id:0,sh:{}}),Math.floor(2*25/2+30))});
+t('liquid: филиалы за полцены и залог',()=>{mk({1:{o:0,br:2}});assert.equal(M.liquid({id:0,sh:{}}),2*Math.floor(25/2)+30)});
 t('clampPrice 0.25..4 от стартовой',()=>{mk();assert.equal(M.clampPrice(1,100),24);assert.equal(M.clampPrice(1,0),1.5);assert.equal(M.clampPrice(1,7),7)});
 t('звания и стадии',()=>{assert.equal(M.titleOf(0),'Стартапер');assert.equal(M.titleOf(5000),'Бизнесмен');assert.equal(M.titleIdx(14999),1);assert.equal(M.titleIdx(1e6),5);assert.equal(M.stageOf(5000),1);assert.equal(M.stageOf(10000),2);assert.equal(M.stageOf(1e7),3);assert.equal(M.nextTitle(0)[1],'Бизнесмен')});
 t('cellInfo без ротации',()=>{mk();const c=M.cellInfo(1);assert.equal(c.cost,60);assert.equal(c.rent[0],4)});

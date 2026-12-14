@@ -57,7 +57,7 @@ export function raise(p,amt){
  const mine=()=>Object.entries(S.own).filter(([,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
  const full=i=>{const c=cells[i];return c.t==='p'&&groupOwned(p,c.g)};
  for(const[i,o]of mine().filter(([i,o])=>!o.m&&!o.br&&!full(i)).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}
- for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=G[cells[i].g].b/2;log(p.name+' закрывает филиал '+cells[i].n.replace('­','')+' для оплаты')}}
+ for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=Math.floor(G[cells[i].g].b/2);log(p.name+' закрывает филиал '+cells[i].n.replace('­','')+' для оплаты')}}
  for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
 
 /* владелец-бот отвечает на перекупку: не отдаёт, если без этой компании не собрать отрасль, иначе чаще соглашается */

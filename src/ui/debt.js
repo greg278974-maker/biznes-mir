@@ -11,7 +11,7 @@ export function debtUI(){if(debtSettle())return;const p=S.ps[S.debts[0]];
  if(NET.on&&p.id!==NET.me){hooks.saveGame();return}
  const rows=[];for(const[i,n]of Object.entries(p.sh))rows.push(`<div class="debt-row"><span>Акции ${esc(cells[i].n.replace('­',''))} (${n} шт.)</span><button class="alt" data-dsh="${i}">Продать +${fmt(n*S.price[i])}</button></div>`);
  for(const[i,o]of Object.entries(S.own)){if(o.o!==p.id)continue;const c=cells[i],nm=esc(c.n.replace('­',''));
-  if(o.br)rows.push(`<div class="debt-row"><span>${nm}: ${o.br===5?'штаб-квартира':o.br+' фил.'}</span><button class="alt" data-dbr="${i}">Закрыть филиал +${fmt(G[c.g].b/2)}</button></div>`);
+  if(o.br)rows.push(`<div class="debt-row"><span>${nm}: ${o.br===5?'штаб-квартира':o.br+' фил.'}</span><button class="alt" data-dbr="${i}">Закрыть филиал +${fmt(Math.floor(G[c.g].b/2))}</button></div>`);
   else if(!o.m)rows.push(`<div class="debt-row"><span>${nm} <small style="color:var(--soft)">аренда ${fmt(rentOfSafe(+i))}</small></span><button class="gold" data-dmg="${i}">Заложить +${fmt(mgVal(+i))}</button></div>`)}
  $('mbody').innerHTML=`<h2>Не хватает денег</h2><p><b>${esc(p.name)}</b>, ваш долг <b class="num">${fmt(-p.cash)}</b>. Выберите сами, что продать или заложить.</p><p class="hint">Заложенная компания остаётся вашей, но не приносит аренду. Выкупить её можно позже за 55% цены. Филиалы банк покупает за полцены.</p><div class="dlist">${rows.join('')}</div><div class="acts" style="margin-top:12px"><button class="alt" id="dBust">Объявить банкротство</button></div>`;
  $('modal').hidden=false;

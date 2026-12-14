@@ -19,7 +19,7 @@ t('залог и выкуп',()=>{mk([P(0)],{1:{o:0,br:0}});const p=S.ps[0];R.mo
 t('залог: нельзя с филиалом',()=>{mk([P(0)],{1:{o:0,br:1}});R.mortgage(S.ps[0],1);assert.ok(!S.own[1].m)});
 t('канбилд: нужна вся отрасль; один филиал за ход',()=>{mk([P(0)],{1:{o:0,br:0},3:{o:0,br:0}});const p=S.ps[0];assert.ok(R.canBuild(p,1));R.build(p,1);assert.equal(S.own[1].br,1);assert.equal(p.cash,975);assert.ok(!R.canBuild(p,1));R.build(p,1);assert.equal(S.own[1].br,1)});
 t('канбилд: без отрасли нельзя',()=>{mk([P(0)],{1:{o:0,br:0}});assert.ok(!R.canBuild(S.ps[0],1))});
-t('продажа филиала и компании',()=>{mk([P(0)],{1:{o:0,br:2}});const p=S.ps[0];R.sellBr(p,1);assert.equal(S.own[1].br,1);assert.equal(p.cash,1012.5);R.sellCo(p,1);assert.equal(S.own[1],undefined);assert.equal(p.cash,1042.5)});
+t('продажа филиала и компании',()=>{mk([P(0)],{1:{o:0,br:2}});const p=S.ps[0];R.sellBr(p,1);assert.equal(S.own[1].br,1);assert.equal(p.cash,1012);R.sellCo(p,1);assert.equal(S.own[1],undefined);assert.equal(p.cash,1042)});
 t('goBust: имущество в банк, деньги кредитору',()=>{mk([P(0,{cash:30}),P(1)],{1:{o:0,br:0}});R.goBust(S.ps[0],S.ps[1],' сдаётся');assert.equal(S.ps[1].cash,1030);assert.equal(S.own[1],undefined);assert.equal(S.log[0],'И0 сдаётся')});
 t('Старт: +200 и приём',()=>{mk([P(0)]);const r=Math.random;Math.random=()=>0;R.passStart(S.ps[0]);Math.random=r;assert.equal(S.ps[0].cash,1200);assert.deepEqual(S.ps[0].cards,['x2'])});
 t('giveCard: не больше трёх',()=>{mk([P(0,{cards:['x2','x2','x2']})]);R.giveCard(S.ps[0]);assert.equal(S.ps[0].cards.length,3)});

@@ -22,7 +22,7 @@ export function rentOf(i,roll){const c=cells[i],o=S.own[i],ow=S.ps[o.o];let r;if
  else{const n=cells.filter(x=>x.t==='ut'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=roll*UT_X[n]}
  return priced(i,r)}
 export const mgVal=i=>money(value(i)/2),umVal=i=>money(value(i)*.55);
-export function liquid(p){let v=shareVal(p);for(const[i,o]of Object.entries(S.own))if(o.o===p.id){v+=o.br*((G[cells[i].g]||{}).b||0)/2;if(!o.m)v+=mgVal(i)}return Math.floor(v)||0}
+export function liquid(p){let v=shareVal(p);for(const[i,o]of Object.entries(S.own))if(o.o===p.id){v+=o.br*Math.floor(((G[cells[i].g]||{}).b||0)/2);if(!o.m)v+=mgVal(i)}return Math.floor(v)||0}
 export const clampPrice=(i,v)=>Math.min(S.ipo[i]*4,Math.max(S.ipo[i]*.25,v));
 export function titleOf(t){let r=TITLES[0][1];for(const[x,n]of TITLES)if(t>=x)r=n;return r}
 export function nextTitle(t){return TITLES.find(([x])=>x>t)}

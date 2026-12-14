@@ -39,4 +39,7 @@ t('Старт: отстающий по капиталу получает 300 с 
 t('Старт: равный среднему капитал получает 200, выбывшие в среднее не входят',()=>{
   mk([P(0,{cash:1000}),P(1,{cash:1000}),P(2,{cash:0,out:true})]);R.passStart(S.ps[0]);assert.equal(S.ps[0].cash,1200);
   mk([P(0,{cash:900}),P(1,{cash:1100}),P(2,{cash:-5000,out:true})]);R.passStart(S.ps[0]);assert.equal(S.ps[0].cash,1200)});
+t('закрытие филиала: возврат целый, округление вниз (25 -> 12, 75 -> 37, 125 -> 62)',()=>{
+  for(const [g,b,back] of [['g1',25,12],['g5',75,37],['g9',125,62]]){const i=OWN.find(x=>cells[x].g===g);mk([P(0,{cash:100})],{own:{[i]:{o:0,br:3,m:false}}});R.sellBr(S.ps[0],i);assert.equal(G[g].b,b);assert.equal(S.ps[0].cash,100+back);assert.ok(Number.isInteger(S.ps[0].cash))}});
+t('liquid считает возврат за филиалы так же, как они продаются (по штуке, вниз)',()=>{const i=OWN.find(x=>cells[x].g==='g5');mk([P(0,{cash:0})],{own:{[i]:{o:0,br:3,m:false}}});assert.equal(R.liquid(S.ps[0])-R.mgVal(i),3*37);const before=S.ps[0].cash;R.sellBr(S.ps[0],i);R.sellBr(S.ps[0],i);R.sellBr(S.ps[0],i);assert.equal(S.ps[0].cash-before,3*37)});
 console.log('всего проверок',n);
