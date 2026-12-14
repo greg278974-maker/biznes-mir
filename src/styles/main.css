@@ -82,7 +82,7 @@ body.tex .cube .f{background:var(--face) center/100% 100%}body.tex .cube .f span
 
 
 
-.wrap{max-width:1760px;margin:0 auto;padding:10px max(1vw,8px);display:grid;grid-template-columns:minmax(240px,290px) minmax(0,min(calc(100vh - 66px),1040px)) minmax(240px,290px);grid-template-areas:"left board right";justify-content:center;gap:16px;align-items:start}
+.wrap{max-width:1760px;margin:0 auto;padding:10px max(1vw,8px);display:grid;grid-template-columns:minmax(240px,290px) minmax(0,min(calc(100dvh - 66px),1040px)) minmax(240px,290px);grid-template-areas:"left board right";justify-content:center;gap:16px;align-items:start}
 .board{grid-area:board}.pl-left{grid-area:left}.pl-right{grid-area:right}
 @media(max-width:1250px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"board board" "left right"}}
 @media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"board" "left" "right"}}
@@ -1074,4 +1074,14 @@ body[data-league] .c.corner:not(.tgt){background:var(--lg-cell) var(--lg-card) 0
  :root body .board .mid .log{flex:1 1 0;height:auto;min-height:38px;max-height:15cqi}
  :root body[data-league="1"] .board .mid,:root body[data-league="2"] .board .mid{--mid-ink:#2b2218;--mid-soft:#5b4a36;--gold:#7d4f14;--line:rgba(60,40,10,.35);--tint:0,0,0;--well:rgba(255,255,255,.4);--title:linear-gradient(180deg,#5a3a10,#2b1a06)}
  :root body[data-league="3"] .board .mid,:root body[data-league="4"] .board .mid,:root body[data-league="5"] .board .mid,:root body[data-league="6"] .board .mid{--mid-ink:#fbf5e6;--mid-soft:#d6cbb0;--gold:#ecce85;--line:rgba(236,206,133,.34);--tint:255,255,255;--well:rgba(0,0,0,.28);--title:linear-gradient(180deg,#fff3d0,#ecce85)}
+}
+/* Этап 9к: низкое окно в широком режиме (ширина от 1251): центр поля не переполняется, кнопки броска остаются; подсказка про кубики скрывается (текст «Не хватает» тогда идёт в сообщение, см. render.js), журнал сжимается */
+@media (min-width:1251px) and (max-height:700px){
+ :root body .board .mid #hint{display:none}
+ :root body .board .mid{gap:.8cqi;padding-top:1.6cqi;padding-bottom:1.8cqi}
+ :root body .board .mid .log{min-height:20px}
+}
+@media (min-width:1251px) and (max-height:600px){
+ :root body .board .mid .log{min-height:0;max-height:7cqi}
+ :root body .board .mid .cinfo{height:20px}
 }
