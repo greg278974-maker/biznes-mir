@@ -958,3 +958,10 @@ body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .
 /* окно долга: на ПК шире, кнопки в одну строку, аренда под названием (не обрезается справа) */
 .dlg:has(.dlist){width:min(680px,100%)}.dlist .debt-row>span{min-width:0;flex:1 1 auto}.dlist .debt-row>span small{display:block}.dlist .debt-row button{flex:0 0 auto;white-space:nowrap;padding:3px 10px}
 @media(max-width:700px){.dlist .debt-row button{white-space:normal}.dlist .debt-row>span small{display:inline}}
+/* Этап 9б-2: карточка клетки на телефоне. Одна кнопка хода занимает меньше места, таблица аренды плотнее */
+@media (orientation:portrait) and (max-width:700px), (max-width:600px) and (min-height:520.02px){
+ body.tape .turn.dock .acts:not(:has(>button:nth-of-type(2))){height:56px}
+ body.tape #ccard .rt{font-size:12.5px;line-height:1.05;margin-top:2px}body.tape #ccard .rt td{padding:0 6px}body.tape .turn.dock #ccard{padding-top:5px;padding-bottom:6px}body.tape .turn.dock #ccard .g b{font-size:15px;line-height:1.15}body.tape .turn.dock #ccard .g{gap:2px 10px}body.tape .turn.dock #ccard .pg{margin-top:1px}body.tape #ccard .rt caption{display:none}body.tape .turn.dock #ccard>.k{display:none}body.tape .turn.dock #ccard .t{font-size:19px;margin-bottom:1px}body.tape .turn.dock #ccard .rt+.g{margin-top:3px}body.tape .turn.dock #ccard:has(.rt) .ev{display:none}
+}
+/* Этап 9б-1: окно «Куда летим» на самых низких телефонах помещается без прокрутки */
+@media (max-width:400px) and (max-height:700px){.tp-list{gap:4px}.tp-list .tp{min-height:52px;padding:4px 8px 4px 10px;gap:1px}.tp-list .tp b{font-size:13px}.tp-list .tp span{font-size:12px;line-height:1.2}.tp-list em{font-size:10.5px}.dlg>.tp-foot{margin-top:6px}}
