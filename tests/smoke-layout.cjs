@@ -14,7 +14,7 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   ok(await p.locator('#board .c').count()>=40,tag+'поле построено',await p.locator('#board .c').count());
   if(mob){ok(await p.evaluate(()=>!!document.getElementById('tapeview')&&document.body.classList.contains('tape')),tag+'лента включена на телефоне')}
   /* бросок человека и перемещение на несколько клеток */
-  let moved=false;for(let i=0;i<60&&!moved;i++){const r=await p.$('#acts [data-a="roll"]:not([disabled])');if(r){const pos=await T('S.ps[0].pos');await r.click();await p.waitForTimeout(2600);if(await T('S.ps[0].pos')!==pos)moved=true}
+  let moved=false;for(let i=0;i<60&&!moved;i++){const r=await p.$('#acts [data-a="roll"]:not([disabled])');if(r){const pos=await T('S.ps[0].pos');try{await r.click({timeout:1500})}catch(e){await p.waitForTimeout(300);continue}await p.waitForTimeout(2600);if(await T('S.ps[0].pos')!==pos)moved=true}
    await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button');k&&k.click()}});const sk=await p.$('#acts [data-a="skip"]');if(sk)await sk.click().catch(()=>{});const en=await p.$('#acts [data-a="end"]:not([disabled])');if(en)await en.click().catch(()=>{});await p.waitForTimeout(400)}
   ok(moved,tag+'фишка человека сдвинулась после броска');
   await p.waitForTimeout(1500);
