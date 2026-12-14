@@ -742,45 +742,15 @@ button{touch-action:manipulation}
 /* подсветка кубиков при дубле */
 .dice.dblg .die::before{content:'';position:absolute;inset:-12%;border-radius:24%;box-shadow:0 0 0 3px #ffd770,0 0 18px 6px #ffb700;pointer-events:none;opacity:0;animation:dglow .9s ease-out}
 @keyframes dglow{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-/* ===== наклонное поле: класс b3d ставится, когда поле достаточно крупное ===== */
 .cinfo{display:none}
-body.b3d .board{grid-template:2fr .6fr repeat(11,minmax(0,1fr)) .6fr 2fr/2fr .6fr repeat(11,minmax(0,1fr)) .6fr 2fr;transform:perspective(250vh) rotateX(18deg) scale(.955);box-shadow:0 0 0 5px rgba(226,194,122,.1),0 12px 0 -2px #04100d,0 34px 44px rgba(0,0,0,.55)}
-body.b3d .board .c{font-size:clamp(11px,1.75cqi,17px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 0 #a99a76,0 5px 5px rgba(0,0,0,.45)}
-body.b3d .board .c.spc{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.45),0 5px 5px rgba(0,0,0,.4)}
-body.b3d .board .c.tgt{box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 #a99a76,0 0 14px 3px var(--gold)}
-body.b3d .board .c.corner{box-shadow:none}
-body.b3d .c .st{box-shadow:0 1px 2px rgba(0,0,0,.4)}
-body.b3d .c .st::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.5),transparent 50%,rgba(0,0,0,.22))}
-body.b3d .c.side-b .st,body.b3d .c.side-t .st{height:12px}
-body.b3d .c.side-l .st,body.b3d .c.side-r .st{width:15px}
-body.b3d .board .c.side-b{padding:13px 1px 1px!important}
-body.b3d .board .c.side-t{padding:1px 1px 13px!important}
-body.b3d .board .c.side-l{padding:1px 16px 1px 1px!important}
-body.b3d .board .c.side-r{padding:1px 1px 1px 16px!important}
-body.b3d .c b{font-size:1em;letter-spacing:-.025em;line-height:1.02}
-body.b3d .c b.lng{font-size:max(11px,.92em);letter-spacing:-.045em}
-body.b3d .c small,body.b3d .c small.pz,body.b3d .c small.pr,body.b3d .c small.pz.rnt{font-size:max(9px,.7em);margin-top:1px;line-height:1.05}
-body.b3d .c small.rnt i{display:none}
 /* на верхней и нижней сторонах клетки узкие: названия идут вдоль клетки */
-body.b3d .c.side-t,body.b3d .c.side-b{flex-direction:row;gap:1px}
-body.b3d .c.side-t>b,body.b3d .c.side-b>b,body.b3d .c.side-t>small,body.b3d .c.side-b>small{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;max-height:100%}
-body.b3d .c.corner b{font-size:1.12em!important}
-body.b3d .c.corner small{font-size:max(9px,.72em);max-width:86%}
-body.lite.b3d .board .c:not(.tgt):not(.corner){box-shadow:0 3px 0 #a99a76}
 body.lite .spark{display:none}
 /* центр поля: круг, лидер, последнее событие */
-body.b3d .board .mid{padding:3.6cqi 14px 5.6cqi;gap:5px}
-body.b3d .mid h1{font-size:clamp(18px,3.2cqi,32px)}
-body.b3d .mid .die{--ds:clamp(36px,7.4cqi,64px)}
-body.b3d .cinfo{display:flex;flex-direction:column;gap:4px;width:100%;max-width:480px;height:30px;overflow:hidden}
 .cbar{height:6px;flex:none;border-radius:3px;background:rgba(var(--tint),.16);overflow:hidden}
 .cbar i{display:block;height:100%;background:linear-gradient(90deg,#b8913f,#f4dc9c);transform-origin:left;transform:scaleX(0);transition:transform .4s ease-out}
 .clead{display:flex;align-items:center;justify-content:center;gap:6px;height:20px;font-size:13px;white-space:nowrap;overflow:hidden}
 .clead i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
 .clead b{overflow:hidden;text-overflow:ellipsis}
-body.b3d .mid .msg{width:100%;max-width:480px;font-size:13.5px;padding:0 10px;box-sizing:border-box;border-left:3px solid var(--gold);border-right:3px solid transparent;background:var(--well);border-radius:6px;align-content:center}
-body.b3d .mid .turn p{height:2.8em;-webkit-line-clamp:2}
-@container (max-width:660px){body.b3d .mid h1{display:none}}@container (max-width:720px){body.b3d .mid .turn p{display:none}}
 /* ===== активный игрок выделен, остальные спокойнее ===== */
 .pl{position:relative}
 .pl.cur{background:linear-gradient(90deg,rgba(226,194,122,.3),rgba(226,194,122,.08));border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 16px rgba(226,194,122,.35)}
@@ -798,7 +768,7 @@ body.b3d .mid .turn p{height:2.8em;-webkit-line-clamp:2}
 .bxl{position:absolute;inset:0;pointer-events:none;z-index:4}
 .board .mid>*{position:relative;z-index:5}
 /* центр поля оставляет место зданиям, которые выступают из нижнего и верхнего рядов */
-@media (min-width:700.02px) and (min-height:520.02px){body:not(.b3d) .board .mid{padding:4.4cqi 2.4cqi 6.4cqi}}
+@media (min-width:700.02px) and (min-height:520.02px){:root body .board .mid{padding:4.4cqi 2.4cqi 6.4cqi}}
 .board .lane{position:relative}
 .board .lane.own::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,.45)}
 .bd{display:block;position:relative;line-height:0;text-decoration:none}
@@ -953,23 +923,20 @@ p.crow{align-items:center}
 @media (min-width:1251px) and (min-height:520.02px) and (max-height:680px){.pl-right #me#me{height:200px}.pl-right #me .ava{--s:92px!important}.cl.tiles .cb button{height:20px;min-height:20px}}
 /* ===== объём поля (компьютер) ===== */
 @media (min-width:601px) and (min-height:520.02px) and (orientation:landscape),(min-width:700.02px) and (min-height:520.02px){
- body.b3d .board .c,body:not(.b3d) .board .c{z-index:var(--z,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 4px 5px -3px rgba(255,255,255,.8),0 5px 0 var(--edge,#a8976f),0 8px 8px rgba(0,0,0,.45)}
- body.b3d .board .c.spc,body:not(.b3d) .board .c.spc{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 0 rgba(0,0,0,.45),0 8px 8px rgba(0,0,0,.4)}
- body.b3d .board .c.owned,body:not(.b3d) .board .c.owned{transform:translateY(calc(var(--up) * -1px));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 4px 5px -3px rgba(255,255,255,.8),0 calc(var(--up) * 1px + 5px) 0 var(--edge),0 calc(var(--up) * 1px + 8px) 8px rgba(0,0,0,.5)}
- body.b3d .board .c.tgt,body:not(.b3d) .board .c.tgt{box-shadow:inset 0 0 0 3px var(--gold),0 5px 0 var(--edge,#a8976f),0 0 14px 3px var(--gold)}
- body.b3d .board .c.corner,body:not(.b3d) .board .c.corner{box-shadow:inset 0 -6px 0 #a8976f,inset 0 2px 0 rgba(255,255,255,.8)}
+ :root body .board .c{z-index:var(--z,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 4px 5px -3px rgba(255,255,255,.8),0 5px 0 var(--edge,#a8976f),0 8px 8px rgba(0,0,0,.45)}
+ :root body .board .c.spc{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 0 rgba(0,0,0,.45),0 8px 8px rgba(0,0,0,.4)}
+ :root body .board .c.owned{transform:translateY(calc(var(--up) * -1px));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 4px 5px -3px rgba(255,255,255,.8),0 calc(var(--up) * 1px + 5px) 0 var(--edge),0 calc(var(--up) * 1px + 8px) 8px rgba(0,0,0,.5)}
+ :root body .board .c.tgt{box-shadow:inset 0 0 0 3px var(--gold),0 5px 0 var(--edge,#a8976f),0 0 14px 3px var(--gold)}
+ :root body .board .c.corner{box-shadow:inset 0 -6px 0 #a8976f,inset 0 2px 0 rgba(255,255,255,.8)}
  .board .lane{z-index:16}.board .lane.own{z-index:17}
  .bxl{z-index:40}.board .mid>*{z-index:50}.fxl{z-index:60}
  .bxl .bd{transform-origin:50% 100%}.bxl .bd::before{bottom:-7%;box-shadow:0 5px 7px rgba(0,0,0,.45)}
  .fxl>.tk::before{box-shadow:0 4px 6px rgba(0,0,0,.55)}
  /* центр утоплен, рамка поля с фаской */
  .board .mid{box-shadow:inset 0 9px 18px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.45),inset 0 -2px 0 rgba(255,255,255,.12)}
- body:not(.b3d) .board,body.b3d .board{box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25),0 12px 0 -2px #04100d,0 30px 40px rgba(0,0,0,.5)}
- body.b3d .board .mid{padding:5.4cqi 14px 7.2cqi;gap:4px}
- body.b3d .mid h1{display:none}
+ :root body .board{box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25),0 12px 0 -2px #04100d,0 30px 40px rgba(0,0,0,.5)}
 }
-@media (min-width:701px) and (min-height:520.02px){@container (max-width:719px){body.b3d .board .mid{padding:3.8cqi 12px 5.8cqi;gap:3px}body.b3d .mid .die{--ds:clamp(32px,6.6cqi,52px)}}}
-@media (min-width:700.02px) and (min-height:520.02px){body:not(.b3d) .board .mid{padding:5.4cqi 2.4cqi 7.6cqi}body:not(.b3d) .mid h1{display:none}}
+@media (min-width:700.02px) and (min-height:520.02px){:root body .board .mid{padding:5.4cqi 2.4cqi 7.6cqi}:root body .mid h1{display:none}}
 /* слои поля не вылезают поверх окон */
 .board{isolation:isolate}
 .logh,.logh:not(.gold):not(.alt){background:none!important}

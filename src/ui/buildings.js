@@ -21,17 +21,15 @@ export function bldBox(i){const o=S.own[i];if(!o)return'';return'<u class="bd'+(
 /* на поле: один постоянный элемент на купленную клетку, основание на дорожке у клетки */
 export function bldDraw(){const l=$('bxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;
  if(MQ.matches){l.textContent='';FX.bd={};FX.build={};return}
- const base=c1.offsetWidth*.98,top=$('c25'),lim=top.offsetTop+top.offsetHeight-11,board=$('board'),b3=document.body.classList.contains('b3d'),
+ const base=c1.offsetWidth*.98,top=$('c25'),lim=top.offsetTop+top.offsetHeight-11,
   /* высокие башни ограничены, чтобы не накрывать центр с кнопками */
-  cap=c1.offsetWidth*(!b3?1.35:board.offsetWidth>=720?1.9:1.25),tan=Math.tan(18*Math.PI/180),persp=innerHeight*2.5;
+  cap=c1.offsetWidth*1.35;
  for(const i of OWN){const o=S.own[i];let e=FX.bd[i];
   if(!o){if(e){delete FX.bd[i];bldGone(e)}continue}
   if(!e||!e.isConnected){e=FX.bd[i]=document.createElement('u');e.className='bd';l.appendChild(e)}
   const pic=bldPic(i);if(e._h!==pic){e._h=pic;e.innerHTML=pic}
-  const id=bldId(i),[sw,sh]=bSize(id),wide=id[0]==='f'?base*1.05:base,h=Math.min(cap,wide*sh/sw),w=h*sw/sh,ln=$('l'+i),y=Math.max(ln.offsetTop+ln.offsetHeight-2,lim+h),
-  /* контр-поворот к наклону: высота без сжатия, вертикаль без завала к середине */
-  up=b3?';transform:skewX('+(-Math.atan((ln.offsetLeft+ln.offsetWidth/2-board.clientWidth/2)*tan/persp)).toFixed(4)+'rad) scaleY(1.05)':'';
-  e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+w+'px;height:'+h+'px;left:'+(ln.offsetLeft+ln.offsetWidth/2-w/2)+'px;top:'+(y-h)+'px;z-index:'+Math.round(y)+up;
+  const id=bldId(i),[sw,sh]=bSize(id),wide=id[0]==='f'?base*1.05:base,h=Math.min(cap,wide*sh/sw),w=h*sw/sh,ln=$('l'+i),y=Math.max(ln.offsetTop+ln.offsetHeight-2,lim+h);
+  e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+w+'px;height:'+h+'px;left:'+(ln.offsetLeft+ln.offsetWidth/2-w/2)+'px;top:'+(y-h)+'px;z-index:'+Math.round(y);
   if(FX.build[i])bldBuild(e,FX.build[i])}
  FX.build={}}
 /* стройка: полная c1, c2, c3 и здание за 1,2 с; короткая c3 и здание за 0,5 с */
