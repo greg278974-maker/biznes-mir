@@ -12,24 +12,25 @@ export const bldId=i=>cells[i].g==='ut'?'f4':'b'+[1,2,3,3,4,5][S.own[i].br];
 export const bSize=id=>B_SIZE[id[0]][+id.slice(1)-1];
 /* серая копия для залога считается один раз, чтобы не вешать filter на картинку; не вышло (file://) — тогда filter */
 export function greyOf(n){if(n in GREY)return GREY[n];GREY[n]=false;const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let k=0;k<p.length;k+=4)p[k]=p[k+1]=p[k+2]=p[k]*.3+p[k+1]*.59+p[k+2]*.11;x.putImageData(d,0,0);GREY[n]=c.toDataURL();if(S&&!S.over)hooks.render()}catch(e){}};i.src='assets/'+n+'.webp';return false}
-export function bldPic(i){const o=S.own[i],id=bldId(i),[w,h]=bSize(id),n='buildings/'+id;
+export function bldPic(i,fid,nb){const o=S.own[i],id=fid||bldId(i),[w,h]=bSize(id),n='buildings/'+id;
  let pic=BAD[n]?'<i class="bx" style="aspect-ratio:'+(w*.64/h).toFixed(3)+'"></i>':sprite('buildings',id,w,h);
  if(o.m&&!BAD[n]){const g=greyOf(n);pic=g?pic.replace(/src="[^"]*"/,'src="'+g+'"'):pic.replace('<img','<img class="gr"')}
- return pic+(o.br&&o.br<5?'<em>'+o.br+'</em>':'')}
+ return pic+(!nb&&o.br&&o.br<5?'<em>'+o.br+'</em>':'')}
 /* значок здания для боксов фиксированной высоты: масштаб общий, поэтому уровни различаются ростом */
 export function bldBox(i){const o=S.own[i];if(!o)return'';return'<u class="bd'+(o.m?' mg':'')+'" style="--pc:'+S.ps[o.o].col+';--bh:'+Math.round(bSize(bldId(i))[1]/2.66)+'%">'+bldPic(i)+'</u>'}
 /* на поле: один постоянный элемент на купленную клетку, основание на дорожке у клетки */
 export function bldDraw(){const l=$('bxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;
  if(MQ.matches){l.textContent='';FX.bd={};FX.build={};return}
- const base=c1.offsetWidth*.98,top=$('c25'),lim=top.offsetTop+top.offsetHeight-11,
-  /* высокие башни ограничены, чтобы не накрывать центр с кнопками */
-  cap=c1.offsetWidth*1.35;
  for(const i of OWN){const o=S.own[i];let e=FX.bd[i];
   if(!o){if(e){delete FX.bd[i];bldGone(e)}continue}
   if(!e||!e.isConnected){e=FX.bd[i]=document.createElement('u');e.className='bd';l.appendChild(e)}
-  const pic=bldPic(i);if(e._h!==pic){e._h=pic;e.innerHTML=pic}
-  const id=bldId(i),[sw,sh]=bSize(id),wide=id[0]==='f'?base*1.05:base,h=Math.min(cap,wide*sh/sw),w=h*sw/sh,ln=$('l'+i),y=Math.max(ln.offsetTop+ln.offsetHeight-2,lim+h);
-  e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+w+'px;height:'+h+'px;left:'+(ln.offsetLeft+ln.offsetWidth/2-w/2)+'px;top:'+(y-h)+'px;z-index:'+Math.round(y);
+  /* 9л: домики лежат внутри полоски сектора: филиалы по числу значков рядом, число цифрой, кольца владельца нет; штаб-квартира и инфраструктура один значок */
+  const ln=$('l'+i),vert=ln.offsetHeight>ln.offsetWidth,T=Math.min(ln.offsetWidth,ln.offsetHeight),Lg=Math.max(ln.offsetWidth,ln.offsetHeight),n=o.br>=5||cells[i].g==='ut'?1:Math.max(1,o.br),fid=o.br>=5?'b5':cells[i].g==='ut'?'f4':'b1',[sw,sh]=bSize(fid);
+  let iw,ih;if(vert){iw=T*.8;ih=iw*sh/sw}else{ih=T*.8;iw=ih*sw/sh}
+  const mx=vert?ih:iw,st=n>1?Math.min(mx,(Lg-mx-4)/(n-1)):0,cw=vert?iw:iw+st*(n-1),ch=vert?ih+st*(n-1):ih,top0=ln.offsetTop+ln.offsetHeight/2-ch/2,left0=ln.offsetLeft+ln.offsetWidth/2-cw/2;
+  const one=bldPic(i,fid,true),pic=Array.from({length:n},(_,k)=>'<span class="bi" style="left:'+(vert?0:st*k)+'px;top:'+(vert?st*k:0)+'px;width:'+iw+'px">'+one+'</span>').join('')+(o.br&&o.br<5?'<em>'+o.br+'</em>':'');
+  if(e._h!==pic){e._h=pic;e.innerHTML=pic}
+  e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+cw+'px;height:'+ch+'px;left:'+left0+'px;top:'+top0+'px;z-index:'+Math.round(ln.offsetTop+ln.offsetHeight/2);
   if(FX.build[i])bldBuild(e,FX.build[i])}
  FX.build={}}
 /* стройка: полная c1, c2, c3 и здание за 1,2 с; короткая c3 и здание за 0,5 с */
