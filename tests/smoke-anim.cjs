@@ -12,8 +12,8 @@ async function play(b,port,mode,name){const ctx=await b.newContext({viewport:{wi
  await p.goto('http://localhost:'+port+P);await p.selectOption('#ty1','b');await p.selectOption('#ty2','x');await p.selectOption('#ty3','x');await p.click('#go');await p.waitForSelector('.c');
  let rolls=0,flick=0,prev=null;const clearModal=()=>p.evaluate(()=>{const m=document.getElementById('modal');if(m.hidden)return false;const b=m.querySelector('[data-a=skip],[data-a=notake],[data-a=offNo],button.alt,button');if(b){b.click();return true}return false});
  for(let i=0;i<2500&&rolls<10;i++){await p.waitForTimeout(150);if(await clearModal())continue;const e=await p.$('#acts button:not([disabled])');if(e&&await e.isVisible()){const a=await e.getAttribute('data-a');if(['roll','buy','end','stay','notake','skip','take'].includes(a)){if(a==='roll')rolls++;await e.click().catch(()=>{})}}
-  /* мерцание: число зданий на поле не должно падать, пока число купленных не падает */
-  const st=await T(p,"JSON.stringify([Object.keys(S.own).length,document.querySelectorAll('#bxl u.bd').length])");const [own,dom]=JSON.parse(st);if(prev&&own>=prev[0]&&dom<prev[1])flick++;prev=[own,dom]}
+  /* мерцание: число зданий на поле не должно падать ниже числа купленных компаний (здание ушедшей по смене состава компании убирается с задержкой, это не мерцание) */
+  const st=await T(p,"JSON.stringify([Object.keys(S.own).length,document.querySelectorAll('#bxl u.bd').length])");const [own,dom]=JSON.parse(st);if(prev&&own>=prev[0]&&dom<prev[1]&&dom<own)flick++;prev=[own,dom]}
  for(let k=0;k<80&&await T(p,'fxBusy()||fxWait()');k++)await p.waitForTimeout(150);await p.waitForTimeout(1500);
  const r=JSON.parse(await T(p,`JSON.stringify({own:Object.keys(S.own).length,bd:document.querySelectorAll('#bxl u.bd').length,
   live:S.ps.filter(q=>!q.out).length,toks:S.ps.filter(q=>!q.out&&document.querySelector('#fxl [data-p="'+q.id+'"]')).length,
