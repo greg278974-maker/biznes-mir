@@ -1041,3 +1041,16 @@ body:has(#setup:not([hidden])) .wrap,body:has(#setup:not([hidden])) #mnav{displa
 @media(max-width:768px){.home .hmore[open]{position:fixed;left:12px;right:12px;bottom:12px;top:auto;margin:0;z-index:30}}
 @media(max-width:768px){.home .hl.on span{font-size:8.5px}}
 .home .htbl select{min-width:0;width:100%}.home .htbl .row{grid-template-columns:auto minmax(0,1fr) minmax(112px,.62fr)}
+/* Этап 9г: рамка поля по лиге (позади поля) и цвета карточек клеток по лиге. Размеры и тексты клеток не меняются */
+body{position:relative}
+#bframe{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#bframe[hidden]{display:none}
+#bframe img{position:absolute;max-width:none;user-select:none}
+.wrap{position:relative;z-index:1}
+body[data-league="1"]{--lg-cell:#f7f0e1;--lg-edge:#bc8c51}
+body[data-league="2"]{--lg-cell:#f0f2f1;--lg-edge:#8fa3a0}
+body[data-league="3"]{--lg-cell:#f1efec;--lg-edge:#80847c}
+body[data-league="4"]{--lg-cell:#eef1f6;--lg-edge:#ae9567}
+body[data-league="5"]{--lg-cell:#eff4ee;--lg-edge:#a89b78}
+body[data-league="6"]{--lg-cell:#f2f0f8;--lg-edge:#d2ae74}
+body[data-league] .c:not(.corner):not(.spc):not(.tgt):not(.sel){background:linear-gradient(180deg,var(--lg-cell),color-mix(in srgb,var(--lg-cell) 88%,#7a6a40));box-shadow:inset 0 0 0 1px var(--lg-edge),0 1px 2px rgba(0,0,0,.35)}
