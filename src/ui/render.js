@@ -30,7 +30,7 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
   else if(c.t==='tax'){h+=`<b>${c.amt>150?'Налог':'Роскошь'}</b><small>−${fmt(c.amt)}</small>`}
   else if(CORNER[c.t]){const k=CORNER[c.t];h+=`<span class="cic">${hooks.iconSvg(c.t)}</span><b>${k.n}</b><small>${c.t==='go'?'+'+fmt(200):k.s}</small>`}
   else{const l=LB[c.t]||[c.n,''];h+=`<b>${l[0]}</b><small>${l[1]}</small>`}}
-  if(c.g)h+=o?`<small class="num pz rnt" style="--oc:${S.ps[o.o].col}">${o.m?'залог':'<i>аренда</i>'+fmt(rentOfSafe(c.i)).replace('$','')}</small>`:`<small class="num pz">${fmt(value(c.i)).replace('$','')}</small>`;
+  if(c.g)h+=o?`<small class="num pz rnt" style="--oc:${S.ps[o.o].col}">${o.m?'залог':'<i>аренда</i>'+hooks.cmoney(rentOfSafe(c.i)).replace('$','')}</small>`:`<small class="num pz" title="${fmt(value(c.i))}">${hooks.cmoney(value(c.i)).replace('$','')}</small>`;
   
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own'+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.title=S.ps[o.o].name+(o.br?', филиалов: '+o.br:'')}else{ln.className='lane'+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.innerHTML='';ln.title=''}}
   {const ab=hooks.abbr(c),ic=CORNER[c.t]?'':hooks.iconSvg(c.t);if(ic)h+=`<span class="ab ic">${ic}</span>`;else if(ab)h+=`<span class="ab">${esc(ab)}</span>`}

@@ -965,3 +965,5 @@ body.lite .board .c{box-shadow:0 4px 0 var(--edge,#a8976f)!important}body.lite .
 }
 /* Этап 9б-1: окно «Куда летим» на самых низких телефонах помещается без прокрутки */
 @media (max-width:400px) and (max-height:700px){.tp-list{gap:4px}.tp-list .tp{min-height:52px;padding:4px 8px 4px 10px;gap:1px}.tp-list .tp b{font-size:13px}.tp-list .tp span{font-size:12px;line-height:1.2}.tp-list em{font-size:10.5px}.dlg>.tp-foot{margin-top:6px}}
+/* Этап 9б-5: цена на клетках поля сокращена (220K) и крупнее, чтобы читалась на обычном экране */
+@media (min-width:700.02px) and (min-height:520.02px){:root body .board .c small.pz{font-size:1.4em;line-height:1.05;letter-spacing:0}:root body .board .c small.pz.rnt{font-size:1.15em}}
