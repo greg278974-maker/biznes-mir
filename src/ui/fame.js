@@ -9,10 +9,10 @@ export {titleBar} from './titlebar.js';
 /* у ботов титулов нет */
 export const titleNo=q=>q.bot?-1:Number.isInteger(q.title)&&q.title>=0&&q.title<TITLES.length?q.title:titleIdx(fameOf(q.name).total);
 export const stageNo=q=>[1,2,3].includes(q.stage)?q.stage:stageOf(fameOf(q.name).total);
-/* широкий экран: рамка по стадии f{титул}_{стадия}, без неё старая f{титул} */
-export const frameId=(n,st)=>{const id='f'+(n+1)+'_'+st;return!MQ.matches&&!BAD['frames/'+id]?id:'f'+(n+1)};
+/* рамка по лиге: f{лига}; уровень (1..18) виден цифрой в ступице */
+export const frameId=n=>'f'+(n+1);
 /* аватар: картинка в окне (72% рамки, скруглённый квадрат) и рамка поверх. Форма рамки коду не важна */
-export function ava(q,n,size,st){const id=n<0?'':frameId(n,st||stageNo(q)),f='frames/'+id;return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+(!MQ.matches&&!BAD['avatars/a'+avatarNo(q)]?facePic(avatarNo(q)):tokPic(tokenOf(q),q.col,initial(q)))+'</span>'+(n<0||BAD[f]?'':sprite('frames',id,512,512))+'</span>'}
+export function ava(q,n,size,st){const s=st||stageNo(q),id=n<0?'':frameId(n),f='frames/'+id,lv=n<0||BAD[f]?0:n*3+s;return'<span class="ava'+(n<0||BAD[f]?' plain':'')+'" style="--s:'+size+'px;--pc:'+q.col+'"><span class="avw">'+(!MQ.matches&&!BAD['avatars/a'+avatarNo(q)]?facePic(avatarNo(q)):tokPic(tokenOf(q),q.col,initial(q)))+'</span>'+(n<0||BAD[f]?'':sprite('frames',id,512,512))+(lv&&size>40?'<span class="lvl'+(lv>9?' lvl2':'')+'">'+lv+'</span>':'')+'</span>'}
 /* эмблема лиги рядом с названием лиги и титула (только широкий экран) */
 export const emblem=n=>!MQ.matches&&!BAD['emblems/e'+(n+1)]?sprite('emblems','e'+(n+1),512,512).replace('<img','<img class="emb"'):'';
 export const leagueLine=n=>emblem(n)+'<span>'+(MQ.matches?'':'Лига '+(n+1)+' · ')+TITLES[n][1]+'</span>';
