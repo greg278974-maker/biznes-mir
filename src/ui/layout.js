@@ -13,7 +13,9 @@ import {preloadGame} from './cosmetics.js';
 import {tapePlace,tapeOn} from './tape.js';
 import {newsBar} from './panels.js';
 import {tradeUI} from './trade.js';
-export const CPTS={0:[[.28,0],[1,0],[1,1],[0,1],[0,.28]],12:[[0,0],[.72,0],[1,.28],[1,1],[0,1]],24:[[0,0],[1,0],[1,.72],[.72,1],[0,1]],36:[[0,0],[1,0],[1,1],[.28,1],[0,.72]]};
+/* контур угловой клетки повторяет тень уголка рамки (9з); задан для верхнего левого угла (24), остальные зеркалятся так, чтобы срез смотрел на угол рамки */
+const CTL=[[0,1],[0,.75],[.05,.70],[.05,.21],[.21,.05],[.70,.05],[.75,0],[1,0],[1,1]];
+export const CPTS={24:CTL,36:CTL.map(([x,y])=>[1-x,y]),12:CTL.map(([x,y])=>[x,1-y]),0:CTL.map(([x,y])=>[1-x,1-y])};
 export function roundPath(P,r){const n=P.length;let d='';for(let k=0;k<n;k++){const p0=P[(k+n-1)%n],p1=P[k],p2=P[(k+1)%n];const l1=Math.hypot(p0[0]-p1[0],p0[1]-p1[1]),l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);const rr=Math.min(r,l1/2,l2/2);const a=[p1[0]+(p0[0]-p1[0])*rr/l1,p1[1]+(p0[1]-p1[1])*rr/l1],b=[p1[0]+(p2[0]-p1[0])*rr/l2,p1[1]+(p2[1]-p1[1])*rr/l2];d+=(k?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)+'Q'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1)}return d+'Z'}
 export const FLIP={24:[0,0],36:[1,0],12:[0,1],0:[1,1]};
 export function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClientRect().width;if(!B)return;
@@ -23,8 +25,8 @@ export function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClien
  const X=x=>fx?B-x:x,Y=y=>fy?B-y:y,sw=(fx!==fy)?1:0;
  el.style.clipPath=`path('M${f(X(0))} ${f(Y(0))}L${f(X(B))} ${f(Y(0))}L${f(X(B))} ${f(Y(B-rho))}A${f(rho)} ${f(rho)} 0 0 ${sw} ${f(X(B-rho))} ${f(Y(B))}L${f(X(0))} ${f(Y(B))}Z')`;
  el.style.setProperty('--tx',f(X(B*.5))+'px');el.style.setProperty('--ty',f(Y(B*.58))+'px')}
-export function cornerClip(){if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=7;el.style.clipPath=`path('${roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r)}')`}}
-import {frameFit,frameRO} from './boardframe.js';
+export function cornerClip(){if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=2,e=1.5,out=roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r),inn=roundPath(CPTS[id].map(([x,y])=>[e+x*(w-2*e),e+y*(h-2*e)]),r);el.style.clipPath=`path('${out}')`;el.style.setProperty('--cring',`path(evenodd,'${out}${inn}')`)}}
+import {frameFit} from './boardframe.js';
 export const cornerRO=new ResizeObserver(()=>{cornerClip()});
 export function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.length===2)n=[n[0],n[1],n[0]+1,n[1]+1];const T=j=>j<=2?j:j<=13?j+1:j===14?16:17;
  const ax=(a,e)=>corner?(a===1?[1,4]:[15,18]):[T(a),T(e-1)+1];const[rs,re]=ax(n[0],n[2]),[cs,ce]=ax(n[1],n[3]);return rs+'/'+cs+'/'+re+'/'+ce}
@@ -42,7 +44,7 @@ export function relayout(){if($('board')&&$('board').firstChild){for(const id of
 MQ.addEventListener('change',relayout);LS.addEventListener('change',relayout);TP.addEventListener('change',relayout);TL.addEventListener('change',relayout);
 {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(relayout,150)};addEventListener('resize',later);addEventListener('orientationchange',later)}
 export function buildBoard(){preloadGame();$('board').innerHTML=cells.map(c=>{const sp=['news','case','tax'].includes(c.t);const pos=cellPos(c.i);return(c.i%12?`<div class="lane${side(c.i)==='l'||side(c.i)==='r'?' v':''}${sp?' sp sp-'+c.t:''}" id="l${c.i}" style="grid-area:${lanePos(c.i)}" data-i="${c.i}"></div>`:'')+`<div class="c ${side(c.i)==='corner'?'corner':'side-'+side(c.i)}${sp?' spc t-'+c.t:''}" id="c${c.i}" style="grid-area:${pos}" data-i="${c.i}"></div>`}).join('')+`<div class="mid"><h1>Бизнес Мир 2.0</h1><div class="sub" id="rnd"></div><div class="cinfo"><div class="cbar"><i id="cbar"></i></div><div class="clead" id="clead"></div></div><div class="dice" id="dice"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div class="msg" id="msg"></div><div class="turn"><b id="turnT"></b><div class="acts" id="acts"></div><p id="hint"></p></div><div class="log" id="log"></div></div><div class="bxl" id="bxl"></div><div class="fxl" id="fxl"></div>`;
- placeMobile(1);cornerClip();cornerRO.observe($('board'));frameRO.observe($('board'));document.querySelectorAll('.panel').forEach(e=>frameRO.observe(e));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return hooks.render()}return hooks.dispatch({t:'tele',i})}if(MQ.matches){UI.mobSel=+el.dataset.i;return hooks.render()}hooks.card(+el.dataset.i)}}
+ placeMobile(1);cornerClip();cornerRO.observe($('board'));$('board').onclick=e=>{const el=e.target.closest('.c,.lane');if(!el)return;if(S&&S.phase==='tele'&&myTurn()){const i=+el.dataset.i;if(!teleTargets(cur()).includes(i)){S.msg='Можно выбрать только подсвеченные клетки';return hooks.render()}return hooks.dispatch({t:'tele',i})}if(MQ.matches){UI.mobSel=+el.dataset.i;return hooks.render()}hooks.card(+el.dataset.i)}}
 /* вертикальный телефон с лентой: лист всегда одной высоты, от строки игроков до новостей */
 export function dockFit(){const t=document.querySelector('.turn'),ps=$('psum');if(!t)return;
  if(!(tapeOn()&&TP.matches)){if(t.style.height)t.style.height=t.style.maxHeight='';return}

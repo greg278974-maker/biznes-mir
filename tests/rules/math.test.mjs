@@ -24,6 +24,8 @@ t('капитал: заложенная идёт за половину',()=>{mk(
 t('brCount и groupOwned',()=>{mk({1:{o:0,br:2},3:{o:0,br:1}});const p={id:0};assert.equal(M.brCount(p),3);assert.equal(M.groupOwned(p,'g1'),true);assert.equal(M.groupOwned(p,'g2'),false)});
 t('liquid: филиалы за полцены и залог',()=>{mk({1:{o:0,br:2}});assert.equal(M.liquid({id:0,sh:{}}),2*Math.floor(25/2)+30)});
 t('clampPrice 0.25..4 от стартовой',()=>{mk();assert.equal(M.clampPrice(1,100),24);assert.equal(M.clampPrice(1,0),1.5);assert.equal(M.clampPrice(1,7),7)});
-t('звания и стадии',()=>{assert.equal(M.titleOf(0),'Стартапер');assert.equal(M.titleOf(5000),'Бизнесмен');assert.equal(M.titleIdx(14999),1);assert.equal(M.titleIdx(1e6),5);assert.equal(M.stageOf(5000),1);assert.equal(M.stageOf(10000),2);assert.equal(M.stageOf(1e7),3);assert.equal(M.nextTitle(0)[1],'Бизнесмен')});
+t('звания: пороги 9и на границах каждой лиги',()=>{const P=[0,15000,55000,160000,450000,1100000],N=['Стартапер','Бизнесмен','Магнат','Олигарх','Мультимиллионер','Миллиардер'];P.forEach((x,k)=>{assert.equal(M.titleIdx(x),k);assert.equal(M.titleOf(x),N[k]);assert.equal(M.stageOf(x),k<5?1:3);if(k){assert.equal(M.titleIdx(x-1),k-1);assert.equal(M.titleOf(x-1),N[k-1]);assert.equal(M.stageOf(x-1),3)}});
+  for(let k=0;k<5;k++){const a=P[k],d=P[k+1]-a;assert.equal(M.stageOf(a+Math.floor(d/3)-1),1);assert.equal(M.stageOf(a+Math.ceil(d/3)),2);assert.equal(M.stageOf(a+Math.ceil(2*d/3)),3)}});
+t('звания и стадии',()=>{assert.equal(M.titleOf(0),'Стартапер');assert.equal(M.titleOf(15000),'Бизнесмен');assert.equal(M.titleIdx(54999),1);assert.equal(M.titleIdx(1.1e6),5);assert.equal(M.stageOf(15000),1);assert.equal(M.stageOf(30000),2);assert.equal(M.stageOf(1e7),3);assert.equal(M.nextTitle(0)[1],'Бизнесмен')});
 t('cellInfo без ротации',()=>{mk();const c=M.cellInfo(1);assert.equal(c.cost,60);assert.equal(c.rent[0],4)});
 console.log('всего проверок',n);
