@@ -1,12 +1,15 @@
-/* Рамки поля по лигам (9г). file: картинка 1600x1600 в public/assets/boards/.
-   x,y,w,h: окно под поле как доли картинки (плита под поле; замер по альфа-каналу исходных 2048 px: край плиты 294..1754, внутренняя золотая линия около 330..1720).
-   cell: цвет карточки клетки, edge: тонкая кромка клетки (цвет по ободку рамки лиги). Только цвета, размеры и тексты не меняются. */
-const WIN={x:330/2048,y:330/2048,w:1390/2048,h:1390/2048};
+/* Поля лиг (9ж). Картинка 1600x1600 в public/assets/boards/: плоский квадрат без декора, тонкая внешняя рамка (0..0.047),
+   плита под кольцо клеток (0.047..0.167), внутренний квадрат с материалом лиги (0.177..0.823). Замеры одинаковы для всех шести лиг, доли ширины картинки.
+   RING: внешняя граница кольца клеток (x=y=0.055, w=h=0.89); внутренняя граница кольца: x=y=0.167, w=h=0.666.
+   CENTER: внутренний квадрат под центр поля. cell: цвет карточки клетки, edge: тонкая кромка (подобраны под плиту своей лиги). */
+export const RING={x:.055,y:.055,w:.89,h:.89};
+export const RING_IN={x:.167,y:.167,w:.666,h:.666};
+export const CENTER={x:.177,y:.177,w:.646,h:.646};
 export const BOARDS=[
- {file:'league1.webp',...WIN,cell:'#f7f0e1',edge:'#bc8c51'},
- {file:'league2.webp',...WIN,cell:'#f0f2f1',edge:'#8fa3a0'},
- {file:'league3.webp',...WIN,cell:'#f1efec',edge:'#80847c'},
- {file:'league4.webp',...WIN,cell:'#eef1f6',edge:'#ae9567'},
- {file:'league5.webp',...WIN,cell:'#eff4ee',edge:'#a89b78'},
- {file:'league6.webp',...WIN,cell:'#f2f0f8',edge:'#d2ae74'}
+ {file:'league1.webp',cell:'#fbf4e4',edge:'#8f5a35'},
+ {file:'league2.webp',cell:'#fbfcfc',edge:'#7f8c93'},
+ {file:'league3.webp',cell:'#f6ece6',edge:'#d0a15e'},
+ {file:'league4.webp',cell:'#eef1f6',edge:'#c5a96a'},
+ {file:'league5.webp',cell:'#f1ecf5',edge:'#b9a0cc'},
+ {file:'league6.webp',cell:'#fffaf0',edge:'#a8895a'}
 ];

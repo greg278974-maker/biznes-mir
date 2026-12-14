@@ -314,7 +314,7 @@ button{touch-action:manipulation}
 /* средняя ширина: компактная строка игроков, поле помещается в окно */
 @media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px){
  .wrap{--ph:56px;grid-template-areas:"psum psum" "board board" "left right";row-gap:8px}
- .board{width:min(100%,calc(100dvh - var(--ph) - 74px));justify-self:center}
+ .board{width:min(100%,calc(100dvh - var(--ph) - 74px));--bw:min(89%,calc(.89*(100dvh - var(--ph) - 74px)));justify-self:center}
  #psum{grid-area:psum;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;height:var(--ph)}
  #psum:empty{display:none}
  #psum .pc{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-content:center;align-items:center;column-gap:6px;row-gap:3px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--tint),.04);min-width:0}
@@ -330,7 +330,7 @@ button{touch-action:manipulation}
 /* если сбоку хватает места, игроки встают колонкой слева от поля */
 @media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px) and (min-aspect-ratio:5/4),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px) and (min-aspect-ratio:5/4){
  .wrap{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"psum board board" "left left right"}
- .board{width:min(100%,calc(100dvh - 66px))}
+ .board{width:min(100%,calc(100dvh - 66px));--bw:min(89%,calc(.89*(100dvh - 66px)))}
  #psum{grid-auto-flow:row;grid-auto-rows:var(--ph);height:auto;align-content:start}
 }
 /* стартовый экран */
@@ -616,10 +616,10 @@ button{touch-action:manipulation}
 /* средняя ширина: аватар отдельной строкой над игроками, при боковой колонке — над ней */
 @media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px){
  .wrap{grid-template-areas:"me me" "psum psum" "board board" "left right"}.wrap>#me{grid-area:me;height:76px}
- .board{width:min(100%,calc(100dvh - var(--ph) - 158px))}
+ .board{width:min(100%,calc(100dvh - var(--ph) - 158px));--bw:min(89%,calc(.89*(100dvh - var(--ph) - 158px)))}
 }
 @media(min-width:601px) and (min-height:520.02px) and (orientation:landscape) and (max-width:1250px) and (min-aspect-ratio:5/4),(min-width:700.02px) and (min-height:520.02px) and (max-width:1250px) and (min-aspect-ratio:5/4){
- .wrap{grid-template-areas:"me board board" "psum board board" "left left right";grid-template-rows:auto 1fr auto}.board{width:min(100%,calc(100dvh - 66px))}
+ .wrap{grid-template-areas:"me board board" "psum board board" "left left right";grid-template-rows:auto 1fr auto}.board{width:min(100%,calc(100dvh - 66px));--bw:min(89%,calc(.89*(100dvh - 66px)))}
  .wrap>#me{height:164px;justify-content:flex-start;flex-direction:column;gap:4px;text-align:center;width:200px}.wrap>#me .mi{width:100%;font-size:10.5px}.wrap>#me .mi>span{white-space:normal}
 }
 @media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
@@ -1041,16 +1041,29 @@ body:has(#setup:not([hidden])) .wrap,body:has(#setup:not([hidden])) #mnav{displa
 @media(max-width:768px){.home .hmore[open]{position:fixed;left:12px;right:12px;bottom:12px;top:auto;margin:0;z-index:30}}
 @media(max-width:768px){.home .hl.on span{font-size:8.5px}}
 .home .htbl select{min-width:0;width:100%}.home .htbl .row{grid-template-columns:auto minmax(0,1fr) minmax(112px,.62fr)}
-/* Этап 9г: рамка поля по лиге (позади поля) и цвета карточек клеток по лиге. Размеры и тексты клеток не меняются */
+/* Этап 9ж: поле лиги. Картинка 1600x1600 лежит позади: кольцо клеток на плите (RING 0.055..0.945), центр на внутреннем квадрате (CENTER 0.177..0.823).
+   Поле (#board) равно кольцу, вокруг него отступ 6,18% ширины поля (0,055 / 0,89), в него ложится внешняя рамка картинки. Только компьютер и планшет; на телефоне поля нет. */
 body{position:relative}
-#bframe{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-#bframe[hidden]{display:none}
-#bframe img{position:absolute;max-width:none;user-select:none}
 .wrap{position:relative;z-index:1}
-body[data-league="1"]{--lg-cell:#f7f0e1;--lg-edge:#bc8c51}
-body[data-league="2"]{--lg-cell:#f0f2f1;--lg-edge:#8fa3a0}
-body[data-league="3"]{--lg-cell:#f1efec;--lg-edge:#80847c}
-body[data-league="4"]{--lg-cell:#eef1f6;--lg-edge:#ae9567}
-body[data-league="5"]{--lg-cell:#eff4ee;--lg-edge:#a89b78}
-body[data-league="6"]{--lg-cell:#f2f0f8;--lg-edge:#d2ae74}
-body[data-league] .c:not(.corner):not(.spc):not(.tgt):not(.sel){background:linear-gradient(180deg,var(--lg-cell),color-mix(in srgb,var(--lg-cell) 88%,#7a6a40));box-shadow:inset 0 0 0 1px var(--lg-edge),0 1px 2px rgba(0,0,0,.35)}
+body[data-league="1"]{--lg-cell:#fbf4e4;--lg-edge:#8f5a35}
+body[data-league="2"]{--lg-cell:#fbfcfc;--lg-edge:#7f8c93}
+body[data-league="3"]{--lg-cell:#f6ece6;--lg-edge:#d0a15e}
+body[data-league="4"]{--lg-cell:#eef1f6;--lg-edge:#c5a96a}
+body[data-league="5"]{--lg-cell:#f1ecf5;--lg-edge:#b9a0cc}
+body[data-league="6"]{--lg-cell:#fffaf0;--lg-edge:#a8895a}
+body[data-league] .c:not(.corner):not(.spc):not(.tgt):not(.sel){background:linear-gradient(180deg,var(--lg-cell),color-mix(in srgb,var(--lg-cell) 90%,#7a6a40));box-shadow:inset 0 0 0 1px var(--lg-edge),0 1px 2px rgba(0,0,0,.35)}
+@media (min-width:700.02px) and (min-height:520.02px){
+ :root body .board{--bw:89%;width:var(--bw);margin:calc(var(--bw)*.0618) auto;justify-self:center;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+ :root body[data-league] .board::before{content:'';position:absolute;left:-6.18%;top:-6.18%;width:112.36%;height:112.36%;background:center/100% 100% no-repeat;pointer-events:none;z-index:-1}
+ :root body[data-league="1"] .board::before{background-image:url(/assets/boards/league1.webp)}
+ :root body[data-league="2"] .board::before{background-image:url(/assets/boards/league2.webp)}
+ :root body[data-league="3"] .board::before{background-image:url(/assets/boards/league3.webp)}
+ :root body[data-league="4"] .board::before{background-image:url(/assets/boards/league4.webp)}
+ :root body[data-league="5"] .board::before{background-image:url(/assets/boards/league5.webp)}
+ :root body[data-league="6"] .board::before{background-image:url(/assets/boards/league6.webp)}
+ :root[data-bm=maket] .board::after{content:none}
+ :root body .board .mid{background:none;border:0;border-radius:0;box-shadow:none;margin:1.3cqi;padding:2.4cqi 2.4cqi 2.6cqi;gap:1.2cqi}
+ :root body .board .mid .log{flex:1 1 0;height:auto;min-height:38px;max-height:15cqi}
+ :root body[data-league="1"] .board .mid,:root body[data-league="2"] .board .mid{--mid-ink:#2b2218;--mid-soft:#5b4a36;--gold:#7d4f14;--line:rgba(60,40,10,.35);--tint:0,0,0;--well:rgba(255,255,255,.4);--title:linear-gradient(180deg,#5a3a10,#2b1a06)}
+ :root body[data-league="3"] .board .mid,:root body[data-league="4"] .board .mid,:root body[data-league="5"] .board .mid,:root body[data-league="6"] .board .mid{--mid-ink:#fbf5e6;--mid-soft:#d6cbb0;--gold:#ecce85;--line:rgba(236,206,133,.34);--tint:255,255,255;--well:rgba(0,0,0,.28);--title:linear-gradient(180deg,#fff3d0,#ecce85)}
+}
