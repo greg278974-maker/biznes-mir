@@ -40,7 +40,7 @@ export function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animat
    k и n: место в веере, когда фишек на клетке несколько. Возвращает [x, y] середины */
 export function fxSpot(i,k,n){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
  const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0,up=lift(i);
- if(s==='corner')return[L+W/2+fan(W,.56),T+H/2+Math.abs(d)*3-up];
+ if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),T+H/2+Math.abs(d)*3-up];
  const e=m?4:9;
  if(s==='b'||s==='t')return[L+W/2+fan(W,.76),(s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2)-up];
  return[s==='l'?L+W-e-Math.abs(d)*2:L+e+Math.abs(d)*2,T+H/2+fan(H,.76)-up]}
