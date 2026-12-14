@@ -1,5 +1,5 @@
 // Анимации: по 10 бросков человека с настройкой «полная» и «короткая», сборка dist-test (с window.__t) на подпути /biznes-mir/.
-// После затишья: фишки каждого живого игрока на поле, здания на поле = число купленных компаний, нет висящих эффектов денег и незавершённых анимаций.
+// После затишья: фишки каждого живого игрока на поле, здания на поле = число компаний с филиалами (с 9н домик только при филиалах), нет висящих эффектов денег и незавершённых анимаций.
 // node tests/smoke-anim.cjs [папка dist-test]
 const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
 const R=path.resolve(process.argv[2]||path.join(__dirname,'..','dist-test')),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
@@ -15,10 +15,10 @@ async function play(b,port,mode,name){const ctx=await b.newContext({viewport:{wi
   /* мерцание: число зданий на поле не должно падать ниже числа купленных компаний (здание ушедшей по смене состава компании убирается с задержкой, это не мерцание) */
   const st=await T(p,"JSON.stringify([Object.keys(S.own).length,document.querySelectorAll('#bxl u.bd').length])");const [own,dom]=JSON.parse(st);if(prev&&own>=prev[0]&&dom<prev[1]&&dom<own)flick++;prev=[own,dom]}
  for(let k=0;k<80&&await T(p,'fxBusy()||fxWait()');k++)await p.waitForTimeout(150);await p.waitForTimeout(1500);
- const r=JSON.parse(await T(p,`JSON.stringify({own:Object.keys(S.own).length,bd:document.querySelectorAll('#bxl u.bd').length,
+ const r=JSON.parse(await T(p,`JSON.stringify({own:Object.keys(S.own).filter(i=>S.own[i].br).length,bd:document.querySelectorAll('#bxl u.bd').length,
   live:S.ps.filter(q=>!q.out).length,toks:S.ps.filter(q=>!q.out&&document.querySelector('#fxl [data-p="'+q.id+'"]')).length,
   money:document.querySelectorAll('#fxl .fxm,#fxl .fxout,#psum .fxm').length,anim:document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&a.effect.getTiming().iterations!==Infinity).map(a=>(a.effect.target.className||a.effect.target.tagName)+':'+(a.animationName||'js')+':'+a.effect.getTiming().duration).join('|')})`));
- ok(rolls>=10,name+': сыграно 10 бросков',rolls);ok(r.toks===r.live,name+': фишки всех игроков на поле',r);ok(r.bd===r.own,name+': здания на поле = купленные компании ('+r.own+')',r);
+ ok(rolls>=10,name+': сыграно 10 бросков',rolls);ok(r.toks===r.live,name+': фишки всех игроков на поле',r);ok(r.bd===r.own,name+': здания на поле = компании с филиалами ('+r.own+')',r);
  ok(flick===0,name+': здания не пропадали по ходу партии',flick);ok(r.money===0,name+': эффекты денег не висят',r);console.log('   идут сейчас (справочно: ходит бот, идёт перемещение или деньги): '+(r.anim||'нет').slice(0,140));ok(errs.length===0,name+': консоль без ошибок',errs.slice(0,3));
  await ctx.close()}
 s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});const port=s.address().port;

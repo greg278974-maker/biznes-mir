@@ -22,13 +22,14 @@ export function bldBox(i){const o=S.own[i];if(!o)return'';return'<u class="bd'+(
 export function bldDraw(){const l=$('bxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;
  if(MQ.matches){l.textContent='';FX.bd={};FX.build={};return}
  for(const i of OWN){const o=S.own[i];let e=FX.bd[i];
-  if(!o){if(e){delete FX.bd[i];bldGone(e)}continue}
+  if(!o||!o.br){if(e){delete FX.bd[i];bldGone(e)}continue}
   if(!e||!e.isConnected){e=FX.bd[i]=document.createElement('u');e.className='bd';l.appendChild(e)}
-  /* 9л: домики лежат внутри полоски сектора: филиалы по числу значков рядом, число цифрой, кольца владельца нет; штаб-квартира и инфраструктура один значок */
-  const ln=$('l'+i),vert=ln.offsetHeight>ln.offsetWidth,T=Math.min(ln.offsetWidth,ln.offsetHeight),Lg=Math.max(ln.offsetWidth,ln.offsetHeight),n=o.br>=5||cells[i].g==='ut'?1:Math.max(1,o.br),fid=o.br>=5?'b5':cells[i].g==='ut'?'f4':'b1',[sw,sh]=bSize(fid);
-  let iw,ih;if(vert){iw=T*.8;ih=iw*sh/sw}else{ih=T*.8;iw=ih*sw/sh}
-  const mx=vert?ih:iw,st=n>1?Math.min(mx,(Lg-mx-4)/(n-1)):0,cw=vert?iw:iw+st*(n-1),ch=vert?ih+st*(n-1):ih,top0=ln.offsetTop+ln.offsetHeight/2-ch/2,left0=ln.offsetLeft+ln.offsetWidth/2-cw/2;
-  const one=bldPic(i,fid,true),pic=Array.from({length:n},(_,k)=>'<span class="bi" style="left:'+(vert?0:st*k)+'px;top:'+(vert?st*k:0)+'px;width:'+iw+'px">'+one+'</span>').join('')+(o.br&&o.br<5?'<em>'+o.br+'</em>':'');
+  /* 9н: домик только при филиалах (1-5): один маленький значок в полоске и число рядом; без филиалов остаётся точка цвета игрока и обводка клетки */
+  const ln=$('l'+i),vert=ln.offsetHeight>ln.offsetWidth,T=Math.min(ln.offsetWidth,ln.offsetHeight),Lg=Math.max(ln.offsetWidth,ln.offsetHeight),fid=o.br>=5?'b5':'b1',[sw,sh]=bSize(fid);
+  let ih=T*.62,iw=ih*sw/sh;if(iw>T*.74){iw=T*.74;ih=iw*sh/sw}
+  const nf=Math.max(10,Math.round(T*.42)),nwid=nf*.66,gap=2;
+  let cw,ch,ix,iy,nx,ny;if(vert){cw=Math.max(iw,nwid);ch=ih+gap+nf;ix=(cw-iw)/2;iy=0;nx=(cw-nwid)/2;ny=ih+gap}else{cw=iw+gap+nwid;ch=Math.max(ih,nf);ix=0;iy=(ch-ih)/2;nx=iw+gap;ny=(ch-nf)/2}
+  const top0=ln.offsetTop+ln.offsetHeight/2-ch/2,left0=ln.offsetLeft+ln.offsetWidth/2-cw/2+(vert?0:3),pic='<span class="bi" style="left:'+ix+'px;top:'+iy+'px;width:'+iw+'px">'+bldPic(i,fid,true)+'</span><b class="bn" style="left:'+nx+'px;top:'+ny+'px;width:'+nwid+'px;height:'+nf+'px;font-size:'+nf+'px">'+o.br+'</b>';
   if(e._h!==pic){e._h=pic;e.innerHTML=pic}
   e.classList.toggle('mg',!!o.m);e.style.cssText='--pc:'+S.ps[o.o].col+';width:'+cw+'px;height:'+ch+'px;left:'+left0+'px;top:'+top0+'px;z-index:'+Math.round(ln.offsetTop+ln.offsetHeight/2);
   if(FX.build[i])bldBuild(e,FX.build[i])}

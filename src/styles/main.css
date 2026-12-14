@@ -1133,3 +1133,14 @@ body[data-league="6"]{--lg-rim:#c9a86a}
  :root body .board .c.side-t small.rnt i,:root body .board .c.side-b small.rnt i{display:inline;margin-right:2px}
 }
 :root body .board .c b.brk{overflow-wrap:anywhere!important}
+/* Этап 9н: фишки, домики, рамка владельца, угол Проверка, подпись аренды в верхнем и нижнем рядах */
+@media (min-width:700.02px) and (min-height:520.02px){
+ :root body .board .c.owned{transform:none}
+ :root body .board .c.side-t small.pz.rnt,:root body .board .c.side-b small.pz.rnt{font-size:clamp(11px,1.7cqi,15.5px);white-space:nowrap;line-height:1.05}
+ :root body .board .c.side-t small.rnt i,:root body .board .c.side-b small.rnt i{display:block;margin:0;font-size:max(10px,.62em);line-height:1.1}
+ :root body .bxl .bd .bi{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+ :root body .bxl .bd .bn{position:absolute;display:block;text-align:center;line-height:1;font-family:Manrope,sans-serif;font-weight:800;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000;z-index:3}
+ :root body .fxl>.tk::before{border:2px solid var(--pc);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 3px 4px rgba(0,0,0,.45)}
+ :root body .fxl>.tk.me::before{box-shadow:0 0 0 1px #fff,0 0 5px 2px var(--pc)}
+ :root body .board .c.corner{padding-bottom:46%!important}
+}
