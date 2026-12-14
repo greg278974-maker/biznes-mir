@@ -7,3 +7,4 @@ for(const m of s.matchAll(/^import \{([^}]*)\} from '(\.[^']+)';/gm)){const url=
  if(m[2].startsWith('./ui/')){const txt=fs.readFileSync(url,'utf8');for(const n of names){if(!has(txt,n)){console.log('НЕТ',n,'в',m[2]);bad++}}continue}
  const mod=await import(url);for(const n of names){if(!(n in mod)){console.log('НЕТ',n,'в',m[2]);bad++}}}
 console.log(bad?'есть пропуски':'все импорты main.js существуют');
+if(bad)process.exitCode=1;

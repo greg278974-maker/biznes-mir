@@ -1,0 +1,21 @@
+# Проверка ветки refactor: сборка Vite и тесты без браузера (правила, боты, состояние, сеть на LocalTransport, golden в Node).
+# Браузерные проверки (golden, дымовые тесты) запускаются локально из папки tests/ (нужны Playwright и Edge).
+# Публикацию на Pages выполняет отдельный workflow pages.yml, этот файл её не затрагивает.
+name: CI
+on:
+  push:
+    branches: [refactor]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
