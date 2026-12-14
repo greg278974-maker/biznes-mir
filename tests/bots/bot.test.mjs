@@ -25,4 +25,12 @@ t('бот сам добирает деньги: сначала акции, по�
   mk([P(0,{cash:10}),P(1)],{3:{o:0,br:0},5:{o:0,br:0}});R.pay(S.ps[0],60,S.ps[1]);assert.equal(S.own[3].m,1);assert.ok(S.ps[0].cash>=0)});
 t('суждение о сделке: выгодную принимает, дарить не станет',()=>{mk([P(0),P(1,{cash:1000})],{5:{o:1,br:0}});assert.equal(B.botJudge(S.ps[1],S.ps[0],{a:[5],b:[],ma:0,mb:0}).ok,false);assert.equal(B.botJudge(S.ps[1],S.ps[0],{a:[],b:[5],ma:0,mb:0}).ok,true)});
 t('предложение бота выкупить последнюю компанию отрасли у человека',()=>{mk([P(0),P(1,{bot:false})],{1:{o:0,br:0},3:{o:1,br:0}},{phase:'end'});const r=withRand(0,()=>B.botOffer(S.ps[0]));assert.equal(r,true);assert.equal(S.phase,'offer');assert.equal(S.trq.to,1);assert.ok(calls.includes('ask'));assert.equal(S.trades,1)});
+t('отказ бота: причина «не расстаётся с собранной отраслью», в ответе и в журнале',()=>{mk([P(0,{bot:false,cash:1000}),P(1,{cash:1000})],{1:{o:1,br:0},3:{o:1,br:0}},{phase:'roll',turn:0});
+  const j=B.botJudge(S.ps[1],S.ps[0],{a:[1],b:[],ma:0,mb:1});assert.equal(j.ok,false);assert.ok(j.need>0);assert.equal(j.why,'не расстаётся с собранной отраслью');
+  const r=R.proposeTrade({to:1,T:{a:[1],b:[],ma:0,mb:1}});assert.equal(r.ok,false);assert.equal(r.msg,S.ps[1].name+': не расстаётся с собранной отраслью');assert.ok(S.log.some(x=>String(x).includes(S.ps[1].name+' отклоняет сделку: не расстаётся с собранной отраслью')))});
+t('отказ бота: причина «нужна доплата около X», когда игроку не хватает денег',()=>{mk([P(0,{bot:false,cash:10}),P(1,{cash:1000})],{5:{o:1,br:0}},{phase:'roll',turn:0});
+  const j=B.botJudge(S.ps[1],S.ps[0],{a:[5],b:[],ma:0,mb:0});assert.equal(j.ok,false);assert.ok(j.need>10);assert.equal(j.why,'нужна доплата около '+R.fmt(j.need));assert.equal(j.need%10,0);
+  const r=R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:0}});assert.equal(r.ok,false);assert.equal(r.msg,S.ps[1].name+': нужна доплата около '+R.fmt(j.need))});
+t('отказ бота: если игрок может добавить, остаётся прежний текст «Согласится, если добавите»',()=>{mk([P(0,{bot:false,cash:5000}),P(1,{cash:1000})],{5:{o:1,br:0}},{phase:'roll',turn:0});
+  const j=B.botJudge(S.ps[1],S.ps[0],{a:[5],b:[],ma:0,mb:0});assert.equal(j.why,undefined);const r=R.proposeTrade({to:1,T:{a:[5],b:[],ma:0,mb:0}});assert.ok(r.msg.includes('Согласится, если добавите ещё '+R.fmt(j.need)))});
 console.log('всего проверок',n);
