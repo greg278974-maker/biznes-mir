@@ -9,9 +9,9 @@ const P=(id,o={})=>Object.assign({id,name:'И'+id,bot:false,cash:1000,pos:0,jail
 const mk=(ps,own={},o={})=>{const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].cost/10});
   set(Object.assign({ps,turn:0,round:2,price,ipo,prev,own,log:[],msg:'',phase:'end',trades:0},o));calls.length=0};
 let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
-t('человек без денег, но с имуществом: уходит в долг, а не банкрот',()=>{mk([P(0,{cash:10}),P(1)],{1:{o:0,br:2}});R.pay(S.ps[0],80,S.ps[1]);assert.deepEqual(S.debts,[0]);assert.equal(S.ps[0].cash,-70);assert.equal(S.ps[0].out,false);assert.equal(S.ps[1].cash,1080)});
+t('человек без денег, но с имуществом: уходит в долг, а не банкрот',()=>{mk([P(0,{cash:10}),P(1)],{1:{o:0,br:4}});R.pay(S.ps[0],80,S.ps[1]);assert.deepEqual(S.debts,[0]);assert.equal(S.ps[0].cash,-70);assert.equal(S.ps[0].out,false);assert.equal(S.ps[1].cash,1080)});
 t('человек без имущества: сразу банкротство, кредитор получает остаток',()=>{mk([P(0,{cash:10}),P(1)]);R.pay(S.ps[0],200,S.ps[1]);assert.equal(S.ps[0].out,true);assert.equal(S.ps[1].cash,1010)});
-t('долг гасится продажей филиала за полцены и залогом',()=>{mk([P(0,{cash:-100}),P(1)],{1:{o:0,br:2}},{debts:[0]});R.sellBr(S.ps[0],1);assert.equal(S.own[1].br,1);assert.equal(S.ps[0].cash,-75);R.mortgage(S.ps[0],1)/*с филиалами нельзя*/;assert.ok(!S.own[1].m);S.own[1].br=0;R.mortgage(S.ps[0],1);assert.equal(S.ps[0].cash,-45)});
+t('долг гасится продажей филиала за полцены и залогом',()=>{mk([P(0,{cash:-100}),P(1)],{1:{o:0,br:2}},{debts:[0]});R.sellBr(S.ps[0],1);assert.equal(S.own[1].br,1);assert.equal(S.ps[0].cash,-87.5);R.mortgage(S.ps[0],1)/*с филиалами нельзя*/;assert.ok(!S.own[1].m);S.own[1].br=0;R.mortgage(S.ps[0],1);assert.equal(S.ps[0].cash,-57.5)});
 t('продажа акций в долг',()=>{mk([P(0,{cash:-50,sh:{1:3}}),P(1)],{},{debts:[0]});R.sellShares(1);assert.equal(S.ps[0].cash,-50+18);assert.equal(S.ps[0].sh[1],undefined)});
 t('debtSettle: долг погашен, очередь сдвигается, ход идёт дальше',()=>{mk([P(0,{cash:20}),P(1,{bot:true})],{},{debts:[0],turn:0});assert.equal(R.debtSettle(),true);assert.deepEqual(S.debts,[]);assert.ok(calls.includes('close'));assert.ok(calls.includes('render'));
   mk([P(0,{cash:-5}),P(1)],{},{debts:[0]});assert.equal(R.debtSettle(),false)});

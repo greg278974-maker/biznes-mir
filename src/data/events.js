@@ -2,6 +2,7 @@
    Обработчики в rules/land.js: EV[k]=[EV_TEXT[k],обработчик], числа берут из SUM и CELL_AT. */
 export const M=n=>'$'+(n*1000).toLocaleString('ru-RU');
 /* суммы событий (в тысячах) и клетки: каждое число записано один раз, на него ссылаются и текст, и обработчик в rules/land.js */
+export const RENT_CAP=2000;
 export const SUM={boom:100,ai:150,viral:100,leak:100,startup:150,ceo:100,venture:150,fine:100,hack:30,crowd:30,freeBranch:100};
 export const CELL_AT={meet:47,present:44,conf:46,talks:40};
 export const EV_TEXT=['Смена состава на рынке'

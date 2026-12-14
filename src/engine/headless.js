@@ -72,7 +72,7 @@ export function runGame({seed=1,players=4,mode='bankrupt',maxRounds=300,hooks:ex
         rounds.push({round:j.round,over:j.over,ps:j.ps,price:j.price,branches:j.branches,feedNew:fresh.reverse()})}
       if(S.over||S.round>maxRounds)break}
     const order=standings();
-    const result={finished:!!S.over,rounds:S.round,winner:S.over?order[0].id:null,leader:order[0].id,virtualMs:now,
+    const result={finished:!!S.over,rounds:S.round,first:S.first,winner:S.over?order[0].id:null,leader:order[0].id,virtualMs:now,
       players:S.ps.map(p=>({id:p.id,name:p.name,out:!!p.out,outRound:S.an&&S.an.st[p.id].outR||0,cash:p.cash,worth:p.out?0:worth(p),
         companies:Object.values(S.own).filter(o=>o.o===p.id).length,branches:Object.values(S.own).filter(o=>o.o===p.id).reduce((s,o)=>s+o.br,0),place:order.indexOf(p)+1}))};
     return{rounds,result}

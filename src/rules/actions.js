@@ -18,7 +18,7 @@ export function pay(p,amt,to,quiet){amt=Math.round(amt);if(amt<=0||p.out)return;
  if(p.cash>=amt){p.cash-=amt;if(to)to.cash+=amt}else goBust(p,to)}
 export function mortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||o.m||o.br)return;o.m=1;p.cash+=mgVal(i);log(p.name+' закладывает '+cells[i].n.replace('­','')+' в банк за '+fmt(mgVal(i)))}
 export function unmortgage(p,i){const o=S.own[i];if(!o||o.o!==p.id||!o.m||p.cash<umVal(i))return;p.cash-=umVal(i);o.m=0;log(p.name+' выкупает '+cells[i].n.replace('­','')+' из залога за '+fmt(umVal(i)))}
-export function passStart(p){p.cash+=200;log(p.name+' проходит Старт: +'+fmt(200));giveCard(p)}
+export function passStart(p){const al=S.ps.filter(q=>!q.out),low=worth(p)<al.reduce((s,q)=>s+worth(q),0)/al.length,sum=low?300:200;p.cash+=sum;log(p.name+' проходит Старт: +'+fmt(sum)+(low?' (доплата)':''));giveCard(p)}
 export function toJail(p){mvAdd(p,p.pos,12,'fly');p.pos=12;p.jail=1;{const a=AN();if(a)a.st[p.id].jail++}p.jt=0;S.again=false;log(p.name+' отправляется на налоговую проверку')}
 export function giveCard(p){if(p.cards.length>=3)return;const k=Object.keys(CARDS)[Math.floor(rand01()*3)];p.cards.push(k);log(p.name+' получает приём «'+CARDS[k][0]+'»')}
 export function cardCost(p){return Math.max(20,Math.round(p.cash*.1))}
