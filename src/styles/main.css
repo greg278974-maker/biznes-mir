@@ -743,6 +743,7 @@ button{touch-action:manipulation}
 .dice.dblg .die::before{content:'';position:absolute;inset:-12%;border-radius:24%;box-shadow:0 0 0 3px #ffd770,0 0 18px 6px #ffb700;pointer-events:none;opacity:0;animation:dglow .9s ease-out}
 @keyframes dglow{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .cinfo{display:none}
+@media (min-width:700.02px) and (min-height:520.02px){.cinfo{display:flex;flex-direction:column;gap:2px;width:100%;max-width:60%;height:26px;flex:none;overflow:hidden}.cinfo .clead{height:18px;font-size:12.5px}.board .mid .msg{font-size:12.5px;height:1.3em;min-height:0;-webkit-line-clamp:1;max-width:92%}}
 /* на верхней и нижней сторонах клетки узкие: названия идут вдоль клетки */
 body.lite .spark{display:none}
 /* центр поля: круг, лидер, последнее событие */
