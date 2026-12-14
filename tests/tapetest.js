@@ -120,7 +120,7 @@ async function newGame(p){await p.selectOption('#ty1','h');await p.fill('#nm0','
   ok(seen>=5&&!miss.length,`ходы ботов: лента на клетке того, кто ходит (${seen} проверок)`,miss);
   await T(p,'over()');await wait(p,300);await p.click('#again');await p.click('#go');await wait(p,600);
   ok(await p.evaluate(()=>document.querySelectorAll('#d0').length===1&&document.querySelectorAll('#ccard').length===1&&document.querySelectorAll('.turn').length===1&&!!document.querySelector('.turn.dock #ccard')),'новая партия после конца: без дублей элементов');
-  ok((await centre(p)).i===0,'новая партия: лента на Старте');await ctx.close()}
+  {const cc=await centre(p);ok(cc.i===0,'новая партия: лента на Старте',cc)};await ctx.close()}
  /* две вкладки по сети */
  {const ctx=await phone(390,844),A=await open(ctx,srv.url+'?local');await A.click('#netBtn');await A.fill('#netName','Хост');await A.selectOption('#netN','2');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
   const B=await open(ctx,srv.url+'?room='+code+'&local');await B.waitForSelector('#netFind');await B.fill('#netName','Гость');await B.click('#netFind');await B.waitForSelector('button[data-seat]');

@@ -8,7 +8,7 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
  /* гость в той же вкладке-браузере, что и ведущий: запись bm-session общая (localStorage). Если по ней предлагают «Вернуться в комнату», отказываемся и входим по коду, как человек */
  const guest=async(ctx,url,code)=>{const g=await open(ctx,url);await g.waitForSelector('#netFind,#netYes');if(await g.isVisible('#netYes')){await g.click('#netBack');await g.click('#netBtn');await g.fill('#netCode',code)}return g};
  /* четыре игрока: два человека, два бота */
- const fresh=async(types=['h','h','b','b'])=>{await p.goto(srv.url);await p.evaluate(()=>localStorage.removeItem('bm-save'));await p.reload();for(let k=0;k<4;k++)await p.selectOption('#ty'+k,types[k]||'x');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');await p.click('#go');await wait(p,300)};
+ const fresh=async(types=['h','h','b','b'])=>{await p.goto(srv.url);await p.evaluate(()=>localStorage.removeItem('bm-save'));await p.reload();for(let k=0;k<4;k++)await p.selectOption('#ty'+k,types[k]||'x');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');await p.click('#go');await wait(p,300);await T(p,'S.turn=0;S.first=0;S.phase="roll";render()')};
  const state=()=>T(p,'JSON.stringify({turn:S.turn,phase:S.phase,out:S.ps.map(q=>q.out),own:S.own,over:!!S.over,debts:S.debts||[],au:S.au&&{lead:S.au.lead,act:S.au.act,cur:S.au.cur},trq:S.trq||null,round:S.round,log:S.log.length,cash:S.ps.map(q=>q.cash)})').then(JSON.parse);
  const resign=async id=>{await p.click(`#gameActs [data-resign="${id}"]`);await p.click('#askYes');await wait(p,300)};
  await fresh();
@@ -33,7 +33,7 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
  await fresh();await T(p,'S.turn=0;S.ps[0].pos=9;land(S.ps[0]);buy(false);render()');await wait(p,200);await T(p,'endGame()');await wait(p,2500);
  ok(await T(p,'S.over&&!S.au&&!S.own[9]')&&await p.isVisible('#again'),'конец во время аукциона: торги прекращены, окно итогов не перебито');
  /* сдаться в свой ход */
- await fresh();await T(p,'S.own={1:{o:0,br:2},3:{o:0,br:0,m:1},9:{o:1,br:0}};S.ps[0].sh={9:3};render()');
+ await fresh();await T(p,'S.turn=0;S.first=0;S.phase="roll";S.own={1:{o:0,br:2},3:{o:0,br:0,m:1},9:{o:1,br:0}};S.ps[0].sh={9:3};render()');
  await p.click('#gameActs [data-resign="0"]');ok((await p.textContent('#askText'))==='Сдаться, Григорий?','перед «Сдаться» тоже вопрос');await p.click('#askNo');ok(await T(p,'!S.ps[0].out'),'«Продолжить» не сдаёт');
  await resign(0);let s=await state();
  ok(s.out[0]&&!s.over&&s.turn===1&&s.phase==='roll'&&!s.own[1]&&!s.own[3]&&s.own[9]&&s.cash[0]===0,'свой ход: игрок выбыл, компании у банка, ходит следующий',s);
@@ -41,7 +41,7 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
  /* остался один человек и боты: сдаётся последний человек */
  await resign(1);await wait(p,300);ok(await T(p,'S.over')&&await p.isVisible('#again'),'людей не осталось: партия заканчивается');
  /* остался один игрок */
- await fresh(['h','h','x','x']);await resign(0);ok(await T(p,'S.over&&S.ps.length===2')&&(await p.textContent('#mbody p b'))==='Анна','остался один игрок: победа и конец партии');
+ await fresh(['h','h','x','x']);await T(p,'S.turn=0;S.first=0;S.phase="roll";render()');await resign(0);ok(await T(p,'S.over&&S.ps.length===2')&&(await p.textContent('#mbody p b'))==='Анна','остался один игрок: победа и конец партии');
  /* не в свой ход, пока он должен деньги */
  await fresh();await T(p,'S.own={1:{o:1,br:0}};S.turn=0;S.phase="end";S.ps[1].cash=-20;S.debts=[1];render();debtUI()');await wait(p,200);await p.evaluate(()=>{document.getElementById('modal').hidden=true});
  await T(p,'resign(1)');await wait(p,300);s=await state();ok(s.out[1]&&!s.debts.length&&s.turn===0&&s.phase==='end'&&await p.isHidden('#modal'),'долг выбывшего снят, ход продолжается',s);
@@ -79,7 +79,7 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeou
   await m.screenshot({path:`${OUT}/quit-${name}.png`});
   await m.click('#mnav [data-tab="firms"]');ok(await m.isHidden('#gameActs')&&await m.isVisible('#newsbar'),name+': строка новостей не затронута');await m.click('#mnav [data-tab="players"]');
   await m.locator('#gameActs [data-end]').click();const q=await m.evaluate(()=>{const r=document.querySelector('#askov .dlg').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});
-  ok(q,name+': подтверждение помещается на экране');await m.screenshot({path:`${OUT}/quit-${name}-вопрос.png`});await m.click('#askYes');await wait(m,400);ok(await m.isVisible('#modal #again')||await m.locator('#again').count()===1,name+': итоговый экран');await c.close()}
+  ok(q,name+': подтверждение помещается на экране');await m.screenshot({path:`${OUT}/quit-${name}-вопрос.png`});await m.click('#askYes');await wait(m,1500);ok(await m.isVisible('#modal #again')||await m.locator('#again').count()===1,name+': итоговый экран');await c.close()}
  /* сеть */
  {const c=await b.newContext({viewport:{width:1300,height:950}}),A=await open(c,srv.url+'?local');await A.click('#netBtn');await A.fill('#netName','Хост');await A.selectOption('#netN','3');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
   const join=async(name,seat)=>{const g=await guest(c,srv.url+'?room='+code+'&local',code);await g.fill('#netName',name);await g.click('#netFind');await g.waitForSelector(`[data-seat="${seat}"]`);await g.click(`[data-seat="${seat}"]`);await wait(g,700);return g};

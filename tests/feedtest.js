@@ -36,7 +36,7 @@ const geo=p=>p.evaluate(()=>{const b=document.getElementById('newsbar'),r=b.getB
   const rot=await T(p,`(()=>{const i=S.feed[0].i,k=OWN.find(x=>cells[x].t==='p'&&x===i)!==undefined?i:1;if(!S.feed.some(e=>e.i===k))S.feed.unshift({n:99999,i:k,pc:3,text:'x: y',round:1});rotReplace(k);return{k,left:S.feed.filter(e=>e.i===k).length,price:S.price[k]===S.ipo[k]}})()`);
   ok(rot.left===0&&rot.price,'смена компании убирает её новости и сбрасывает курс',rot);
   /* новый круг и клетка «Новости» */
-  const r=await T(p,'(()=>{S.ps.forEach(q=>q.bot=false);S.turn=0;S.phase="end";const a=S.feedN;nextTurn();const mid=S.feedN;S.turn=S.ps.length-1;nextTurn();const rnd=S.feedN-a;const c=S.feedN;const p=cur();p.pos=2;land(p);return{mid:mid-a,rnd,cell:S.feedN-c}})()');
+  const r=await T(p,'(()=>{S.ps.forEach(q=>q.bot=false);S.turn=0;S.first=0;S.phase="end";const a=S.feedN;nextTurn();const mid=S.feedN;S.turn=S.ps.length-1;nextTurn();const rnd=S.feedN-a;const c=S.feedN;const p=cur();p.pos=2;land(p);return{mid:mid-a,rnd,cell:S.feedN-c}})()');
   ok(r.mid===0&&r.rnd===1&&r.cell===1,'одна новость на новый круг и одна на клетке «Новости»',r);
   await T(p,'delete S.trq;S.phase="end";document.getElementById("modal").hidden=true;render()');
   /* показ */
