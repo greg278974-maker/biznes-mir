@@ -61,6 +61,8 @@ export function fxSpot(i,k,n,h=0,w=0){const c=$('c'+i),L=c.offsetLeft,T=c.offset
  else{xl=bl;xr=br}
  const span=Math.max(0,xr-xl-1.2*w-4),step=n>1?Math.min(.62*w,span/(n-1)):0;
  fy=Math.min(fy,bb-6-ring);
+ /* 9ф: в верхнем и нижнем ряду ступни выше цены клетки: нижний край фишки над ценой, голова остаётся внутри клетки; если места не хватает, голова важнее */
+ if((s==='t'||s==='b')&&h){const pz=c.querySelector('.pz');if(pz&&pz.offsetHeight){const pto=pz.getBoundingClientRect().top-c.getBoundingClientRect().top;fy=Math.max(Math.min(fy,T+pto-1-ring+.04*h),T+1.04*h-ring)}}
  return[(xl+xr)/2+d*step,fy-footDy+h/2]}
 /* конец render: по одному постоянному элементу на игрока; движение анимирует его же */
 export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w0=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
@@ -105,11 +107,14 @@ export function fxEffects(){
   if(was===undefined)continue;if(bust)fxBust(q);else if(d)fxMoney(q,d)}}
 /* где сейчас видна строка игрока: плашка над полем или правая панель */
 export function fxRow(q){const k=S.ps.indexOf(q);for(const s of['#psum .pc','#players .pl']){const e=document.querySelectorAll(s)[k];if(!e||!e.getClientRects().length)continue;const r=e.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&r.width)return r}return null}
+/* цифра денег в карточке игрока: у плашки над полем это <b>, у правой панели - первый .num; подпись прижимается к её правому краю */
+const fxSum=q=>{const k=S.ps.indexOf(q);for(const[s,sel]of[['#psum .pc',':scope>b'],['#players .pl',':scope>span.num']]){const e=document.querySelectorAll(s)[k];if(!e||!e.getClientRects().length)continue;const n=e.querySelector(sel);if(n&&n.getClientRects().length)return n.getBoundingClientRect()}return null};
+export const FXM_MS=1200;
 export function fxMoney(q,d){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxm'+(d<0?' neg':'');e.textContent=(d>0?'+':'−')+fmt(Math.abs(d));e.setAttribute('aria-hidden','true');document.body.appendChild(e);
- const w=e.offsetWidth,x=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
- e.style.transform=at(14);
- if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(12),offset:.2},{opacity:1,transform:at(18),offset:.75},{opacity:0,transform:at(24)}],{duration:1000,fill:'forwards'});
- setTimeout(()=>e.remove(),1000)}
+ const w=e.offsetWidth,h=e.offsetHeight,s=fxSum(q),x=s?Math.max(4,Math.min(innerWidth-w-4,s.right-w)):Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=s?Math.max(r.top,s.top-h*.35):Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
+ e.style.transform=at(4);
+ if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(3),offset:.15},{opacity:1,transform:at(6),offset:.7},{opacity:0,transform:at(8)}],{duration:FXM_MS,fill:'forwards',easing:'ease-out'});
+ setTimeout(()=>e.remove(),FXM_MS)}
 export function fxBust(q){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxout';e.textContent=q.name+': выбывает';e.style.cssText='width:'+r.width+'px;height:'+r.height+'px';document.body.appendChild(e);
  const at=dx=>'translate('+(r.left+dx)+'px,'+r.top+'px)';e.style.transform=at(0);
  if(!STILL.matches)e.animate([{transform:at(0),opacity:0},{transform:at(-9),opacity:1,offset:.1},{transform:at(8),offset:.2},{transform:at(-6),offset:.3},{transform:at(4),offset:.4},{transform:at(0),opacity:1,offset:.5},{transform:at(0),opacity:1,offset:.8},{transform:at(0),opacity:0}],{duration:1400,fill:'forwards'});

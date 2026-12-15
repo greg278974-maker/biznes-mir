@@ -9,11 +9,12 @@ const got=r=>medalsOf(r).filter(m=>m.got).map(m=>m.id).join(',');
 const D1='2026-12-15',D2='2026-12-16';
 /* жетоны */
 t('жетоны за партию: люди 30 и 12, боты треть вниз (10 и 4)',()=>{assert.deepEqual([T.tokensFor(true,true),T.tokensFor(false,true),T.tokensFor(true,false),T.tokensFor(false,false)],[30,12,10,4])});
-t('начисление: баланс растёт, суточный счётчик только у партий с ботами',()=>{let r=T.tokNorm(null,D1);let g=T.tokGrant(r,30,false,D1);assert.deepEqual([g.rec.n,g.rec.dayGot,g.got],[30,0,30]);g=T.tokGrant(g.rec,10,true,D1);assert.deepEqual([g.rec.n,g.rec.dayGot,g.got],[40,10,10])});
-t('суточный предел 60 для партий с ботами, остаток обрезается',()=>{let r={n:0,day:D1,dayGot:55};const g=T.tokGrant(r,10,true,D1);assert.deepEqual([g.got,g.rec.n,g.rec.dayGot],[5,5,60]);assert.equal(T.tokGrant(g.rec,10,true,D1).got,0)});
-t('предел не касается партий с людьми',()=>{const g=T.tokGrant({n:0,day:D1,dayGot:60},30,false,D1);assert.equal(g.got,30)});
-t('смена даты сбрасывает суточный счётчик, баланс остаётся',()=>{const g=T.tokGrant({n:20,day:D1,dayGot:60},10,true,D2);assert.deepEqual([g.got,g.rec.n,g.rec.dayGot,g.rec.day],[10,30,10,D2])});
-t('контрольная сумма: запись и чтение',()=>{mem.clear();assert.equal(T.tokAdd(30,false,D1),30);assert.equal(T.tokLoad(D1).n,30);assert.equal(T.tokAdd(10,true,D1),10);assert.equal(T.tokLoad(D1).n,40)});
+t('начисление: баланс и суточный счётчик растут вместе',()=>{let r=T.tokNorm(null,D1);let g=T.tokGrant(r,30,D1);assert.deepEqual([g.rec.n,g.rec.dayGot,g.got],[30,30,30]);g=T.tokGrant(g.rec,10,D1);assert.deepEqual([g.rec.n,g.rec.dayGot,g.got],[40,40,10])});
+t('общий суточный предел 120: партии с людьми и с ботами вместе',()=>{assert.equal(T.TOKENS_DAY_CAP,120);let r=T.tokNorm(null,D1),s=0;for(const x of[30,30,30,10,4,30]){const g=T.tokGrant(r,x,D1);r=g.rec;s+=g.got}assert.equal(s,120);assert.equal(r.n,120);assert.equal(T.tokGrant(r,30,D1).got,0)});
+t('урезание в одной партии: остаток меньше начисления',()=>{const g=T.tokGrant({n:100,day:D1,dayGot:100},30,D1);assert.deepEqual([g.got,g.rec.n,g.rec.dayGot],[20,120,120])});
+t('предел действует и для партий с людьми',()=>{assert.equal(T.tokGrant({n:0,day:D1,dayGot:120},30,D1).got,0)});
+t('смена даты сбрасывает суточный счётчик, баланс остаётся',()=>{const g=T.tokGrant({n:120,day:D1,dayGot:120},30,D2);assert.deepEqual([g.got,g.rec.n,g.rec.dayGot,g.rec.day],[30,150,30,D2])});
+t('контрольная сумма: запись и чтение',()=>{mem.clear();assert.equal(T.tokAdd(30,D1),30);assert.equal(T.tokLoad(D1).n,30);assert.equal(T.tokAdd(10,D1),10);assert.equal(T.tokLoad(D1).n,40)});
 t('случайная правка баланса сбрасывает его в 0',()=>{const r=JSON.parse(mem.get('bm-tokens'));r.n=99999;mem.set('bm-tokens',JSON.stringify(r));assert.equal(T.tokLoad(D1).n,0);mem.set('bm-tokens','{мусор');assert.equal(T.tokLoad(D1).n,0)});
 t('нет записи: баланс 0',()=>{mem.clear();assert.deepEqual(T.tokLoad(D1),{n:0,day:D1,dayGot:0})});
 /* подвиги */
@@ -40,11 +41,12 @@ t('партия двух людей с ботом: накопленное, по�
 t('партия с одним человеком: лига и счётчики не меняются, жетоны третью, победа над ботом',()=>{mem.clear();const r=[mk(0,'Аня',false),mk(1,'Бот',true),mk(2,'Бот2',true)];const rows=rec(r,null,0,{an:an(),limit:12});
  assert.equal(rows.length,1);assert.equal(rows[0].nl,true);assert.equal(rows[0].tok,10);const a=F.fameOf('Аня');assert.deepEqual([a.total,a.games,a.wins,a.botWin],[0,0,0,1]);assert.equal(a.feats.monopolies,0);assert.equal(T.tokLoad().n,10)});
 t('проигрыш одного человека ботам: 4 жетона, победы над ботом нет',()=>{mem.clear();const r=[mk(1,'Бот',true),mk(0,'Аня',false)];const rows=rec(r,null,0,{an:an(),limit:12});assert.equal(rows[0].tok,4);assert.equal(F.fameOf('Аня').botWin,0)});
-t('суточный предел при многих партиях с ботами',()=>{mem.clear();for(let i=0;i<8;i++)rec([mk(0,'Аня',false),mk(1,'Бот',true)],null,0,{an:an(),limit:12});assert.equal(T.tokLoad().n,60)});
+t('суточный предел при многих партиях с ботами: 120, последняя партия урезана',()=>{mem.clear();const cuts=[];for(let i=0;i<14;i++)cuts.push(rec([mk(0,'Аня',false),mk(1,'Бот',true)],null,0,{an:an(),limit:12})[0]);assert.equal(T.tokLoad().n,120);assert.equal(cuts.filter(r=>r.cut).length>0,true);assert.equal(cuts[0].cut,false)});
+t('предел общий для партии с людьми и с ботами',()=>{mem.clear();for(let i=0;i<2;i++)rec([mk(0,'Аня',false),mk(1,'Боб',false)],null,0,{an:an(),limit:18});assert.equal(T.tokLoad().n,84);const g=()=>rec([mk(0,'Аня',false),mk(1,'Бот',true)],null,0,{an:an(),limit:12})[0];const r=[g(),g(),g(),g(),g()];assert.deepEqual(r.map(x=>x.tok),[10,10,10,6,0]);assert.deepEqual(r.map(x=>x.cut),[false,false,false,true,true]);assert.equal(T.tokLoad().n,120)});
 t('старая запись без feats читается как нули и продолжает копиться',()=>{mem.clear();mem.set('bm-fame',JSON.stringify({'аня':{name:'Аня',total:500,wins:1,games:2}}));const o=F.fameOf('Аня');assert.deepEqual(o.feats,E.zeroFeats());assert.equal(o.botWin,0);
  rec([mk(0,'Аня',false),mk(1,'Боб',false)],null,0,{an:an({mono:{'0:g1':1}}),limit:18});assert.equal(F.fameOf('Аня').feats.monopolies,1);assert.equal(F.fameOf('Аня').games,3)});
 t('новые медали партии попадают в строку',()=>{mem.clear();const rows=rec([mk(0,'Аня',false),mk(1,'Боб',false)],null,0,{an:an({mono:{'0:g1':1}}),limit:12});assert.ok(rows[0].nm.includes('g1')&&rows[0].nm.includes('f_monopolies_1')&&rows[0].nm.includes('f_fast_1'));assert.ok(!rows[1].nm.includes('f_fast_1'))});
 t('гость записывает свою строку один раз: накопленное, подвиги, жетоны',()=>{mem.clear();const row={id:1,add:500,was:0,bonus:false,tok:12,feats:Object.assign(E.zeroFeats(),{deals:3}),botWin:0};
  assert.equal(F.fameGuest({name:'Боб'},row,false,'К:1'),true);assert.equal(F.fameGuest({name:'Боб'},row,false,'К:1'),false);const o=F.fameOf('Боб');assert.deepEqual([o.total,o.games,o.feats.deals],[500,1,3]);assert.equal(T.tokLoad().n,12);assert.ok(F.fameGuestNew('К:1').includes('f_deals_3'))});
-t('сброс результата стирает и жетоны',()=>{mem.clear();T.tokAdd(30,false);F.resetFame('Аня');assert.equal(T.tokLoad().n,0)});
+t('сброс результата стирает и жетоны',()=>{mem.clear();T.tokAdd(30);F.resetFame('Аня');assert.equal(T.tokLoad().n,0)});
 console.log('rewards: '+n+' проверок');

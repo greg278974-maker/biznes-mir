@@ -15,7 +15,9 @@ export function fameApply(x,row,won){const r=fameNorm(x);if(row.botWin)r.botWin=
  r.total+=row.add;r.games++;if(won)r.wins++;for(const k of FEAT_KEYS)r.feats[k]+=row.feats&&row.feats[k]||0;return r}
 /* новые медали: номера, которых не было до партии */
 export const medalsNew=(a,b)=>{const had=new Set(medalsOf(a).filter(m=>m.got).map(m=>m.id));return medalsOf(b).filter(m=>m.got&&!had.has(m.id)).map(m=>m.id)};
-const GUEST_NEW={};export const fameGuestNew=mark=>GUEST_NEW[mark]||[];
+const GUEST_NEW={},GUEST_TOK={};export const fameGuestNew=mark=>GUEST_NEW[mark]||[];
+/* сколько жетонов гость получил на самом деле (предел на сутки мог урезать) */
+export const fameGuestTok=mark=>GUEST_TOK[mark]||null;
 /* в лигу засчитывается только партия, где за столом минимум два человека (9и) */
 export const fameCounted=r=>r.filter(q=>!q.bot).length>=2;
 /* добавление к накопленному: капитал (для выбывшего 0); победителю-человеку +30% (только зачёт лиг), r отсортирован, победитель первый */
@@ -28,16 +30,16 @@ export function fameRecord(r,seats,me,ctx){const f=fameLoad(),rows=[],counted=fa
     row={id:q.id,add:0,was:x.total,bonus:false,nl:!counted};
     if(counted){const add=fameAdd(q,k,r),seat=seats?seats.find(s=>s&&s.pid===q.id):null;row.add=add;row.was=seat&&q.id!==me?seat.total||0:x.total;row.bonus=k===0&&!q.out&&add>0;
       row.feats=featsOf(q,k,ctx&&ctx.an,ctx&&ctx.limit);if(seat)seat.total=row.was+add}
-    row.botWin=won&&hasBot?1:0;const amt=tokensFor(won,counted);row.tok=local?tokAdd(amt,!counted):counted?amt:0;
+    row.botWin=won&&hasBot?1:0;const amt=tokensFor(won,counted);row.tok=local?tokAdd(amt):counted?amt:0;row.cut=local&&row.tok<amt;
     const y=fameApply(x,row,k===0);y.name=q.name;row.nm=medalsNew(x,y);f[key]=y;rows.push(row)});
   fameSave(f);return rows}
 /* гость по сети записывает себе только свою строку, один раз на партию (метка в sessionStorage) */
 export function fameGuest(q,row,won,mark){if(rawGet('bm-famed','session')===mark)return false;rawSet('bm-famed',mark,'session');
   const f=fameLoad(),key=fkey(q.name),x=fameNorm(f[key]||{name:q.name,total:0,wins:0,games:0}),y=fameApply(x,row,won);y.name=q.name;GUEST_NEW[mark]=medalsNew(x,y);
-  if(row.tok)tokAdd(row.tok,!!row.nl);f[key]=y;fameSave(f);return true}
+  if(row.tok){const got=tokAdd(row.tok);GUEST_TOK[mark]={got,cut:got<row.tok}}f[key]=y;fameSave(f);return true}
 /* Сброс результата игрока (9р-2): стирает запись зала славы по имени (всего, партии, победы и всё, что в ней лежит; медали считаются из неё) и жетоны этого устройства.
    Не трогает имя, настройки, аватар, фишку, косметику, записи других имён и сохранённую партию. Возвращает true, если запись была.
-   Суточный счётчик жетонов лежит внутри bm-tokens (поле dayGot), поэтому стирается вместе с балансом.
+   Суточный счётчик жетонов лежит внутри bm-tokens (поле dayGot), поэтому стирается вместе с балансом. */
 export const TOKEN_KEYS=['bm-tokens'];
 export function resetFame(name){const f=fameLoad(),k=fkey(String(name||'')),had=Object.prototype.hasOwnProperty.call(f,k);
   if(had){delete f[k];fameSave(f)}for(const key of TOKEN_KEYS)rawDel(key);return had}

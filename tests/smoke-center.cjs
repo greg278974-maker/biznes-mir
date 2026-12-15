@@ -32,7 +32,7 @@ for(const [w,h] of [[1300,950],[1600,900],[1920,1080]]){const p=await start(w,h)
  ok(!p.errs.length,w+'x'+h+' ошибок консоли нет '+p.errs.join('; '));await p.close()}
 // таймер хода
 {const p=await start(1300,950);
- await p.evaluate(()=>__t('S.phase="end";S.turn=0;S.trq=0;render()'));await p.waitForTimeout(700);
+ await p.evaluate(()=>__t('S.phase="end";S.turn=0;S.trq=0;S.again=false;S.debts=[];render()'));await p.waitForTimeout(700);
  let t=await p.textContent('#acts [data-a=end]');ok(/Завершить ход \((8|7)\)/.test(t),'таймер: на кнопке отсчёт с 8 ('+t.trim()+')');
  await p.click('.c[data-i="5"]');await p.waitForTimeout(500);ok(await p.evaluate(()=>!document.getElementById('modal').hidden),'таймер: открыта карточка клетки');
  await p.waitForTimeout(9500);ok(await p.evaluate(()=>__t('S.phase')==='end'&&__t('S.turn')===0),'таймер: при открытом окне ход не завершается за 9,5 с');
