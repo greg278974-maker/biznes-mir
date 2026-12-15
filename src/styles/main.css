@@ -1238,3 +1238,17 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
 .tut-hl{outline:3px solid var(--gold,#e8b923);outline-offset:3px;border-radius:8px;animation:tutp 1.4s ease-in-out infinite}
 @keyframes tutp{50%{outline-color:transparent}}
 @media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
+
+/* Этап 11б: окно «Правила» (аккордеон), справка, пояснения к кнопкам */
+.rl{display:flex;flex-direction:column;gap:6px;max-height:calc(100dvh - 240px);overflow:auto;padding-right:2px}
+.rl details{border:1px solid var(--line,rgba(255,255,255,.18));border-radius:10px;background:rgba(var(--tint,255,255,255),.05)}
+.rl summary{cursor:pointer;list-style:none;padding:10px 12px;font-weight:700;min-height:20px}
+.rl summary::-webkit-details-marker{display:none}
+.rl summary::after{content:'+';float:right;color:var(--gold,#e8b923)}
+.rl details[open] summary::after{content:'−'}
+.rl details p{margin:0;padding:0 12px 12px;font-size:14px;line-height:1.4}
+.rl details p b{display:block;margin-bottom:3px;color:var(--gold,#e8b923)}
+.rl.how p{margin:0;font-size:14px;line-height:1.4}
+.rlagain{width:100%;margin-top:10px}
+.tipx{position:fixed;z-index:40;max-width:calc(100vw - 16px);padding:8px 10px;border-radius:10px;background:var(--dlg,#13241f);color:var(--ink,#fff);border:1px solid var(--gold,#e8b923);box-shadow:0 8px 22px rgba(0,0,0,.45);font-size:13px;line-height:1.35;pointer-events:none}
+.tipx[hidden]{display:none}

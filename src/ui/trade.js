@@ -30,4 +30,4 @@ export function tradeAsk(p,q,T){if(NET.on&&q.id!==NET.me)return;const d=tradeDes
  $('modal').hidden=false;$('taOk').onclick=()=>hooks.dispatch({t:'tradeAns',ok:true});$('taNo').onclick=()=>hooks.dispatch({t:'tradeAns',ok:false})}
 /* чужой ход: кнопки видны, но неактивны */
 export function tradeRow(p,q,me){const hide=q===(NET.on?S.ps[NET.me]:p)||q.out,can=me&&!hide&&q!==p&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length);
- return`<div class="trw${hide?' off':can?'':' dim'}"><button class="sb alt trb" data-trade="${q.id}" ${can&&tradesLeft()?'':'disabled'}>Предложить сделку</button><span class="trn">${can?tradeNote():'Осталось сделок: '+(me?tradesLeft():TRADE_LIMIT)}</span></div>`}
+ return`<div class="trw${hide?' off':can?'':' dim'}"><button class="sb alt trb" data-trade="${q.id}" title="Предложить обмен компаниями и деньгами. Не больше 2 предложений за ход, партнёр решает сам." ${can&&tradesLeft()?'':'disabled'}>Предложить сделку</button><span class="trn">${can?tradeNote():'Осталось сделок: '+(me?tradesLeft():TRADE_LIMIT)}</span></div>`}

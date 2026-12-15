@@ -18,7 +18,9 @@ import {rotName,rotSet,rotUsed,rotPool,rotAllowed,rotReplace,rotateRound,rotate,
 import {rnd} from './rules/rng.js';
 import {trade,anSnap,anLog,log,gain,mvAdd,goBust,pay,mortgage,unmortgage,passStart,toJail,giveCard,cardCost,useCard,canBuild,build,sellBr,sellCo} from './rules/actions.js';
 import {hooks} from './rules/hooks.js';
-import {HOWTO} from './data/howto.js';
+import {openRules,openHow} from './ui/rules.js';
+import {tutSeen,tutEnabled} from './state/tutorial.js';
+import './ui/tips.js';
 import {tutStart} from './ui/tutorial.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
 import {S,NET,UI,FX,PERF,GREY,TFLY,set as setS} from './state/store.js';
@@ -67,8 +69,8 @@ let tab='my',busy=false;
 installBots();Object.assign(hooks,{apply:a=>apply(a),botAct:botAct,abbr:c=>abbr(c),rentFree:(i,p)=>rentFree(i,p),cmoney:v=>cmoney(v),netSend:a=>netSend(a),autoSync:()=>autoSync(),dockFit:()=>dockFit(),netActs:p=>netActs(p),netLabel:()=>netLabel(),roundText:()=>roundText(),clearSave:()=>clearSave(),netExit:()=>netExit(),netRematch:n=>netRematch(n),netTable:()=>netTable(),relayout:()=>relayout(),iconSvg:t=>iconSvg(t),card:i=>card(i),logWindow:n=>logWindow(n),mePlace:()=>mePlace(),sndLabel:()=>sndLabel(),dispatch:a=>dispatch(a),netModal:()=>netModal(),tapeMoving:()=>tapeMoving(),netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>setTimeout(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{UI.pick=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 /* setup */
 /* окно со справкой поверх всего: правила, зал славы, приёмы */
-$('rulesBtn').onclick=()=>infoBox('<h2>Правила</h2><p class="rtext">'+$('rules').innerHTML+'</p>');
-$('howBtn').onclick=()=>infoBox('<h2>Как играть</h2>'+HOWTO.map(x=>'<p><b>'+x.h+'.</b> '+x.t+'</p>').join(''));
+$('rulesBtn').onclick=openRules;
+$('howBtn').onclick=openHow;
 $('fameBtn').onclick=()=>infoBox($('fame').innerHTML);
 if(PUBLIC_NAMES){document.body.classList.add('pub');$('names').closest('.row').style.display='none'}
 const defs=[['Игрок','h'],['Бот Алия','b'],['Бот Арман','b'],['','x']];
@@ -84,6 +86,8 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b
  if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
  const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
  pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
+/* новичку (флага bm-tut ещё нет) по умолчанию «Быстрая»: 8 кругов, человек и 2 бота; под автоматизацией не трогаем, чтобы не менять старые тесты */
+if(!tutSeen()&&tutEnabled(navigator.webdriver,location.search)){['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='8'}
 drawSlots();drawHome();drawOpts();
 drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();if(snd)SFX.card()};
 {const sv=saveRead();
