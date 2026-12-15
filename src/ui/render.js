@@ -9,7 +9,7 @@ import {CARDS} from '../data/events.js';
 import {CORNER} from '../data/corner.js';
 import {G} from '../data/board.js';
 import {TITLES} from '../data/game.js';
-import {cells,OWN} from '../data/cells.js';
+import {cells,OWN,SHORT,SHORT_EV} from '../data/cells.js';
 import {$,esc} from './dom.js';
 import {MQ,myTurn,rentOfSafe} from './common.js';
 import {rowOf,shade,side} from './board.js';
@@ -27,10 +27,10 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  for(const c of cells){const o=S.own[c.i];const g=c.g?G[c.g]:null;let h='';
   if(g)h+=`<div class="st" style="background:${g.c}"></div>`;
   {const LB={news:['Новости','событие рынка'],case:['Случай','бизнес-карточка']};
-  if(c.g){const [mn,sub]=c.n.split(' (');h+=`<b class="${mn.length>8?'lng':''}">${esc(mn)}</b>`+(sub?`<small class="pr">${esc(sub.replace(')',''))}</small>`:'')}
-  else if(c.t==='tax'){h+=`<b>${c.amt>150?'Налог':'Роскошь'}</b><small>−${fmt(c.amt)}</small>`}
+  if(c.g){const [mn,sub]=c.n.split(' ('),sh=SHORT[mn.replace(/­/g,'')];h+=`<b class="${mn.length>8?'lng':''}"${sh?` data-s="${esc(sh)}"`:''}>${esc(mn)}</b>`+(sub?`<small class="pr">${esc(sub.replace(')',''))}</small>`:'')}
+  else if(c.t==='tax'){h+=`<b${c.amt>150?'':` data-s="${SHORT_EV['Роскошь']}"`}>${c.amt>150?'Налог':'Роскошь'}</b><small>−${fmt(c.amt)}</small>`}
   else if(CORNER[c.t]){const k=CORNER[c.t];h+=`<span class="cic">${hooks.iconSvg(c.t)}</span><b>${k.n}</b><small>${c.t==='go'?'+'+fmt(200):k.s}</small>`}
-  else{const l=LB[c.t]||[c.n,''];h+=`<b>${l[0]}</b><small>${l[1]}</small>`}}
+  else{const l=LB[c.t]||[c.n,''];h+=`<b${SHORT_EV[l[0]]?` data-s="${SHORT_EV[l[0]]}"`:''}>${l[0]}</b><small>${l[1]}</small>`}}
   if(c.g)h+=o?`<small class="num pz rnt" style="--oc:${S.ps[o.o].col}">${o.m?'залог':'<i>аренда</i>'+hooks.cmoney(rentOfSafe(c.i)).replace('$','')}</small>`:`<small class="num pz" title="${fmt(value(c.i))}">${hooks.cmoney(value(c.i)).replace('$','')}</small>`;
   
   const ln=$('l'+c.i);if(ln){if(o){ln.className='lane own ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(o.m?' mg':'');ln.style.background=S.ps[o.o].col;ln.style.setProperty('--oc',S.ps[o.o].col);ln.style.setProperty('--sc',g?g.c:'');ln.title=S.ps[o.o].name+(o.br?', филиалов: '+o.br:'')}else{ln.className='lane ls-'+side(c.i)+(side(c.i)==='l'||side(c.i)==='r'?' v':'')+(['news','case','tax'].includes(c.t)?' sp sp-'+c.t:'');ln.style.background='';ln.style.setProperty('--oc','');ln.style.setProperty('--sc',g?g.c:'');ln.innerHTML='';ln.title=''}}
@@ -40,7 +40,7 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  if(!UI.rolling)S.dice.forEach((v,k)=>setDie(k,v));
  $('rnd').textContent=hooks.roundText()+hooks.netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),dk=DESK.matches;$('msg').textContent=!quiet(S.msg)?S.msg:dk?S.log.find(t=>!quiet(t))||'':'';if(dk)centreInfo()}{const lg=$('log'),h='<button type="button" class="logh">Журнал: все записи</button>'+S.log.slice(0,4).map(t=>`<div title="${esc(t)}">${esc(t)}</div>`).join('');if(lg._h!==h){lg.innerHTML=h;lg._h=h}}
  fitWords();clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
- {const el=$('players'),h=S.ps.map(q=>`<div class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${ava(q,titleNo(q),40)}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${q.bot&&!/^Бот /.test(q.name)?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':TITLES[titleNo(q)][1]+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
+ {const el=$('players'),h=S.ps.map(q=>`<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${ava(q,titleNo(q),40)}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${q.bot&&!/^Бот /.test(q.name)?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':TITLES[titleNo(q)][1]+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
  $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
  const w=waiting();

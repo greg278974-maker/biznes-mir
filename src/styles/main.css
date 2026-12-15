@@ -1133,3 +1133,30 @@ body[data-league="6"]{--lg-rim:#c9a86a}
  :root body .board .c.side-t small.rnt i,:root body .board .c.side-b small.rnt i{display:inline;margin-right:2px}
 }
 :root body .board .c b.brk{overflow-wrap:anywhere!important}
+/* Этап 9н: фишки, домики, рамка владельца, угол Проверка, подпись аренды в верхнем и нижнем рядах */
+@media (min-width:700.02px) and (min-height:520.02px){
+ :root body .board .c.owned{transform:none}
+ :root body .board .c.side-t small.pz.rnt,:root body .board .c.side-b small.pz.rnt{font-size:clamp(11px,1.7cqi,15.5px);white-space:nowrap;line-height:1.05}
+ :root body .board .c.side-t small.rnt i,:root body .board .c.side-b small.rnt i{display:block;margin:0;font-size:max(10px,.62em);line-height:1.1}
+ :root body .bxl .bd .bi{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+ :root body .bxl .bd .bn{position:absolute;display:block;text-align:center;line-height:1;font-family:Manrope,sans-serif;font-weight:800;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000;z-index:3}
+ :root body .fxl>.tk::before{border:2px solid var(--pc);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 3px 4px rgba(0,0,0,.45)}
+ :root body .fxl>.tk.me::before{box-shadow:0 0 0 1px #fff,0 0 5px 2px var(--pc)}
+ :root body .board .c.corner{padding-bottom:46%!important}
+}
+/* Этап 9о: карточка игрока по нажатию и медали */
+#psum .pc,#players .pl{cursor:pointer}
+#psum .pc:hover,#players .pl:hover{border-color:var(--gold);filter:brightness(1.08)}
+#psum .pc:focus-visible,#players .pl:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.pcd{display:flex;flex-direction:column;gap:8px}
+.pch{display:flex;gap:12px;align-items:center}.pch>div{flex:1;min-width:0}.pch p{margin:3px 0}
+.botm{display:inline-block;padding:2px 10px;border-radius:10px;border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--soft)}
+.pcg{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13px;line-height:1.3}.pcg span{color:var(--soft)}.pcg b{text-align:right;font-weight:800;white-space:nowrap}
+.pco{display:flex;flex-wrap:wrap;gap:4px}.pco .cp{display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 4px;border:1px solid var(--line);border-radius:8px;font-size:11px;font-weight:800}.pco .cp i{width:9px;height:9px;border-radius:50%;flex:none}.pco .cp.mg{opacity:.55;text-decoration:line-through}
+.pcm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 4px}
+.mdl{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.mdl small{font-size:9.5px;line-height:1.1;color:var(--soft);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdl .md{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:800;font-size:13px;color:#2a1700;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.4)}
+.mdl .md i{font-style:normal}.mdl .md .emb{width:100%;height:100%}
+.mdl[data-tier=bronze] .md{background:linear-gradient(160deg,#e0956a,#a85a35)}.mdl[data-tier=silver] .md{background:linear-gradient(160deg,#eef1f4,#9aa3a8)}.mdl[data-tier=gold] .md{background:linear-gradient(160deg,#f6dc8b,#c9a45c)}.mdl[data-tier=league] .md{background:rgba(var(--tint),.12);color:var(--ink)}
+.mdl:not(.got) .md{filter:grayscale(1);opacity:.35}.mdl:not(.got) small{opacity:.6}
+@media(max-width:600px),(max-height:700px){.pch .ava{--s:64px}.pcg{font-size:12px;gap:2px 10px}.mdl .md{width:30px;height:30px;font-size:12px}.mdl small{font-size:9px}.pcd{gap:6px}}

@@ -38,10 +38,12 @@ export function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animat
  document.querySelectorAll('.tc[data-i="'+i+'"]').forEach(e=>{e.classList.add('fxhit');setTimeout(()=>e.classList.remove('fxhit'),1500)})}
 /* где стоит фишка: середина всегда внутри своей клетки. Угол — центр; обычная клетка — цветная полоса, где нет названия и цены.
    k и n: место в веере, когда фишек на клетке несколько. Возвращает [x, y] середины */
-export function fxSpot(i,k,n){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
+export function fxSpot(i,k,n,h=0){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
  const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0,up=lift(i);
- if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),m?T+H/2+Math.abs(d)*3-up:T+H*.95-Math.abs(d)*1-up];
+ if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),m?T+H/2+Math.abs(d)*3-up:T+H*.955-h/2-Math.abs(d)*1-up];
  /* 9л: фишки на компьютере стоят в зоне полоски сектора и выстраиваются вдоль неё, на название и цену не заходят */
+ /* 9н: на клетке с филиалами значок домика занимает полоску: фишка стоит в теле у стыка с полоской, домик не закрывает */
+ {const ln=$('l'+i),ow=S&&S.own[i];if(!m&&ln&&ln.offsetWidth&&ow&&ow.br){const g=h/2+3;if(s==='b')return[L+W/2+fan(W,.76),T+g-Math.abs(d)*2-up];if(s==='t')return[L+W/2+fan(W,.76),T+H-g+Math.abs(d)*2-up];return[s==='l'?L+W-h*.3-4-Math.abs(d)*2:L+h*.3+4+Math.abs(d)*2,T+H/2+fan(H,.76)-up]}}
  {const ln=$('l'+i);if(!m&&ln&&ln.offsetWidth){const lx=ln.offsetLeft,ly=ln.offsetTop,lw=ln.offsetWidth,lh=ln.offsetHeight;return(s==='b'||s==='t')?[lx+lw/2+fan(lw,.9),ly+lh/2-up]:[lx+lw/2,ly+lh/2+fan(lh,.9)-up]}}
  const e=m?4:9;
  if(s==='b'||s==='t')return[L+W/2+fan(W,.76),(s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2)-up];
@@ -50,14 +52,14 @@ export function fxSpot(i,k,n){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.
 export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w0=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
  for(const q of live){let e=FX.el[q.id];if(!e||!e.isConnected){e=FX.el[q.id]=document.createElement('u');e.className='tk';e.dataset.p=q.id;l.appendChild(e)}
-  const pc=piece(q),pic=pc.html;let w=w0;if(!MQ.matches){const l1=$('l1'),Tl=l1?Math.min(l1.offsetWidth,l1.offsetHeight):0;if(Tl){let hT=Tl*1.2;if(q.pos%12===0)hT=Math.min(hT,$('c'+q.pos).offsetWidth*.2);w=Math.max(10,Math.round(hT/pc.ratio))}}
+  const pc=piece(q),pic=pc.html;let w=w0;if(!MQ.matches){const l1=$('l1'),Tl=l1?Math.min(l1.offsetWidth,l1.offsetHeight):0;if(Tl){const hT=Tl*1.1;w=Math.max(10,Math.round(hT/pc.ratio))}}
   if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
-  const h=w*pc.ratio,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
+  const h=w*pc.ratio,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length,h),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
   e.style.transform='translate('+end[0]+'px,'+end[1]+'px)';e.style.zIndex=Math.round(y+h/2)+same.indexOf(q);
   if(FX.new[q.id])fxMove(q,e,w,h,end)}}
 export function fxMove(q,e,w,h,end){const segs=FX.new[q.id],durs=segs.map(fxDur),sum=durs.reduce((a,b)=>a+b,0),T=[],G=[],timers=[],lift=Math.max(w,h*.6);
  const sh=document.createElement('i');sh.className='fsh';sh.style.cssText='width:'+w+'px;height:'+w*.5+'px';$('fxl').insertBefore(sh,e);
- const spot=i=>{const[x,y]=fxSpot(i,0,1);return[x-w/2,y-h/2]},tr=(p,up,sc)=>'translate('+p[0]+'px,'+(p[1]-up)+'px) scale('+sc+')',gr=(p,sc)=>'translate('+p[0]+'px,'+(p[1]+h-w*.36)+'px) scale('+sc+')';
+ const spot=i=>{const[x,y]=fxSpot(i,0,1,h);return[x-w/2,y-h/2]},tr=(p,up,sc)=>'translate('+p[0]+'px,'+(p[1]-up)+'px) scale('+sc+')',gr=(p,sc)=>'translate('+p[0]+'px,'+(p[1]+h-w*.36)+'px) scale('+sc+')';
  let t0=0;segs.forEach((s,n)=>{const path=fxPath(s),pts=path.map((i,k)=>n===segs.length-1&&k===path.length-1?end:spot(i)),d=durs[n]/sum,at=x=>Math.min(1,t0+x*d);
   const add=(x,p,up,sc,op,ease,gsc,gop)=>{T.push({transform:tr(p,up,sc),opacity:op,offset:at(x),easing:ease||'linear'});G.push({transform:gr(p,gsc),opacity:gop,offset:at(x)})};
   if(s.k==='fly'){const p=pts[0],r=pts[pts.length-1],o=[r[0]+(p[0]-r[0])*.18,r[1]+(p[1]-r[1])*.18];

@@ -4,6 +4,7 @@ import {hooks} from '../rules/hooks.js';
 import {cur} from '../rules/math.js';
 import {teleTargets} from '../rules/land.js';
 import {cells} from '../data/cells.js';
+import {CORNER_BL} from '../data/boards.js';
 import {$} from './dom.js';
 import {LS,MQ,TL,TP,myTurn} from './common.js';
 import {cellPos,lanePos,side} from './board.js';
@@ -13,9 +14,8 @@ import {preloadGame} from './cosmetics.js';
 import {tapePlace,tapeOn} from './tape.js';
 import {newsBar} from './panels.js';
 import {tradeUI} from './trade.js';
-/* контур угловой клетки повторяет тень уголка рамки (9з); задан для верхнего левого угла (24), остальные зеркалятся так, чтобы срез смотрел на угол рамки */
-const CTL=[[0,1],[0,.75],[.05,.70],[.05,.21],[.21,.05],[.70,.05],[.75,0],[1,0],[1,1]];
-export const CPTS={24:CTL,36:CTL.map(([x,y])=>[1-x,y]),12:CTL.map(([x,y])=>[x,1-y]),0:CTL.map(([x,y])=>[1-x,1-y])};
+/* контур угловой клетки повторяет силуэт фаски рамки своей лиги (9н); данные для нижнего левого угла в data/boards.js, остальные углы зеркалятся так, чтобы срез смотрел на угол рамки */
+export const cornerPts=(id,lg)=>{const P=CORNER_BL[(lg||1)-1]||CORNER_BL[2];return P.map(([x,y])=>id===12?[x,y]:id===24?[x,1-y]:id===36?[1-x,1-y]:[1-x,y])};
 export function roundPath(P,r){const n=P.length;let d='';for(let k=0;k<n;k++){const p0=P[(k+n-1)%n],p1=P[k],p2=P[(k+1)%n];const l1=Math.hypot(p0[0]-p1[0],p0[1]-p1[1]),l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);const rr=Math.min(r,l1/2,l2/2);const a=[p1[0]+(p0[0]-p1[0])*rr/l1,p1[1]+(p0[1]-p1[1])*rr/l1],b=[p1[0]+(p2[0]-p1[0])*rr/l2,p1[1]+(p2[1]-p1[1])*rr/l2];d+=(k?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)+'Q'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1)}return d+'Z'}
 export const FLIP={24:[0,0],36:[1,0],12:[0,1],0:[1,1]};
 export function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClientRect().width;if(!B)return;
@@ -26,7 +26,7 @@ export function cornerClipMobile(el,id){const b=$('board'),B=el.getBoundingClien
  el.style.clipPath=`path('M${f(X(0))} ${f(Y(0))}L${f(X(B))} ${f(Y(0))}L${f(X(B))} ${f(Y(B-rho))}A${f(rho)} ${f(rho)} 0 0 ${sw} ${f(X(B-rho))} ${f(Y(B))}L${f(X(0))} ${f(Y(B))}Z')`;
  el.style.setProperty('--tx',f(X(B*.5))+'px');el.style.setProperty('--ty',f(Y(B*.58))+'px')}
 import {fitWords} from './fitwords.js';
-export function cornerClip(){fitWords();if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=2,e=1,out=roundPath(CPTS[id].map(([x,y])=>[x*w,y*h]),r),inn=roundPath(CPTS[id].map(([x,y])=>[e+x*(w-2*e),e+y*(h-2*e)]),r);el.style.clipPath=`path('${out}')`;el.style.setProperty('--cring',`path(evenodd,'${out}${inn}')`)}}
+export function cornerClip(){fitWords();if(S&&FX.S===S&&$('fxl')){bldDraw();if(!Object.keys(FX.run).length)fxTokens()}for(const id of [0,12,24,36]){const el=$('c'+id);if(!el)continue;if(MQ.matches){cornerClipMobile(el,id);continue}const w=el.clientWidth,h=el.clientHeight;if(!w)continue;const r=2,e=1,out=roundPath(cornerPts(id,+document.body.dataset.league).map(([x,y])=>[x*w,y*h]),r),inn=roundPath(cornerPts(id,+document.body.dataset.league).map(([x,y])=>[e+x*(w-2*e),e+y*(h-2*e)]),r);el.style.clipPath=`path('${out}')`;el.style.setProperty('--cring',`path(evenodd,'${out}${inn}')`)}}
 import {frameFit} from './boardframe.js';
 export const cornerRO=new ResizeObserver(()=>{cornerClip()});
 export function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.length===2)n=[n[0],n[1],n[0]+1,n[1]+1];const T=j=>j<=2?j:j<=13?j+1:j===14?16:17;
