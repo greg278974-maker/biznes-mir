@@ -1211,3 +1211,18 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
 .mdl.new .md{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(226,194,122,.85)!important}
 /* Этап 9ф: названия медалей в окне наград целиком (до 2 строк), значок шире под текст */
 .rew .rmd .mdl{width:72px}.rew .rmd .mdl small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12;font-size:9.5px;max-width:100%;overflow-wrap:anywhere}
+/* Этап 9х: главный экран по линейке (компьютер и планшет). Три блока на одной высоте строки (общие верх и низ), содержимое по центру блока;
+   заголовок на 7% высоты окна от верха, блоки через 28 px, нижние кнопки через 24 px; высота блоков зависит от окна, а не от содержимого. */
+@media(min-width:769px){
+ #setup .sdlg.home{justify-content:flex-start;gap:0;padding-top:7vh;padding-bottom:2vh}
+ .home>h2{margin:0}
+ .home .hgrid{flex:0 1 auto;height:min(64vh,720px);min-height:0;margin:28px 0 0;align-items:stretch;align-content:stretch;grid-template-rows:minmax(0,1fr)}
+ .home .hgrid>.hprof,.home .hgrid>.hmid,.home .hgrid>.htbl{align-self:stretch;min-height:0;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+ .home .hgrid>.hmid{padding:clamp(12px,2.2vh,24px) clamp(6px,.8vw,14px);border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.03)}
+ .home .shead{margin-top:24px}
+ .home>p{margin:14px 0 0!important}
+ /* «Ещё» раскрывается в потоке: содержимое блока остаётся по центру и ничего не перекрывает */
+ .home .hmore[open]{position:static;left:auto;right:auto;margin-top:8px;box-shadow:none}
+}
+/* Этап 9х: подпись изменения денег рядом с суммой, а не поверх неё (прижата справа, сразу под суммой) */
+.fxm{font-size:12.5px;padding:0 6px}

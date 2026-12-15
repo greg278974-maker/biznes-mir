@@ -111,9 +111,9 @@ export function fxRow(q){const k=S.ps.indexOf(q);for(const s of['#psum .pc','#pl
 const fxSum=q=>{const k=S.ps.indexOf(q);for(const[s,sel]of[['#psum .pc',':scope>b'],['#players .pl',':scope>span.num']]){const e=document.querySelectorAll(s)[k];if(!e||!e.getClientRects().length)continue;const n=e.querySelector(sel);if(n&&n.getClientRects().length)return n.getBoundingClientRect()}return null};
 export const FXM_MS=1200;
 export function fxMoney(q,d){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxm'+(d<0?' neg':'');e.textContent=(d>0?'+':'−')+fmt(Math.abs(d));e.setAttribute('aria-hidden','true');document.body.appendChild(e);
- const w=e.offsetWidth,h=e.offsetHeight,s=fxSum(q),x=s?Math.max(4,Math.min(innerWidth-w-4,s.right-w)):Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=s?Math.max(r.top,s.top-h*.35):Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
- e.style.transform=at(4);
- if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(3),offset:.15},{opacity:1,transform:at(6),offset:.7},{opacity:0,transform:at(8)}],{duration:FXM_MS,fill:'forwards',easing:'ease-out'});
+ const w=e.offsetWidth,h=e.offsetHeight,s=fxSum(q),x=s?Math.max(4,Math.min(innerWidth-w-4,s.right-w)):Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=s?s.bottom+1:Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
+ e.style.transform=at(0);
+ if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(-2),offset:.15},{opacity:1,transform:at(-4),offset:.7},{opacity:0,transform:at(-6)}],{duration:FXM_MS,fill:'forwards',easing:'ease-out'});
  setTimeout(()=>e.remove(),FXM_MS)}
 export function fxBust(q){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxout';e.textContent=q.name+': выбывает';e.style.cssText='width:'+r.width+'px;height:'+r.height+'px';document.body.appendChild(e);
  const at=dx=>'translate('+(r.left+dx)+'px,'+r.top+'px)';e.style.transform=at(0);
