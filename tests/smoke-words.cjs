@@ -15,10 +15,12 @@ for(const [w,h] of [[1920,1080],[1600,900],[1300,950]]){const p=await b.newPage(
    const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2;
    if(lw>c.clientWidth+.5&&!(nm.classList.contains('brk')&&parseFloat(cs.fontSize)<=7.6))res.bad.push(i+' '+nm.textContent+' слово '+lw.toFixed(1)+' > клетка '+c.clientWidth);
    if(!nm.classList.contains('brk')&&nm.getBoundingClientRect().height>words.length*lh*1.15+1)res.bad.push(i+' '+nm.textContent+' рвётся: высота '+nm.getBoundingClientRect().height.toFixed(1)+' строк '+words.length);
-   if(nm.classList.contains('brk'))res.brk.push(nm.textContent);const rn=c.querySelector('small.pz.rnt');if(rn){res.minRent=Math.min(res.minRent,parseFloat(getComputedStyle(rn).fontSize));if(rn.scrollWidth>c.clientWidth+.5||rn.getBoundingClientRect().height>parseFloat(getComputedStyle(rn).fontSize)*2.3)res.bad.push(i+' аренда не в одну строку')}
+   if(nm.classList.contains('brk')){res.brk.push(nm.textContent);if(!c.classList.contains('spc'))(res.brkN=res.brkN||[]).push(nm.textContent)}const rn=c.querySelector('small.pz.rnt');if(rn){res.minRent=Math.min(res.minRent,parseFloat(getComputedStyle(rn).fontSize));if(rn.scrollWidth>c.clientWidth+.5||rn.getBoundingClientRect().height>parseFloat(getComputedStyle(rn).fontSize)*2.3)res.bad.push(i+' аренда не в одну строку')}
    const pz=c.querySelector('small.pz:not(.rnt)');if(pz)res.pr.push(Math.round(parseFloat(getComputedStyle(pz).fontSize)))}
   return res});
  ok(r.n>=20,w+'x'+h+' проверено клеток верхнего и нижнего рядов: '+r.n);
+ ok(!(r.brkN||[]).length,w+'x'+h+' 9о: у обычных клеток слова не рвутся по буквам (короткие названия) '+(r.brkN||[]).join(', '));
+ ok(Math.min(...r.fs.t,...r.fs.b)>=10,w+'x'+h+' 9о: общий шрифт названий ряда не меньше 10 px ('+Math.min(...r.fs.t,...r.fs.b)+')');
  ok(!r.bad.length,w+'x'+h+' слова не рвутся '+r.bad.slice(0,4).join('; '));
  if(r.brk.length)console.log('  (не помещаются даже при 7.5 px, перенос по буквам: '+r.brk.join(', ')+')');ok(r.min>=7.5,w+'x'+h+' шрифт названия не меньше 7.5 (мин. '+r.min+', подпись аренды мин. '+r.minRent+', цена '+Math.min(...r.pr)+'..'+Math.max(...r.pr)+' px)');
  const sp_=a=>Math.max(...a)-Math.min(...a);ok(sp_(r.fs.t)<=.1&&sp_(r.fs.b)<=.1&&Math.abs(r.fs.t[0]-r.fs.b[0])<=.1,w+'x'+h+' один шрифт названий в верхнем ('+r.fs.t[0]+') и нижнем ('+r.fs.b[0]+') рядах, обычных клеток '+(r.fs.t.length+r.fs.b.length));ok(!errs.length,w+'x'+h+' ошибок консоли нет '+errs.slice(0,2));
