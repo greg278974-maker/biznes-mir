@@ -1,5 +1,5 @@
 /* Зал славы (bm-fame): накопленные очки людей на этом устройстве. Правило начисления итогов вынесено из over(). */
-import {jsonGet,jsonSet,rawGet,rawSet} from './storage.js';
+import {jsonGet,jsonSet,rawGet,rawSet,rawDel} from './storage.js';
 import {worth} from '../rules/math.js';
 export const fameLoad=()=>jsonGet('bm-fame',{});
 export const fameSave=f=>{jsonSet('bm-fame',f)};
@@ -19,3 +19,9 @@ export function fameRecord(r,seats,me){const f=fameLoad(),rows=[];if(!fameCounte
 /* гость по сети записывает себе только свою строку, один раз на партию (метка в sessionStorage) */
 export function fameGuest(q,row,won,mark){if(rawGet('bm-famed','session')===mark)return false;rawSet('bm-famed',mark,'session');
   const f=fameLoad(),key=fkey(q.name),x=f[key]||{name:q.name,total:0,wins:0,games:0};x.total+=row.add;x.games++;if(won)x.wins++;f[key]=x;fameSave(f);return true}
+/* Сброс результата игрока (9р-2): стирает запись зала славы по имени (всего, партии, победы и всё, что в ней лежит; медали считаются из неё) и жетоны этого устройства.
+   Не трогает имя, настройки, аватар, фишку, косметику, записи других имён и сохранённую партию. Возвращает true, если запись была.
+   TODO 9р: когда появятся суточный счётчик жетонов и другие ключи жетонов, добавить их в TOKEN_KEYS. */
+export const TOKEN_KEYS=['bm-tokens'];
+export function resetFame(name){const f=fameLoad(),k=fkey(String(name||'')),had=Object.prototype.hasOwnProperty.call(f,k);
+  if(had){delete f[k];fameSave(f)}for(const key of TOKEN_KEYS)rawDel(key);return had}

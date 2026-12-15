@@ -17,7 +17,7 @@ export const autoCan=()=>!!S&&!S.over&&autoOn()&&S.phase==='end'&&!S.again&&!S.t
 /* есть ли чем заняться: построить, выкупить, сыграть приём, предложить сделку */
 export const autoMoves=p=>OWN.some(i=>canBuild(p,i)||S.own[i]&&S.own[i].o===p.id&&S.own[i].m&&p.cash>=umVal(i))||p.cards.length>0||tradesLeft()>0&&alive().some(q=>q!==p);
 /* открытое окно или курсор (палец) над «Компаниями», «Приёмами», «Игроками» ставят отсчёт на паузу */
-export const autoHold=()=>AUTO.mouse||AUTO.touch||['modal','peek','askov','pickov','optov'].some(id=>$(id)&&!$(id).hidden);
+export const autoHold=()=>AUTO.mouse||AUTO.touch||['modal','peek','askov','pickov','optov','rstov'].some(id=>$(id)&&!$(id).hidden);
 export function autoSync(){if(!autoCan()){AUTO.key='';return}
  const p=cur(),key=turnKey(),sig=JSON.stringify([p.cash,p.cards,S.trades,Object.entries(S.own).filter(([,o])=>o.o===p.id)]),total=autoMoves(p)?AUTO_WAIT:AUTO_IDLE;
  /* новый ход или любое действие: отсчёт заново */
