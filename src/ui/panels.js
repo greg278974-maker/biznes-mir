@@ -6,6 +6,8 @@ import {richest} from '../rules/land.js';
 import {TITLES} from '../data/game.js';
 import {NEWS_ROTATE_MS} from '../data/news.js';
 import {fameOf} from '../state/fame.js';
+import {tokLoad} from '../state/tokens.js';
+import {medalRows} from './medals.js';
 import {$,esc} from './dom.js';
 import {MQ,viewer} from './common.js';
 import {COS,avatarNo,drawSlots,pickFace,pickToken,tokenOf,cosSave} from './cosmetics.js';
@@ -44,7 +46,7 @@ export function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fame
   $('mrnd').textContent=matchMedia('(orientation:portrait) and (max-height:700px)').matches?(S.over?'Конец партии':'Круг '+S.round+(S.limit?'/'+S.limit:''))+' · в партии '+hooks.cmoney(worth(q))+' · всего '+hooks.cmoney(f.total):$('rnd').textContent+' · в партии '+hooks.cmoney(worth(q))}}
 /* окно профиля: информационное, поверх окна с ожидаемым ответом оно открывается отдельным слоем */
 export function profile(){if(!S)return;const q=viewer();if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),over_=!!waiting()||S.over,box=over_?$('peek'):$('mbody');
- const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p></div></div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
+ const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p><p class="tok"><i class="coin"></i><b class="num">'+tokLoad().n+'</b> жетонов</p></div></div><div class="pcd">'+medalRows(f,MQ.matches||innerHeight<760?6:0)+'</div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
  if(over_){box.innerHTML='<div class="dlg" role="dialog">'+h+'</div>';box.hidden=false;$('peekX').onclick=peekClose}else{$('modal').dataset.kind='';box.innerHTML=h;$('modal').hidden=false;$('mclose').onclick=modalClose}
  $('profTk').onclick=()=>!MQ.matches?pickFace(avatarNo(q),S.ps.filter(x=>x!==q).map(avatarNo),n=>{COS.faces[NET.on?0:q.id%4]=n;cosSave();drawSlots();over_?peekClose():modalClose();
   if(NET.on&&!NET.host)return hooks.netSend({t:'face',avatar:n});q.avatar=n;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.avatar=n}hooks.render()}):pickToken(tokenOf(q),S.ps.filter(x=>x!==q).map(tokenOf),skin=>{COS.slots[NET.on?0:q.id%4]=skin;cosSave();drawSlots();over_?peekClose():modalClose();

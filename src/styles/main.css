@@ -1195,3 +1195,17 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
  .home .shead{margin-top:0}
  .home>p{margin:0!important}
 }
+/* Этап 9р: жетоны (монета рисуется CSS), подвиговые медали, блок наград в итоге партии */
+.coin{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:radial-gradient(circle at 35% 30%,#f6dc8b,#c9a45c 62%,#8a6a2a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.32),0 1px 2px rgba(0,0,0,.4)}
+.tok{display:flex;align-items:center;justify-content:center;margin:2px 0 0;font-size:12.5px;color:var(--soft)}.tok b{color:var(--gold);margin-right:4px}
+.prof .tok{justify-content:flex-start}
+.pcm.pcf{margin-top:2px}
+.pcm .mdl.more .md{background:rgba(var(--tint),.12);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.mdl.new .md{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(226,194,122,.7)}.mdl.new small{color:var(--gold);font-weight:800}
+.rew{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(var(--tint),.04)}
+.rew>b{font-size:13px}.rew .rtk{margin-left:auto;font-size:14px;color:var(--ink)}.rew .rtk b{color:var(--gold)}.rew .rtk small{color:var(--soft);font-size:11px}
+.rew .rmd{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:flex-start}.rew .rmd .mdl{width:56px}
+.prof+.pcd{margin-top:8px}
+.pcm.pcf{grid-template-columns:repeat(8,minmax(0,1fr))}.pcm.pcf.l{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mdl.new::after{content:'новая';font-size:8.5px;line-height:1;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.mdl.new .md{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(226,194,122,.85)!important}

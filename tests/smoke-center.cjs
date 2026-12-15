@@ -11,7 +11,7 @@ const R=`const R=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects(
 for(const [w,h] of [[1300,950],[1600,900],[1920,1080]]){const p=await start(w,h);
  for(const who of ['human','bot']){
   await p.evaluate(who=>{__t('S.phase="roll";S.turn='+(who==='human'?0:1)+';S.msg="Налог на роскошь: очень длинная подпись события, которая точно не поместится в две строки центра поля и должна обрезаться многоточием, а полный текст виден в журнале";render()')},who);await p.waitForTimeout(300);
-  const r=await p.evaluate(`(()=>{${R}
+  const r=await p.evaluate(`(()=>{document.getElementById('msg').textContent='Налог на роскошь: очень длинная подпись события, которая точно не поместится в две строки центра поля и должна обрезаться многоточием, а полный текст виден в журнале';${R}
    const names=['#rnd','.cinfo','#dice','#msg','#turnT','#acts','#hint'],rects=names.map(n=>[n,R(n)]).filter(x=>x[1]),pairs=[];
    for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)if(hit(rects[i][1],rects[j][1]))pairs.push(rects[i][0]+' x '+rects[j][0]);
    const btns=[...document.querySelectorAll('#acts button')].map(e=>e.getBoundingClientRect());const bhit=btns.some(q=>['#dice','#msg','.cinfo','#turnT'].some(n=>hit({l:q.left,t:q.top,r:q.right,b:q.bottom},R(n))));

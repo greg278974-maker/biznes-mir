@@ -24,7 +24,7 @@ for(const [w,h,tag] of [[1300,950,'1300'],[360,640,'360']]){const p=await b.newP
  // человек
  await p.click(sel(2));await p.waitForTimeout(300);t=await modalTxt();
  ok(/Гость/.test(t)&&/Лига/.test(t)&&/Партий: 12, побед: 3/.test(t),w+' карточка человека: имя, лига, партии и победы');
- ok(await p.evaluate(()=>document.querySelectorAll('#modal .mdl').length===12&&document.querySelectorAll('#modal .mdl.got').length===6),w+' медали: 12 значков, получено 6 (партии 1 и 10, победа 1, лиги 1-3): '+await p.evaluate(()=>document.querySelectorAll('#modal .mdl.got').length));
+ ok(await p.evaluate(()=>document.querySelectorAll('#modal .pcm:not(.pcf) .mdl').length===12&&document.querySelectorAll('#modal .pcm:not(.pcf) .mdl.got').length===6),w+' медали: 12 значков, получено 6 (партии 1 и 10, победа 1, лиги 1-3): '+await p.evaluate(()=>document.querySelectorAll('#modal .pcm:not(.pcf) .mdl.got').length));
  ok(await p.evaluate(()=>[...document.querySelectorAll('#modal .mdl:not(.got)')].every(e=>e.title.length>3)),w+' у закрытых медалей есть подсказка');
  ok(await p.evaluate(()=>{const d=document.querySelector('#modal .pcd').closest('.dlg')||document.getElementById('mbody');return d.scrollHeight<=d.clientHeight+1}),w+' окно человека без прокрутки ('+await p.evaluate(()=>{const d=document.querySelector('#modal .pcd').closest('.dlg');return d.scrollHeight+'/'+d.clientHeight})+')');
  ok(await p.evaluate(()=>!!document.getElementById('pcTr')&&document.querySelectorAll('#modal .gold').length===1),w+' кнопка Предложить сделку есть, главная одна');
