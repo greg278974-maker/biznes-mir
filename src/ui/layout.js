@@ -36,7 +36,7 @@ export function placeMobile(fresh){const b=$('board');
 if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e.remove()});
  let ml=$('mlog');if(!ml){ml=document.createElement('div');ml.id='mlog';b.after(ml);const ps=document.createElement('div');ps.id='psum';ml.after(ps);const cc=document.createElement('div');cc.id='ccard';b.after(cc);cc.onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;const p=cur();if(b.dataset.act==='back'){UI.mobSel=null;hooks.render()}else if(b.dataset.act==='trade'){tradeUI(p,S.ps[+b.dataset.pl])}}}
  const t=document.querySelector('.turn'),l=$('log'),mid=b.querySelector('.mid');if(!t||!l||!mid)return;
- {const sb=$('sndBtn');(MQ.matches?ml:$('sndSlot')).appendChild(sb);hooks.sndLabel()}
+ {const sb=$('sndBtn'),pb=$('paceBtn'),dst=MQ.matches?ml:$('sndSlot');dst.appendChild(sb);if(pb)dst.appendChild(pb);hooks.sndLabel()}
  l.onclick=e=>{if(MQ.matches||e.target.closest('.logh'))hooks.logWindow(0)};
  if(MQ.matches){t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
  tapePlace();hooks.mePlace()}

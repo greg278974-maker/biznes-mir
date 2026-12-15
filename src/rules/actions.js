@@ -8,7 +8,7 @@ import {cells} from '../data/cells.js';
 import {CARDS} from '../data/events.js';
 import {money,fmt,value,liquid,mgVal,umVal,groupOwned,worth} from './math.js';
 export function anLog(t){const a=AN();if(!a)return;a.L.push(S.round+'|'+t);if(a.L.length>4000)a.L.splice(0,a.L.length-4000)}
-export function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t}
+export function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t;hooks.logged(t)}
 export function gain(p,a){p.cash+=a}
 export function mvAdd(p,from,to,k){if(from===to)return;S.mvN=(S.mvN||0)+1;S.mv=[...(S.mv||[]),{n:S.mvN,id:p.id,from,to,k}].slice(-8)}
 export function goBust(p,to,why){if(to)to.cash+=Math.max(0,p.cash);p.cash=0;p.out=true;{const a=AN();if(a)a.st[p.id].outR=S.round}hooks.sfx('bust');p.sh={};for(const[i,o]of Object.entries(S.own))if(o.o===p.id)delete S.own[i];log(p.name+(why||' обанкротился и выбывает'))}

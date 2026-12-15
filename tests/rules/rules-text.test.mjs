@@ -40,7 +40,7 @@ t('Проверка 10%, Донос 15% (не меньше $20 000), Мальд�
  assert.match(read('src/rules/land.js'),/12 случайных клеток/);has('10% наличных','15% наличных','12 клеток')});
 t('приёмы: три вида, цена 10% наличных не меньше $20 000',()=>{fact('card_cost','10%','20');assert.equal(R.cardCost({cash:1000}),100);assert.equal(R.cardCost({cash:50}),20);assert.deepEqual(Object.values(CARDS).map(c=>c[0]),['Двойная аренда','Заморозка','Юрист']);has('«Двойная аренда»','«Заморозка»','«Юрист»','10% наличных','$20 000')});
 t('события рынка: каждые 6 кругов; режимы 8, 12, 18',()=>{fact('rotate_every','6');assert.equal(ROTATE_EVERY,6);has('каждые 6 кругов');
- const html=read('index.html');for(const v of ['8','12','18','0'])assert.match(html,new RegExp('<option value="'+v+'"'));fact('rounds_modes','8','12','18');has('Быстрая 8 кругов','Короткая 12','Обычная 18')});
+ const html=read('index.html');for(const v of ['8','12','18','0'])assert.match(html,new RegExp('<option value="'+v+'"'));fact('rounds_modes','8','12','18');has('Быстрая 8 кругов','Обычная 12','Долгая 18')});
 t('победа и банкротство описаны',()=>{fact('win_rounds','капитал');fact('win_bankrupt','последний');fact('bankrupt','кредитор');has('побеждает тот, у кого капитал больше','последний, кто остался','вы банкрот')});
 t('длина текстов: раздел до 350 знаков, подсказка до 110, справка платформы до 1000, без эмодзи',()=>{
  assert.equal(RULES.length,7);for(const r of RULES){assert.ok((r.b+' '+r.t).length<=350,r.h+': '+(r.b+' '+r.t).length);assert.ok(r.b&&r.t&&r.s)}

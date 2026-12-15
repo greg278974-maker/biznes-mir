@@ -6,11 +6,12 @@ import {auStep,auNextStep,auRaise,auPass} from '../rules/auction.js';
 import {cells} from '../data/cells.js';
 import {G} from '../data/board.js';
 import {$,esc} from './dom.js';
+import {paceWait} from './pace.js';
 /* auction */
 /* следующий участник: правило в rules/auction.js, здесь окно и таймеры ставок бота */
 export function auNext(){const w=auNextStep();if(!w)return;const{A,id,q,nb}=w;auDraw();
- if(q.cash<nb){const A0=A;return setTimeout(()=>{if(S&&S.au===A0&&A0.cur===id)auPass(id)},350)}
- if(q.bot){const fast=!S.ps.some(x=>!x.bot&&!x.out);setTimeout(()=>{if(!S||S.au!==A)return;(nb<=A.max[id])?auRaise(id,nb):auPass(id)},fast?120:(A.lead===null?700:520+Math.random()*350))}}
+ if(q.cash<nb){const A0=A;return paceWait(()=>{if(S&&S.au===A0&&A0.cur===id)auPass(id)},350)}
+ if(q.bot){const fast=!S.ps.some(x=>!x.bot&&!x.out);paceWait(()=>{if(!S||S.au!==A)return;(nb<=A.max[id])?auRaise(id,nb):auPass(id)},fast?120:(A.lead===null?700:520+Math.random()*350))}}
 export function auDraw(){const A=S.au;if(!A)return;const humans=S.ps.filter(q=>!q.bot&&!q.out);if(!humans.length){$('modal').hidden=true;return}
  const c=cells[A.i],q=S.ps[A.cur],nb=A.bid+auStep(),me=!q.bot&&q.cash>=nb&&(!NET.on||q.id===NET.me);
  const ps=S.ps.filter(x=>!x.out).map(x=>`<span class="${A.lead===x.id?'lead':''}${A.act.includes(x.id)?'':' out'}" style="${A.cur===x.id?'outline:2px solid '+x.col:''}">${esc(x.name)}</span>`).join('');

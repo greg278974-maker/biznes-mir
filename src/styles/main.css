@@ -1252,3 +1252,18 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
 .rlagain{width:100%;margin-top:10px}
 .tipx{position:fixed;z-index:40;max-width:calc(100vw - 16px);padding:8px 10px;border-radius:10px;background:var(--dlg,#13241f);color:var(--ink,#fff);border:1px solid var(--gold,#e8b923);box-shadow:0 8px 22px rgba(0,0,0,.45);font-size:13px;line-height:1.35;pointer-events:none}
 .tipx[hidden]{display:none}
+
+/* 9ц: плашка события бота рядом с картой хода, объявление хода по центру поля, подсветка карточки игрока */
+#plq{position:absolute;transform:translateX(-50%);z-index:12;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:10px;background:rgba(14,24,20,.96);border:1px solid rgba(212,166,58,.4);color:var(--text,#e8efe9);font-size:clamp(11px,1.7cqi,14px);font-weight:600;line-height:1.25;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;animation:plqIn .22s ease-out}
+body.plq-on #msg{visibility:hidden}
+#plq.hit{border-color:var(--gold,#d4a63a);background:rgba(44,34,10,.96);color:#fff1c8}
+#plq[hidden]{display:none}
+@keyframes plqIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+#annc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:13;padding:10px 22px;border-radius:14px;background:rgba(10,18,15,.9);border:2px solid var(--c,#d4a63a);color:#fff;font-size:clamp(16px,3.2cqi,30px);font-weight:800;letter-spacing:.02em;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:anncIn .2s ease-out}
+#annc[hidden]{display:none}
+#annc::before{content:attr(data-pre)}
+@keyframes anncIn{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+body.annc-on .turn b#turnT{visibility:hidden}
+#psum .pc.pc-flash{outline:2px solid var(--gold,#d4a63a);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){#plq,#annc{animation:none}}
+@media (max-width:700px){#plq{position:fixed;left:50%;top:auto;width:auto;max-width:92%;min-height:0;z-index:60}}

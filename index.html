@@ -27,7 +27,7 @@
    <div class="hlg" id="hlg" role="list" aria-label="Лиги"></div>
    <button class="gold" id="go">Играть</button>
    <div class="hsec">
-    <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 12 кругов</small></button>
+    <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 8 кругов</small></button>
     <button class="alt" id="netBtn" hidden>С друзьями</button>
     <button class="alt" id="resume" hidden>Продолжить сохранённую партию</button>
     <button class="alt" id="tblBtn" type="button">Игроки за столом</button>
@@ -35,7 +35,7 @@
    <p class="hint" id="overwrite" hidden>Сохранённая партия будет заменена, если начать новую.</p>
    <details class="hmore" id="hmore"><summary>Ещё</summary>
     <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
-    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="8">Быстрая: 8 кругов, ~12 мин</option><option value="12" selected>Короткая: 12 кругов, ~20 мин</option><option value="18">Обычная: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
+    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="8">Быстрая: 8 кругов, ~12 мин</option><option value="12" selected>Обычная: 12 кругов, ~20 мин</option><option value="18">Долгая: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
     <div class="row"><span></span><span>Справка</span><button class="alt" id="howBtn" type="button">Как играть</button></div>
    </details>
   </div>
@@ -47,7 +47,7 @@
  <p style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>
 <nav class="mnav" id="mnav"><button data-tab="field" class="on">Поле</button><button data-tab="players">Игроки</button><button data-tab="firms">Компании</button></nav>
-<button class="alt snd" id="sndBtn">Звук: вкл</button>
+<button class="alt snd" id="sndBtn">Звук: вкл</button><button class="alt snd" id="paceBtn" type="button" title="Скорость партии: как быстро ходят боты">Темп: обычно</button>
 <div class="ov" id="pickov" hidden></div>
 <div class="ov" id="optov" hidden><div class="dlg" role="dialog" aria-label="Настройки"><h2>Настройки</h2><div class="opts"></div><div class="odata"><h3>Данные</h3><button type="button" class="alt" id="resetBtn">Сбросить мой результат</button></div><button type="button" class="gold" id="optX" style="width:100%;margin-top:12px">Готово</button></div></div>
 <div class="ov" id="modal" hidden><div class="dlg" id="mbody"></div></div>
