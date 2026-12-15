@@ -24,5 +24,17 @@ for(const [w,h] of [[1920,1080],[1600,900],[1300,950]]){const p=await b.newPage(
  ok(!r.bad.length,w+'x'+h+' слова не рвутся '+r.bad.slice(0,4).join('; '));
  if(r.brk.length)console.log('  (не помещаются даже при 7.5 px, перенос по буквам: '+r.brk.join(', ')+')');ok(r.min>=7.5,w+'x'+h+' шрифт названия не меньше 7.5 (мин. '+r.min+', подпись аренды мин. '+r.minRent+', цена '+Math.min(...r.pr)+'..'+Math.max(...r.pr)+' px)');
  const sp_=a=>Math.max(...a)-Math.min(...a);ok(sp_(r.fs.t)<=.1&&sp_(r.fs.b)<=.1&&Math.abs(r.fs.t[0]-r.fs.b[0])<=.1,w+'x'+h+' один шрифт названий в верхнем ('+r.fs.t[0]+') и нижнем ('+r.fs.b[0]+') рядах, обычных клеток '+(r.fs.t.length+r.fs.b.length));ok(!errs.length,w+'x'+h+' ошибок консоли нет '+errs.slice(0,2));
+ /* 9о-2: левый и правый столбцы и клетки событий */
+ const r2=await p.evaluate(()=>{const o={col:[],ev:[],brk:[],short:[]};const cv=document.createElement('canvas').getContext('2d');
+  for(let i=1;i<48;i++){if(i%12===0)continue;const c=document.getElementById('c'+i),nm=c&&c.querySelector('b');if(!nm)continue;const cs=getComputedStyle(nm),side=['t','b','l','r'].find(s=>c.classList.contains('side-'+s));
+   const words=nm.textContent.replace(/­/g,'').split(/s+/).filter(Boolean),ls=parseFloat(cs.letterSpacing)||0;cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+   const lw=Math.max(...words.map(x=>cv.measureText(x).width+ls*x.length)),aw=(side==='l'||side==='r')?nm.clientWidth:c.clientWidth-(c.classList.contains('spc')?4:6);
+   if(lw>aw+.6)o.col.push(i+' '+nm.textContent+' '+side+' слово '+lw.toFixed(1)+' > '+aw);
+   if(c.classList.contains('spc')||/^(Случай|Новости|Налог|Роскошь|Вести|Люкс)$/.test(nm.textContent))o.ev.push([nm.textContent,parseFloat(cs.fontSize)]);
+   if(nm.dataset.s&&nm.textContent===nm.dataset.s)o.short.push(nm.dataset.f+'>'+nm.dataset.s)}
+  return o});
+ ok(!r2.col.length,w+'x'+h+' 9о-2: ни одно слово не рвётся ни в одном ряду и столбце '+r2.col.slice(0,5).join('; '));
+ ok(r2.ev.length>0&&r2.ev.every(e=>e[1]>=9),w+'x'+h+' 9о-2: шрифт клеток событий не меньше 9 px ('+r2.ev.map(e=>e[0]+' '+e[1]).filter((x,k,a)=>a.indexOf(x)===k).join(', ')+')');
+ console.log('  коротких названий на поле: '+r2.short.length+' '+r2.short.slice(0,40).join(' '));
  await p.screenshot({path:OUT+'/'+w+'x'+h+'-liga3.png'});await p.close()}
 await b.close();srv.close();console.log(bad?'SMOKE-WORDS: замечаний '+bad:'smoke-words пройден');process.exit(bad?1:0)})();
