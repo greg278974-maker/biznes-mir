@@ -2,7 +2,7 @@
 import {S,NET,UI} from '../state/store.js';
 import {fitWords} from './fitwords.js';
 import {hooks} from '../rules/hooks.js';
-import {cur,alive,fmt,value,mgVal,umVal,worth} from '../rules/math.js';
+import {cur,alive,fmt,value,mgVal,umVal,worth,groupOwned} from '../rules/math.js';
 import {canBuild,cardCost} from '../rules/actions.js';
 import {teleTargets} from '../rules/land.js';
 import {CARDS} from '../data/events.js';
@@ -38,21 +38,21 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
   if(o)h+=`<i class="od" style="background:${S.ps[o.o].col}"></i>`;
   {const el=$('c'+c.i);if(el._h!==h){el._h=h;el.innerHTML=h}el.style.setProperty('--z',rowOf(c.i));el.style.setProperty('--up',lift(c.i));el.classList.toggle('owned',!!o);if(o){el.style.setProperty('--edge',shade(S.ps[o.o].col,-.2));el.style.setProperty('--oc',S.ps[o.o].col)}else{el.style.removeProperty('--edge');el.style.removeProperty('--oc')}}$('c'+c.i).classList.toggle('mg',!!(o&&o.m));$('c'+c.i).classList.toggle('tgt',S.phase==='tele'&&me&&teleTargets(p).includes(c.i));$('c'+c.i).title=CORNER[c.t]?CORNER[c.t].n+'. '+CORNER[c.t].r:c.n.replace('­','')+(c.g?'. Цена '+fmt(value(c.i))+', аренда '+(o&&o.m?'не берётся (залог)':fmt(hooks.rentFree(c.i,p))+(c.t==='ut'?' при сумме кубиков 7':'')):'')+(c.rv?' — в жизни '+c.rv:'')}
  if(!UI.rolling)S.dice.forEach((v,k)=>setDie(k,v));
- $('rnd').textContent=hooks.roundText()+hooks.netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),dk=DESK.matches;$('msg').textContent=!quiet(S.msg)?S.msg:dk?S.log.find(t=>!quiet(t))||'':'';if(dk)centreInfo()}{const lg=$('log'),h='<button type="button" class="logh">Журнал: все записи</button>'+S.log.slice(0,4).map(t=>`<div title="${esc(t)}">${esc(t)}</div>`).join('');if(lg._h!==h){lg.innerHTML=h;lg._h=h}}
+ $('rnd').textContent=hooks.roundText()+hooks.netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),dk=DESK.matches;$('msg').textContent=!quiet(S.msg)?S.msg:dk?S.log.find(t=>!quiet(t))||'':'';if(dk)centreInfo()}{const lg=$('log'),h='<button type="button" class="logh">Журнал: все записи</button>'+S.log.slice(0,!MQ.matches&&innerWidth>1250?14:4).map(t=>`<div title="${esc(t)}">${esc(t)}</div>`).join('');if(lg._h!==h){lg.innerHTML=h;lg._h=h}}
  fitWords();clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
  {const el=$('players'),h=S.ps.map(q=>`<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${ava(q,titleNo(q),40)}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${q.bot&&!/^Бот /.test(q.name)?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':TITLES[titleNo(q)][1]+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
- $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
+ $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(p.bot&&!waiting()?'…':'')+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
  const w=waiting();
  if(w&&w[0])a='<button class="gold" data-a="auback">'+w[0]+'</button>';
- else if(p.bot)a='<span class="hint wait">Ходит '+esc(p.name)+'…</span>';
- else if(S.phase==='tele'){a='<button class="gold" data-a="telewin">Выбрать клетку</button><button class="alt" data-a="stay">Остаться на месте</button>';hint.push('Можно нажать и на подсвеченную клетку на поле.')}
+ else if(p.bot)a='';/* 9у: подпись хода одна - «Ходит: Имя…» в #turnT */
+ else if(S.phase==='tele'){a='<button class="gold" data-a="telewin">Выбрать клетку</button><button class="alt" data-a="stay">Остаться на месте</button>'}
  else if(S.phase==='audit'){a='<span class="hint" style="font-weight:800;width:100%">На кого сообщить? Он заплатит штраф 15% наличных.</span>'+alive().filter(q=>q!==p).map(q=>`<button data-aud="${q.id}" style="background:${q.col}">${esc(q.name)} · ${fmt(q.cash)}</button>`).join('')}
  else if(S.phase==='offer'){a='<span class="hint wait">Ждём ответа владельца компании.</span>'}else if(S.phase==='auction'){a='<span class="hint wait">Идёт аукцион.</span>'}
- else if(S.phase==='buy'){const i=S.offer,cost=value(i),lack=cost-p.cash;a=`<button class="gold" data-a="buy" ${lack>0?'disabled':''}>Купить ${esc(cells[i].n.replace('­',''))} за ${fmt(cost)}</button><button class="alt" data-a="skip">Не покупать ${esc(cells[i].n.replace(/­/g,'').split(' (')[0])} (аукцион)</button>`;if(lack>0)hint.push('Не хватает '+fmt(lack)+'. Заложите компании или закройте филиалы в панели «Компании» слева, и кнопка «Купить» станет доступна.');hint.push('Соберите всю отрасль одного цвета: аренда удвоится, и можно будет строить филиалы.')}
+ else if(S.phase==='buy'){const i=S.offer,cost=value(i),lack=cost-p.cash;a=`<button class="gold" data-a="buy" ${lack>0?'disabled':''}>Купить ${esc(cells[i].n.replace('­',''))} за ${fmt(cost)}</button><button class="alt" data-a="skip">Не покупать ${esc(cells[i].n.replace(/­/g,'').split(' (')[0])} (аукцион)</button>`;if(lack>0)hint.push('Не хватает '+fmt(lack)+'. Заложите компании или закройте филиалы в панели «Компании» слева, и кнопка «Купить» станет доступна.')}
  else if(S.phase==='roll'){a='<button class="gold" data-a="roll">Бросить 2 кубика</button>'+(p.jail?'':'<button class="alt" data-a="roll1">Бросить 1 кубик</button>');hint.push('Один кубик: ходите на 1–6 клеток, чтобы точнее попасть в нужную компанию или обойти дорогую чужую. Два кубика: 2–12 клеток.');if(p.jail){a+=`<button class="alt" data-a="bail">Заплатить ${fmt(50)}</button>`;if(p.free)a+='<button class="alt" data-a="card">Карточка выхода</button>'}}
- else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`;hint.push('Владельцу придёт предложение продать компанию за полторы цены. Он может согласиться или отказаться.')}
- else{a='<button class="gold" data-a="end">Завершить ход</button>';hint.push('Если у вас вся отрасль одного цвета, стройте филиалы в блоке «Компании игрока». Потом завершите ход.')}
+ else if(S.phase==='take'){const i=S.offer,ow=S.ps[S.own[i].o];a=`<button class="gold" data-a="take">Предложить выкуп: ${esc(cells[i].n.replace('\u00ad',''))} у ${esc(ow.name)} за ${fmt(S.tk)}</button><button class="alt" data-a="notake">Не надо</button>`}
+ else{a='<button class="gold" data-a="end">Завершить ход</button>';/* 9у: подсказка про филиалы только если есть полная отрасль */if(Object.keys(G).some(g=>/^gd/.test(g)&&groupOwned(p,g)))hint.push('У вас вся отрасль одного цвета: стройте филиалы в блоке «Компании игрока». Потом завершите ход.')}
  $('acts').innerHTML=a;$('hint').textContent=hint.join(' ');
  if(S.phase==='buy'&&!p.bot&&value(S.offer)>p.cash&&DESK.matches){const t='Не хватает '+fmt(value(S.offer)-p.cash)+'. Заложите компании слева, и «Купить» заработает.';$('hint').textContent=t;if(getComputedStyle($('hint')).display==='none')$('msg').textContent=t}
  hooks.netActs(p);teleSync();rotShow();gameBox();

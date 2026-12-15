@@ -28,6 +28,10 @@ export function centreInfo(){const k=S.limit?(S.round-1+S.turn/S.ps.length)/S.li
 export const ME=document.createElement('button');ME.type='button';ME.id='me';ME.onclick=e=>{e.stopPropagation();profile()};
 /* где стоит: телефон — в полосе с кубиками и видом, широкий экран — верх правой колонки, средний — над игроками */
 export function mePlace(){const b=$('board'),mid=b.querySelector('.mid');if(!mid)return;
+ /* 9у: на широком экране (больше 1250 px) журнал живёт в левой панели под «Компаниями», на узком остаётся в центре поля (на телефоне его ставит placeMobile) */
+ {const lg=$('log'),side=document.querySelector('.pl-left');let lb=$('logbox');
+  if(lg&&side){if(!MQ.matches&&innerWidth>1250){if(!lb){lb=document.createElement('div');lb.className='box';lb.id='logbox';lb.setAttribute('data-hold','');lb.innerHTML='<h2>Журнал</h2>'}if(lb.parentNode!==side)side.appendChild(lb);if(lg.parentNode!==lb)lb.appendChild(lg)}
+   else if(lb){if(lg.parentNode===lb)mid.appendChild(lg);lb.remove()}}}
  {const box=$('players').closest('.box'),side=document.querySelector(!MQ.matches&&innerWidth>1250?'.pl-left':'.pl-right');if(box.parentNode!==side)side.prepend(box)}
  const to=MQ.matches?(tapeOn()?$('mmid'):mid):innerWidth>1250?document.querySelector('.pl-right'):document.querySelector('.wrap');
  if(!to||ME.parentNode===to)return;to===mid||to.id==='mmid'?to.appendChild(ME):to.prepend(ME)}
