@@ -106,8 +106,6 @@ if(/[#?&]dev\b/.test(location.href))setTimeout(devPanel,300);
 /* core */
 /* новая новость: только у ведущего (или в одиночной игре), гости получают готовые вместе с состоянием */
 /* кто что получил от новости: владелец компании (её стоимость) и держатели акций */
-function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.06);
- for(const i of OWN){S.prev[i]=S.price[i];const o=S.own[i];const d=tr[cells[i].g]+(Math.random()-.5)*.1+(o?o.br*.005:0)+(S.ipo[i]-S.price[i])/S.ipo[i]*.03;S.price[i]=Math.max(S.ipo[i]*.25,S.price[i]*(1+d))}}
 /* bots */
 /* render */
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};

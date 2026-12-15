@@ -1,4 +1,4 @@
-// Сетевые сценарии окон: аукцион с гостем, сделки гостя (с ботом и с хостом, принять и отклонить), долг гостя. LocalTransport, три вкладки одного браузера (хост, гость).
+// Сетевые сценарии окон: аукцион с гостем, сделки гостя (с ботом и с хостом, принять и отклонить), долг гостя, акции и продажа компании. LocalTransport, три вкладки одного браузера (хост, гость).
 // После каждого сценария состояние у хоста и гостя должно совпасть.  node net/scenarios.js (из папки tests)
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.join(__dirname,'..','..');const DIST='dist-test';
@@ -51,5 +51,30 @@ const SIG="JSON.stringify([S.ps.map(p=>[p.cash,p.pos,p.out]),S.own,S.phase,S.tur
   if(await modalOn(A,'#auNo')){sawH=true;await A.click('#auNo').catch(()=>{});await A.waitForTimeout(250);continue}
   await A.waitForTimeout(200)}
  ok(steps<200,'аукцион завершился',steps);ok(sawG||sawH,'в аукционе участвовали живые игроки',[sawG,sawH]);await same('аукцион с гостем');
+ /* 5. акции и продажа компании (этап 14н): валидатор can() у ведущего не мягче и не жёстче одиночной игры */
+ const st=p=>T(A,"JSON.stringify([S.ps["+p+"].cash,S.ps["+p+"].sh,S.own[1]?S.own[1].o:null,S.own[39]?S.own[39].o:null])");
+ const send=async(pg,js)=>{await T(pg,js+";0");await pg.waitForTimeout(700)};
+ await calm(1,{1:{o:1,br:0},39:{o:2,br:0}});await T(A,"S.ps[1].sh={};S.ps[1].cash=100000;render();netPublish();0");await A.waitForTimeout(400);
+ const pr=await T(A,'S.price[3]'),s0=await st(1);
+ await send(B,"dispatch({t:'shares',i:3,n:2})");let s1=JSON.parse(await st(1));ok(s1[0]===100000-2*pr&&s1[1][3]===2,'гость купил 2 акции в свой ход',[s1,pr]);await same('покупка акций гостем');
+ await send(B,"dispatch({t:'shares',i:3,n:-1})");s1=JSON.parse(await st(1));ok(s1[1][3]===1&&s1[0]===100000-pr,'гость продал 1 акцию',s1);await same('продажа акций гостем');
+ let before=await st(1);
+ await send(B,"dispatch({t:'shares',i:3,n:1.5})");ok(await st(1)===before,'нецелое число акций отклонено');
+ await send(B,"dispatch({t:'shares',i:3,n:0})");ok(await st(1)===before,'ноль акций отклонён');
+ await send(B,"dispatch({t:'shares',i:5,n:-1})");ok(await st(1)===before,'продажа акций, которых нет, отклонена');
+ await send(B,"dispatch({t:'shares',i:0,n:1})");ok(await st(1)===before,'покупка акции клетки без компании отклонена');
+ await T(A,"S.ps[1].cash=0;render();netPublish();0");await A.waitForTimeout(400);before=await st(1);
+ await send(B,"dispatch({t:'shares',i:3,n:1})");ok(await st(1)===before,'покупка без денег отклонена');
+ await T(A,"S.ps[1].cash=100000;S.phase='tele';render();netPublish();0");await A.waitForTimeout(400);before=await st(1);
+ await send(B,"dispatch({t:'shares',i:3,n:1})");ok(await st(1)===before,'покупка акций вне разрешённой фазы отклонена');
+ await calm(2,{1:{o:1,br:0},39:{o:2,br:0}});await T(A,"S.ps[1].cash=100000;render();netPublish();0");await A.waitForTimeout(400);before=await st(1);
+ await send(B,"dispatch({t:'shares',i:3,n:1})");ok(await st(1)===before,'покупка акций не в свой ход отклонена');
+ await send(B,"dispatch({t:'sellco',i:1})");ok(await st(1)===before,'продажа компании не в свой ход отклонена');
+ await calm(1,{1:{o:1,br:0},39:{o:2,br:0}});
+ await send(B,"dispatch({t:'sellco',i:39})");ok(await T(A,'S.own[39]&&S.own[39].o')===2,'продажа чужой компании отклонена');
+ const c0=await T(A,'S.ps[1].cash');await send(B,"dispatch({t:'sellco',i:1})");ok(!await T(A,'S.own[1]')&&await T(A,'S.ps[1].cash')>c0,'гость продал свою компанию банку',[c0,await T(A,'S.ps[1].cash')]);await same('продажа компании гостем');
+ await calm(0,{1:{o:0,br:0}});await T(A,"S.ps[0].sh={};render();netPublish();0");await A.waitForTimeout(300);
+ await send(A,"dispatch({t:'shares',i:3,n:3})");ok(await T(A,'S.ps[0].sh[3]')===3,'ведущий купил акции в свой ход');await same('покупка акций ведущим');
+ await send(A,"dispatch({t:'sellco',i:1})");ok(!await T(A,'S.own[1]'),'ведущий продал свою компанию');await same('продажа компании ведущим');
  ok(errs.length===0,'консоль без ошибок',errs.slice(0,3));
  await b.close();srv.close();console.log(bad?'NET SCENARIOS НЕ ПРОЙДЕНЫ: '+bad:'net scenarios пройдены');process.exit(bad?1:0)})();

@@ -5,7 +5,7 @@ import {sessionSaved,sessionForget,sessionRemember} from '../net/session.js';
 import {netIsLocal,netTransport,netRandom} from '../net/transport.js';
 import {seatOf,seatLeave,seatJoin,seatValid} from '../net/seats.js';
 import {NETWORK_ENABLED,PLATFORM} from '../data/flags.js';
-import {cells} from '../data/cells.js';
+import {cells,OWN} from '../data/cells.js';
 import {auStep} from '../rules/auction.js';
 import {value,titleIdx,stageOf,alive,cur} from '../rules/math.js';
 import {teleTargets,roll} from '../rules/land.js';
@@ -80,6 +80,8 @@ export function can(a,from){if(!S||S.over||UI.rolling||!a)return false;const q=S
   case'um':return manage&&own(a.i)&&!!S.own[a.i].m;
   case'build':return manage&&!!canBuild(q,a.i);
   case'sellbr':return manage&&own(a.i)&&S.own[a.i].br>0;
+  case'sellco':return manage&&own(a.i);
+  case'shares':{if(!manage||!Number.isInteger(a.n)||a.n===0||!OWN.includes(a.i))return false;return a.n>0?q.cash>=S.price[a.i]:(q.sh[a.i]||0)>0}
   case'use':return calm&&q.cards.includes(a.k)&&(a.k!=='frz'||rival(a.id));
   case'trade':{const T=a.T,r=S.ps[a.to];if(!calm||!rival(a.to)||!T||!Array.isArray(T.a)||!Array.isArray(T.b))return false;const sum=(v,max)=>Number.isInteger(v)&&v>=0&&v<=Math.max(0,max);
     return T.a.every(i=>tradable(r,i))&&T.b.every(i=>tradable(q,i))&&sum(T.ma,r.cash)&&sum(T.mb,q.cash)&&!!(T.a.length||T.b.length||T.ma||T.mb)}

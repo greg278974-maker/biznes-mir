@@ -16,7 +16,7 @@ import {anArchive} from './analytics.js';
 import {animMode} from './anim.js';
 import {drawHome} from './home.js';
 /* на площадке ссылок на сторонние сайты нет */
-export const GAME_URL=PLATFORM?'':'https://claude.ai/artifact/LS9Rg3BMBsbjHfsthfLhhM';
+export const GAME_URL=PLATFORM?'':'https://greg278974-maker.github.io/biznes-mir/';
 export function shareInfo(r){const me=r.find(q=>!q.bot)||r[0];const place=r.indexOf(me)+1;const bust=r.filter(q=>q.out&&q!==me).length;const own=Object.values(S.own).filter(o=>o.o===me.id).length;
  const txt=`Я сыграл в «Бизнес Мир»: ${place===1?'победил':place+'-е место'} и сколотил ${fmt(worth(me))}`+(bust?`, обанкротив ${bust} ${bust===1?'соперника':'соперников'}`:'')+(own?`, ${own} компаний в портфеле`:'')+`. Сможешь лучше?`;return{me,place,txt,own,bust}}
 export function shareImg(r,info){const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
