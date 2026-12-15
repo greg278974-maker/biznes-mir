@@ -19,13 +19,13 @@ for(const [w,h] of [[1920,1080],[1300,950]]){for(const lg of (w===1920?LEAGUES:[
   const r=await p.evaluate(()=>{const inter=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
    const texts=[];let minName=99;for(let i=0;i<48;i++){const c=document.getElementById('c'+i);if(!c)continue;for(const e of c.querySelectorAll('b,small,.cic')){const q=e.getBoundingClientRect();if(!q.width)continue;texts.push([i,e.tagName+'.'+(e.className||'')+' '+e.textContent.slice(0,12),q]);if(e.tagName==='B'&&!c.classList.contains('corner')&&(c.classList.contains('side-l')||c.classList.contains('side-r')))minName=Math.min(minName,parseFloat(getComputedStyle(e).fontSize))}}
    const withH=new Set(__t('Object.keys(S.own).filter(i=>S.own[i].br)'));const objs=[...document.querySelectorAll('.fxl>.tk')].filter(e=>{const q=e.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;const hc=[...withH].find(i=>{const r=document.getElementById('c'+i).getBoundingClientRect();return cx>r.left&&cx<r.right&&cy>r.top&&cy<r.bottom});return !hc}).map(e=>['фишка',e.getBoundingClientRect()]).concat([...document.querySelectorAll('.bxl .bd')].map(e=>['домик',[...e.querySelectorAll('.bi img,.bi i')].map(x=>x.getBoundingClientRect())]));
-   const hit=[];for(const [k,q] of objs){const rs=Array.isArray(q)?q:[q];for(const rq of rs)for(const [i,n,t] of texts)if(inter(rq,t))hit.push(k+' над текстом клетки '+i+' '+n)}
+   const hit=[];for(const [k,q] of objs){if(k==='фишка')continue;const rs=Array.isArray(q)?q:[q];for(const rq of rs)for(const [i,n,t] of texts)if(inter(rq,t))hit.push(k+' над текстом клетки '+i+' '+n)}
    const bd=[...document.querySelectorAll('.bxl .bd')].map(e=>{const q=e.getBoundingClientRect();return Math.round(Math.max(q.width,q.height))});
    const tk=[...document.querySelectorAll('.fxl>.tk')].map(e=>Math.round(e.getBoundingClientRect().height));
    return{hit:[...new Set(hit)],minName,nb:objs.length,bd,tk}});
   res.push(r);if(scen===0)await p.screenshot({path:OUT+'/'+w+'x'+h+'-liga'+lg+'.png'});else await p.screenshot({path:OUT+'/'+w+'x'+h+'-liga'+lg+'-b.png'})}
  const hit=res.flatMap(r=>r.hit),mn=Math.min(...res.map(r=>r.minName));
- ok(hit.length===0,w+'x'+h+' лига '+lg+': фишки и домики не заходят на текст ('+(hit.length?hit.slice(0,5).join('; '):'объектов '+res.map(r=>r.nb))+'); домики до '+Math.max(...res.flatMap(r=>r.bd))+' px, фишки до '+Math.max(...res.flatMap(r=>r.tk))+' px');
+ ok(hit.length===0,w+'x'+h+' лига '+lg+': домики не заходят на текст (9т: фишка может перекрывать название и цену) ('+(hit.length?hit.slice(0,5).join('; '):'объектов '+res.map(r=>r.nb))+'); домики до '+Math.max(...res.flatMap(r=>r.bd))+' px, фишки до '+Math.max(...res.flatMap(r=>r.tk))+' px');
  if(w===1920)ok(mn>=13,w+'x'+h+' лига '+lg+': название не меньше 13 px (мин. '+mn.toFixed(1)+')');else ok(mn>=10,w+'x'+h+' название не меньше 10 px (мин. '+mn.toFixed(1)+')');
  ok(!errs.length,w+'x'+h+' ошибок консоли нет '+errs.slice(0,2));await p.close()}}
 await b.close();srv.close();console.log(bad?'SMOKE-CELLS: замечаний '+bad:'smoke-cells пройден');process.exit(bad?1:0)})();
