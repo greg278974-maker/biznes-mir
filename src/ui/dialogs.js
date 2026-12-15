@@ -21,7 +21,7 @@ export function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i
  if(can){const R=counterRange(),clamp=v=>Math.max(R.min,Math.min(R.max,v)),used=()=>S.ctr&&S.ctr.k===S.round+':'+S.turn+':'+i?S.ctr.n:0,note=()=>{$('ctRange').textContent='От '+fmt(R.min)+' до '+fmt(R.max)+'. Попыток осталось: '+(COUNTER_TRIES-used())+' из '+COUNTER_TRIES};
   let val=clamp(Math.round(S.tk*1.2/10)*10);const inp=$('ctP'),show=()=>{inp.value=plainMoney(val)};
   $('offCt').onclick=()=>{$('offCtBox').hidden=false;$('offCt').hidden=true;show();note();if(used()>=COUNTER_TRIES){inp.disabled=true;$('ctGo').disabled=true}};
-  inp.oninput=()=>{if(/^[ds]+$/.test(inp.value))inp.value=inp.value.replace(/s/g,'').replace(/B(?=(d{3})+(?!d))/g,' ');val=clamp(parseMoney(inp.value,R.max))};inp.onblur=show;inp.onfocus=()=>inp.select();
+  inp.oninput=()=>{if(/^[\d\s]+$/.test(inp.value))inp.value=inp.value.replace(/\s/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,' ');val=clamp(parseMoney(inp.value,R.max))};inp.onblur=show;inp.onfocus=()=>inp.select();
   $('mbody').querySelectorAll('[data-ctd]').forEach(bt=>bt.onclick=()=>{val=clamp(step(val,+bt.dataset.ctd,R.max));$('ctMsg').textContent='';show()});
   $('ctGo').onclick=()=>{val=clamp(parseMoney(inp.value,R.max));show();const r=hooks.dispatch({t:'counterTake',price:val});if(r&&r.ok)return;$('ctMsg').textContent=(r&&r.msg)||'';note();if(r&&(r.over||r.left<=0)){inp.disabled=true;$('ctGo').disabled=true}}}}
 /* окно, ответа в котором ждёт игра (на этом устройстве): определяется по состоянию, а не по тому, что нарисовано */

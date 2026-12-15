@@ -54,7 +54,9 @@ import {$,esc} from './ui/dom.js';
 import {MQ,TP,TL,LS,STILL,myTurn,viewer,rentOfSafe} from './ui/common.js';
 import {drawHome} from './ui/home.js';
 import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,pickToken,pickFace,drawSlots,drawOpts,autoOn} from './ui/cosmetics.js';
-import {PUBLIC_NAMES,NETWORK_ENABLED} from './data/flags.js';
+import {PUBLIC_NAMES,NETWORK_ENABLED,PLATFORM} from './data/flags.js';
+import {cleanName} from './data/badwords.js';
+import {pauseInit} from './ui/pause.js';
 import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
 import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
 import {PUB,ROTATE_EVERY,ROTATE_COUNT,ROTATE_PRICE_VAR,BENCH,PUB_CODE,POOL} from './data/companies.js';
@@ -95,7 +97,7 @@ drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();
 {const sv=saveRead();
  if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;$('overwrite').hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){UI.rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
-$('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,($('nm'+k).value.trim()||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
+$('go').onclick=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,((PLATFORM&&t==='h'?cleanName($('nm'+k).value.trim()):$('nm'+k).value.trim())||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
  giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real');S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart()};
 document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&&e.code==='KeyS')){e.preventDefault();devPanel()}});
@@ -110,7 +112,10 @@ function tick(){const tr={};Object.keys(G).forEach(g=>tr[g]=(Math.random()-.5)*.
 /* render */
 $('mnav').onclick=e=>{const k=e.target.closest('button');if(!k||!k.dataset.tab)return;newsOpen(false);document.body.dataset.tab=k.dataset.tab;[...$('mnav').children].forEach(x=>x.classList.toggle('on',x===k));scrollTo(0,0);cornerClip()};
 /* вкладка свёрнута: звук замолкает, при возврате продолжается, если он был включён */
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(snd)AC.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(snd&&!PLATFORM)AC.resume().catch(()=>{})});
+/* площадка: пауза при уходе из игры, звук и ходы возвращаются кнопкой «Продолжить» */
+if(PLATFORM){const n=document.getElementById('anNote');if(n)n.remove()}/* статистика на площадке не отправляется */
+if(PLATFORM)pauseInit(()=>{if(AC)AC.suspend().catch(()=>{})},()=>{if(AC&&snd)AC.resume().catch(()=>{})});
 /* 9ц: кнопка темпа рядом со звуком: по нажатию Медленно, Обычно, Быстро по кругу */
 function paceLabel(){const b=document.getElementById('paceBtn');if(!b)return;const t='Темп: '+PACE_N[PACE.mode].toLowerCase();if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-label','Скорость партии: '+PACE_N[PACE.mode].toLowerCase())}
 $('paceBtn').onclick=()=>{const o=['s','n','f'];paceSet(o[(o.indexOf(PACE.mode)+1)%3]);paceLabel();drawOpts()};

@@ -6,6 +6,7 @@ import {fmt,worth} from '../rules/math.js';
 import {cells} from '../data/cells.js';
 import {archPush,archRead} from '../state/save.js';
 import {$,esc} from './dom.js';
+import {PLATFORM} from '../data/flags.js';
 /* dev analytics: hidden */
 export function anRec(fin){const a=AN();if(!a)return null;const r=[...S.ps].sort((x,y)=>(x.out-y.out)||worth(y)-worth(x));
  return{id:a.id,v:a.v,t0:a.t0,t1:Date.now(),fin:!!fin,lim:a.lim,names:a.names,rounds:S.round,
@@ -16,7 +17,7 @@ export function anArchive(fin){const rec=anRec(fin);if(!rec)return;const a=S.an;
  anSend(rec)}
 export function anon(L,ps){const nm=ps.map((q,k)=>[q.n,(q.bot?'Бот':'Игрок')+(k+1)]).filter(x=>x[0]).sort((x,y)=>y[0].length-x[0].length);return L.map(t=>{nm.forEach(([n,l])=>{t=t.split(n).join(l)});return t})}
 let anDb=null,anBusy=false;
-(async()=>{for(let k=0;k<20&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,250));try{if(window.claude&&window.claude.use)anDb=await window.claude.use('db')}catch(e){anDb=null}})();
+if(!PLATFORM)(async()=>{for(let k=0;k<20&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,250));try{if(window.claude&&window.claude.use)anDb=await window.claude.use('db')}catch(e){anDb=null}})();
 export async function anSend(rec){if(!anDb||anBusy)return;anBusy=true;try{await anDb.doc('games/'+rec.id).set(Object.assign({},rec,{L:(S&&S.an?anon(S.an.L.slice(-400),S.an.ps):[])}))}catch(e){}anBusy=false}
 export function devPanel(){const arr=archRead();
  const fin=arr.filter(g=>g.fin),avgR=fin.length?Math.round(fin.reduce((s,g)=>s+g.rounds,0)/fin.length):0;

@@ -1283,3 +1283,7 @@ body.annc-on .turn b#turnT{visibility:hidden}
 #trHint{text-align:center;color:var(--soft)}
 @media (min-width:700.02px) and (min-height:520.02px){.tr-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;grid-column:1/-1}.tr-col .tr-lab,.tr-col .tr-btns,.tr-col .tr-own,.tr-col .tr-err{grid-column:1/-1}.tr-list{max-height:30vh;overflow:auto}}
 @media (max-width:700px){.tr-list{max-height:24vh;overflow:auto}}
+
+/* 12: окно «Пауза» (сборка для площадки) */
+#pauseov{z-index:1000}
+body.paused{overflow:hidden}

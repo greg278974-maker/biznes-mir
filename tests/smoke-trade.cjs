@@ -22,6 +22,7 @@ for(const [w,h] of [[1300,950],[390,844]]){const c=await b.newContext({viewport:
  ok(await p.evaluate(()=>document.getElementById('trGo').disabled)&&/Выберите компании или введите сумму/.test(lab),w+' «Предложить» отключена, пока пусто, с подсказкой');
  await p.screenshot({path:OUT+'/'+w+'-empty.png'});
  await p.fill('#trMb','150000');await p.waitForTimeout(100);
+ ok(await p.inputValue('#trMb')==='150 000',w+' при вводе число сразу показывается с пробелами');
  ok(await p.evaluate(()=>!document.getElementById('trGo').disabled),w+' введена сумма: «Предложить» включена');
  await p.click('[data-m="Mb"][data-d="10"]');ok(await p.inputValue('#trMb')==='160 000',w+' +10 000 даёт «160 000»');
  await p.click('[data-m="Mb"][data-d="-10"]');ok(await p.inputValue('#trMb')==='150 000',w+' -10 000 возвращает «150 000»');

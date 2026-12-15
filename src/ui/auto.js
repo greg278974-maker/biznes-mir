@@ -12,6 +12,7 @@ import {fxBusy} from './fx.js';
 import {hooks} from '../rules/hooks.js';
 import {tutBusy} from './tutorial.js';
 import {plaqueBusy} from './plaque.js';
+import {PACE} from './pace.js';
 /* 9у: через сколько секунд без действий игрока ход завершается сам; на кнопке «Завершить ход (N)» N считает от этого значения */
 export const AUTO_END_SEC=8;
 export const turnKey=()=>(S.gid||0)+':'+S.round+':'+S.turn;
@@ -20,7 +21,7 @@ export const autoCan=()=>!!S&&!S.over&&autoOn()&&S.phase==='end'&&!S.again&&!S.t
 /* есть ли чем заняться: построить, выкупить, сыграть приём, предложить сделку */
 export const autoMoves=p=>OWN.some(i=>canBuild(p,i)||S.own[i]&&S.own[i].o===p.id&&S.own[i].m&&p.cash>=umVal(i))||p.cards.length>0||tradesLeft()>0&&alive().some(q=>q!==p);
 /* открытое окно или курсор (палец) над «Компаниями», «Приёмами», «Игроками» ставят отсчёт на паузу */
-export const autoHold=()=>AUTO.mouse||AUTO.touch||tutBusy()||plaqueBusy()||['modal','peek','askov','pickov','optov','rstov'].some(id=>$(id)&&!$(id).hidden);
+export const autoHold=()=>AUTO.mouse||AUTO.touch||tutBusy()||plaqueBusy()||PACE.paused||['modal','peek','askov','pickov','optov','rstov'].some(id=>$(id)&&!$(id).hidden);
 export function autoSync(){if(!autoCan()){AUTO.key='';return}
  const p=cur(),key=turnKey(),sig=JSON.stringify([p.cash,p.cards,S.trades,Object.entries(S.own).filter(([,o])=>o.o===p.id)]),total=AUTO_END_SEC*1000;
  /* новый ход или любое действие: отсчёт заново */

@@ -28,7 +28,7 @@ export function tradeUI(p,q,T,CT){T=T||{a:[],b:[],ma:0,mb:0};/* CT: встреч
   const none=!T.a.length&&!T.b.length&&!T.ma&&!T.mb;$('trGo').disabled=!lim||none;$('trHint').textContent=none&&lim?'Выберите компании или введите сумму':'';
   for(const k of ['Mb','Ma']){$('tre'+k).textContent=er[k]}};
  const fix=k=>{$('tr'+k).value=plainMoney(k==='Mb'?T.mb:T.ma)};
- const typed=e=>{const k=e.target.id.slice(2),raw=e.target.value;if(/^[ds]+$/.test(raw))e.target.value=raw.replace(/s/g,'').replace(/B(?=(d{3})+(?!d))/g,' ');er[k]=overMax(raw,mx[k])?(k==='Mb'?'У вас только '+fmt(Math.floor(p.cash/10)*10)+' наличными':'У '+qn+' только '+fmt(Math.floor(q.cash/10)*10)+' наличными'):'';read()};
+ const typed=e=>{const k=e.target.id.slice(2),raw=e.target.value;if(/^[\d\s]+$/.test(raw))e.target.value=raw.replace(/\s/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,' ');er[k]=overMax(raw,mx[k])?(k==='Mb'?'У вас только '+fmt(Math.floor(p.cash/10)*10)+' наличными':'У '+qn+' только '+fmt(Math.floor(q.cash/10)*10)+' наличными'):'';read()};
  read();$('mbody').querySelectorAll('[data-k]').forEach(x=>x.onchange=read);
  ['trMb','trMa'].forEach(id=>{$(id).oninput=typed;$(id).onblur=()=>{fix(id.slice(2))};$(id).onfocus=e=>e.target.select()});
  $('mbody').querySelectorAll('.tr-q').forEach(bt=>bt.onclick=()=>{const k=bt.dataset.m,cur=k==='Mb'?T.mb:T.ma;let v=cur;if(bt.dataset.all)v=Math.floor(mx[k]/10)*10;else if(bt.dataset.zero)v=0;else v=step(cur,+bt.dataset.d,mx[k]);er[k]='';$('tr'+k).value=plainMoney(v);read();fix(k)});

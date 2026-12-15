@@ -9,12 +9,12 @@ export const paceCalc=(mode,still,base)=>{let k=PACE_K[mode]||PACE_K.n;if(still&
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* без сохранённого выбора: «Обычно»; под автоматизацией (старые тесты) «Быстро», чтобы тайминги тестов не менялись; явный выбор важнее */
 export function paceLoad(){const v=rawGet(PACE_KEY);if(PACE_K[v])return v;return typeof navigator!=='undefined'&&navigator.webdriver?'f':'n'}
-export const PACE={mode:paceLoad(),bonus:0,pend:[],until:0};
+export const PACE={mode:paceLoad(),bonus:0,pend:[],until:0,paused:false,held:[]};
 export function paceSet(v){if(!PACE_K[v])return;PACE.mode=v;rawSet(PACE_KEY,v)}
 export const ms=base=>paceCalc(PACE.mode,still(),base);
 /* пауза на важном для человека: следующая пауза бота длиннее на 600 мс, один раз */
 export const paceBonus=()=>{PACE.bonus=600};
 export const msx=base=>{const b=PACE.bonus;PACE.bonus=0;return ms(base)+b};
 /* пауза бота, которую можно пропустить нажатием на поле: возвращает id таймера */
-export function paceWait(fn,base){const e={id:0,fn};e.id=setTimeout(()=>{PACE.pend=PACE.pend.filter(x=>x!==e);fn()},msx(base));PACE.pend.push(e);return e.id}
-export function paceSkip(){const e=PACE.pend.shift();if(!e)return false;clearTimeout(e.id);e.fn();return true}
+export function paceWait(fn,base){const e={id:0,fn};e.id=setTimeout(()=>{PACE.pend=PACE.pend.filter(x=>x!==e);if(PACE.paused){PACE.held.push(fn);return}fn()},msx(base));PACE.pend.push(e);return e.id}
+export function paceSkip(){if(PACE.paused)return false;const e=PACE.pend.shift();if(!e)return false;clearTimeout(e.id);e.fn();return true}
