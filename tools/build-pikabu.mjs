@@ -3,6 +3,7 @@ import {execSync} from 'node:child_process';
 import {rmSync,existsSync,readdirSync,statSync} from 'node:fs';
 import {join} from 'node:path';
 const out='dist-pikabu',zip='dist-pikabu.zip';
+if(!process.env.SUPABASE_URL||!process.env.SUPABASE_ANON_KEY){console.error('Сборка для площадки: задайте переменные окружения SUPABASE_URL и SUPABASE_ANON_KEY (адрес проекта и публичный ключ anon; service_role нельзя).');console.error('Пример (PowerShell): $env:SUPABASE_URL="https://xxxx.supabase.co"; $env:SUPABASE_ANON_KEY="..."; npm run build:pikabu');process.exit(1)}
 rmSync(out,{recursive:true,force:true});rmSync(zip,{force:true});
 execSync('npx vite build --outDir '+out+' --emptyOutDir',{stdio:'inherit',env:{...process.env,PLATFORM:'pikabu'}});
 if(!existsSync(join(out,'index.html')))throw new Error('нет index.html в корне '+out);

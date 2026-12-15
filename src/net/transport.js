@@ -7,8 +7,8 @@
      listen(code,handlers)   -> Promise          handlers.move(action,uid) только у ведущего, handlers.room(room) у гостей, status(text), ver()
      refresh(), close()
    Секретных токенов нет. Автор хода известен ТОЛЬКО по uid строки moves (Supabase) или uid сообщения (Local), содержимое action ему не верим. */
+import {supaLib} from './supalib.js';
 export const NET_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export const SUPA_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 export const netRandom=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,v=>NET_CHARS[v%NET_CHARS.length]).join('')};
 /* ?local принудительно включает проверочный режим; ?sb=test берёт config.test.js (тестовый проект, в git не входит), см. index.html */
 export const netIsLocal=()=>{const c=window.BM_CONFIG;return!c||!c.SUPABASE_URL||!c.SUPABASE_ANON_KEY||new URLSearchParams(location.search).has('local')};
@@ -34,12 +34,10 @@ export function LocalTransport(opts){opts=opts||{};let ch=null,h=null,code='';
   refresh(){if(!code)return;if(ch)ch.close();ch=null;open(code);if(h&&h.status)h.status('в сети')},
   close(){if(ch)ch.close();ch=null}}}
 
-let supaLoad=null;
-export function loadSupa(){if(window.supabase)return Promise.resolve();return supaLoad||(supaLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src=SUPA_JS;s.onload=ok;s.onerror=()=>{supaLoad=null;s.remove();no(new Error('не загрузилась библиотека связи'))};document.head.appendChild(s)}))}
 
 /* Supabase: анонимный вход (сессию хранит библиотека, uid стабилен между перезагрузками). deps.lib() -> объект с createClient (в тестах подставляется поддельный). */
 export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,timer=null,again=null,myUid='';
- const lib=deps.lib||(async()=>{await loadSupa();return window.supabase});
+ const lib=deps.lib||supaLib;
  const client=async()=>{if(db)return db;const L=await lib();
   /* в тестовом режиме (?sb=test) сессия живёт в sessionStorage: каждая вкладка отдельный игрок */
   const auth={persistSession:true,autoRefreshToken:true};if(deps.sessionOnly)auth.storage=sessionStorage;

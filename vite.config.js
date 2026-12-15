@@ -8,6 +8,9 @@ import { resolve } from 'node:path';
 
 const test = process.env.BM_TEST === '1';
 const PLATFORM = process.env.PLATFORM || '';
+// адрес и публичный ключ (anon) Supabase для сборки площадки берутся из окружения и в репозиторий не попадают
+const SUPA_URL = process.env.SUPABASE_URL || '';
+const SUPA_KEY = process.env.SUPABASE_ANON_KEY || '';
 const FONTS = [
   ['manrope-cyrillic-ext.woff2', 'U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F'],
   ['manrope-cyrillic.woff2', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'],
@@ -18,9 +21,12 @@ let outDir = '';
 const platformPlugin = {
   name: 'bm-platform',
   enforce: 'pre',
-  configResolved(c) { outDir = c.build.outDir; },
-  // сетевой транспорт (Supabase, обмен между вкладками) заменяется заглушкой
-  resolveId(source) { if (/net\/transport\.js$/.test(source)) return resolve('platform/pikabu/transport-stub.js'); return null; },
+  configResolved(c) {
+    outDir = c.build.outDir;
+    if (!SUPA_URL || !SUPA_KEY) throw new Error('Сборка для площадки: задайте SUPABASE_URL и SUPABASE_ANON_KEY (публичный ключ anon) в переменных окружения. Ключи в репозиторий не кладём.');
+  },
+  // supabase-js вшивается в бандл вместо загрузки с CDN
+  resolveId(source, importer) { if (/(^|\/)supalib\.js$/.test(source) && importer && /net[\\/]transport\.js$/.test(importer)) return resolve('platform/pikabu/supalib.js'); return null; },
   transformIndexHtml: {
     order: 'pre',
     handler(html) {
@@ -28,7 +34,7 @@ const platformPlugin = {
       return html
         .replace(/<link rel="preconnect"[^>]*>/g, '')
         .replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/g, `<style>${face}</style>`)
-        .replace(/<script src="config\.js"><\/script>\s*/g, '')
+        .replace(/<script src="config\.js"><\/script>\s*/g, () => '<script>window.BM_CONFIG=' + JSON.stringify({ SUPABASE_URL: SUPA_URL, SUPABASE_ANON_KEY: SUPA_KEY }) + ';</script>')
         .replace(/<script>\/\* \?sb=test[^\n]*<\/script>\s*/g, '');
     }
   },
@@ -36,7 +42,7 @@ const platformPlugin = {
     for (const [f] of FONTS) this.emitFile({ type: 'asset', fileName: 'fonts/' + f, source: readFileSync('platform/pikabu/fonts/' + f) });
   },
   closeBundle() {
-    // ключи и адрес Supabase на площадке не нужны
+    // config.js из корня не нужен: адрес и публичный ключ вписаны в index.html из окружения
     for (const f of ['config.js', 'config.test.js']) rmSync(outDir + '/' + f, { force: true });
   }
 };

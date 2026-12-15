@@ -6,4 +6,6 @@ export function isAvailable(kind){try{const s=sdk();return !!(s&&typeof s.isAvai
 export async function showInterstitial(){try{const s=sdk();if(!s||typeof s.showInterstitial!=='function')return false;await s.showInterstitial();return true}catch(e){return false}}
 /* реклама за награду: true только если игрок досмотрел и награда положена */
 export async function showRewarded(){try{const s=sdk();if(!s||typeof s.showRewarded!=='function')return false;return !!(await s.showRewarded())}catch(e){return false}}
-export const ads={isAvailable,showInterstitial,showRewarded};
+/* «Поделиться» через SDK площадки (GamePush, этап 13): true, если SDK принял приглашение; без SDK false, и игра копирует код комнаты */
+export async function shareInvite(text){try{const s=sdk();if(!s||typeof s.share!=='function')return false;return !!(await s.share(text))}catch(e){return false}}
+export const ads={isAvailable,showInterstitial,showRewarded,shareInvite};

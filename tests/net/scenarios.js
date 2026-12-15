@@ -1,12 +1,12 @@
 // Сетевые сценарии окон: аукцион с гостем, сделки гостя (с ботом и с хостом, принять и отклонить), долг гостя, акции и продажа компании. LocalTransport, три вкладки одного браузера (хост, гость).
 // После каждого сценария состояние у хоста и гостя должно совпасть.  node net/scenarios.js (из папки tests)
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');
-const ROOT=path.join(__dirname,'..','..');const DIST='dist-test';
+const ROOT=path.join(__dirname,'..','..');const PF=process.env.BM_PLATFORM||'';const DIST=PF?'dist-pikabu-test':'dist-test';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const serve=()=>new Promise(ok=>{const s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,DIST,u);if(!f.startsWith(path.join(ROOT,DIST))||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,()=>ok({url:'http://localhost:'+s.address().port+'/',close:()=>s.close()}))});
 let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
 const SIG="JSON.stringify([S.ps.map(p=>[p.cash,p.pos,p.out]),S.own,S.phase,S.turn,S.debts||[],S.au?[S.au.i,S.au.bid,S.au.cur]:null,S.trq?1:0])";
-(async()=>{require('child_process').execSync('npx vite build --outDir '+DIST,{cwd:ROOT,env:{...process.env,BM_TEST:'1'},stdio:'ignore'});
+(async()=>{require('child_process').execSync('npx vite build --outDir '+DIST,{cwd:ROOT,env:{...process.env,BM_TEST:'1',...(PF?{PLATFORM:PF,SUPABASE_URL:process.env.SUPABASE_URL||'https://stub-project.supabase.co',SUPABASE_ANON_KEY:process.env.SUPABASE_ANON_KEY||'stub'}:{})},stdio:'ignore'});
  const srv=await serve();const b=await chromium.launch({channel:'msedge'});const ctx=await b.newContext({viewport:{width:1300,height:950}});const errs=[];
  const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.addInitScript(()=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}))});await p.goto(srv.url+'?local');return p};
  const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
@@ -76,5 +76,19 @@ const SIG="JSON.stringify([S.ps.map(p=>[p.cash,p.pos,p.out]),S.own,S.phase,S.tur
  await calm(0,{1:{o:0,br:0}});await T(A,"S.ps[0].sh={};render();netPublish();0");await A.waitForTimeout(300);
  await send(A,"dispatch({t:'shares',i:3,n:3})");ok(await T(A,'S.ps[0].sh[3]')===3,'ведущий купил акции в свой ход');await same('покупка акций ведущим');
  await send(A,"dispatch({t:'sellco',i:1})");ok(!await T(A,'S.own[1]'),'ведущий продал свою компанию');await same('продажа компании ведущим');
+ /* 6. сборка площадки: в сетевой партии уход из окна не останавливает игру, при возврате плашка «Вы вернулись» */
+ if(PF){await calm(0,{});
+  const hide=async v=>{await B.evaluate(h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});document.dispatchEvent(new Event('visibilitychange'))},v);await B.waitForTimeout(250)};
+  await hide(true);ok(await T(B,'PACE.paused')===false,'сеть: уход гостя из окна не ставит игру на паузу');ok(!await B.evaluate(()=>{const e=document.getElementById('pauseov');return !!e&&!e.hidden}),'сеть: плашки нет, пока гость вне окна');
+  const t0=await T(A,'S.turn');await T(A,"S.phase='roll';render();netPublish();0");await A.waitForTimeout(300);ok(await T(A,'PACE.paused')===false,'сеть: у ведущего игра идёт');
+  await hide(false);ok(await B.evaluate(()=>{const e=document.getElementById('pauseov');return !!e&&!e.hidden&&/Вы вернулись/.test(e.innerText)&&/Продолжить/.test(e.innerText)}),'сеть: при возврате плашка «Вы вернулись» с кнопкой «Продолжить»');
+  await B.click('#pauseGo');await B.waitForTimeout(200);ok(await B.evaluate(()=>document.getElementById('pauseov').hidden)&&await T(B,'PACE.paused')===false,'сеть: «Продолжить» закрывает плашку');
+ }
+ if(PF){const C=await open();await C.click('#netBtn');await C.fill('#netName','Сука');await C.click('#netCreate');await C.waitForSelector('#netRoomCode');
+  ok(await T(C,'NET.seats.list[0].name')==='Игрок','имя с бранным словом заменено на «Игрок» до отправки в комнату',[await T(C,'NET.seats.list[0].name')]);
+  ok(await C.evaluate(()=>!/t.me|wa.me|vk.com/.test(document.getElementById('netbody').innerHTML)&&/Код комнаты/.test(document.getElementById('netbody').innerText)&&!!document.getElementById('netShare')&&/Скопировать код/.test(document.getElementById('netCopy').innerText)),'приглашение без внешних ссылок: код комнаты, «Поделиться», «Скопировать код»');await C.close()}
+ /* 7. выход игрока из комнаты после конца партии */
+ await calm(0,{});await T(A,"S.over=true;render();netPublish();0");await A.waitForTimeout(600);
+ await T(B,"netSend({t:'leave'});0");ok(await wait(A,()=>window.__t('!NET.seats.list[1]')),'гость вышел из комнаты: место освобождено у ведущего');
  ok(errs.length===0,'консоль без ошибок',errs.slice(0,3));
  await b.close();srv.close();console.log(bad?'NET SCENARIOS НЕ ПРОЙДЕНЫ: '+bad:'net scenarios пройдены');process.exit(bad?1:0)})();

@@ -1,5 +1,5 @@
 // Этап 12: сборка для площадки: открывается с file://, без внешних запросов, без сети и ссылок, пауза, фильтр имени, инкогнито, экраны.
-// node tests/smoke-pikabu.cjs [папка снимков]. Нужны сборки: npm run build:pikabu (dist-pikabu) и BM_TEST=1 PLATFORM=pikabu npx vite build --outDir dist-pikabu-test --emptyOutDir
+// node tests/smoke-pikabu.cjs [папка снимков]. Нужны сборки: npm run build:pikabu (dist-pikabu) и SUPABASE_URL=https://stub-project.supabase.co SUPABASE_ANON_KEY=stub BM_TEST=1 PLATFORM=pikabu npx vite build --outDir dist-pikabu-test --emptyOutDir
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
 const OUT=path.join(__dirname,'shots',process.argv[2]||'after12');fs.mkdirSync(OUT,{recursive:true});
 const root=path.resolve(__dirname,'..'),REAL=pathToFileURL(path.join(root,'dist-pikabu','index.html')).href,TEST=pathToFileURL(path.join(root,'dist-pikabu-test','index.html')).href;
@@ -10,8 +10,8 @@ const T=(p,c)=>p.evaluate(c=>window.__t(c),c);
 {const p=await mk(REAL,1300,950);
  ok(await p.evaluate(()=>!!document.getElementById('go')&&document.getElementById('go').getBoundingClientRect().width>0),'dist-pikabu открывается с file:// без сервера: кнопка «Играть» видна');
  ok(await p.evaluate(()=>getComputedStyle(document.body).fontFamily.includes('Manrope')&&document.fonts.check('16px Manrope')),'шрифт Manrope загружен из своей папки fonts/');
- ok(await p.evaluate(()=>{const e=document.getElementById('netBtn');return !e||e.hidden||e.getBoundingClientRect().width===0}),'пункта «С друзьями» нет (сеть выключена)');
- ok(await p.evaluate(()=>!window.claude&&!window.supabase&&!window.BM_CONFIG),'нет window.claude, supabase, BM_CONFIG');
+ ok(await p.evaluate(()=>{const e=document.getElementById('netBtn');return !!e&&!e.hidden&&e.getBoundingClientRect().width>0}),'пункт «С друзьями» виден (онлайн включён)');
+ ok(await p.evaluate(()=>!window.claude&&!window.supabase&&!!window.BM_CONFIG&&!/cdn|jsdelivr/.test(document.documentElement.outerHTML)),'нет window.claude и загрузки с CDN, адрес Supabase подставлен при сборке');
  await p.evaluate(()=>document.getElementById('quick').click());await p.waitForTimeout(800);
  ok(await p.evaluate(()=>document.querySelectorAll('.tc').length>=48||document.querySelectorAll('#board > *').length>40),'поле партии построено');
  ok(!await p.evaluate(()=>/t\.me|wa\.me|vk\.com|Telegram|WhatsApp/i.test(document.body.innerHTML)),'в разметке нет Telegram, WhatsApp, VK');

@@ -29,6 +29,8 @@ import {fameOf} from '../state/fame.js';
 import {titleNo} from './fame.js';
 import {newPlayer,startGame} from '../rules/start.js';
 import {hooks} from '../rules/hooks.js';
+import {shareInvite} from './ads.js';
+import {cleanName} from '../data/badwords.js';
 /* ===== сетевая игра по комнатам. Ведущий (создатель комнаты) считает правила и ботов, гости шлют действия и рисуют снимок ===== */
 /* транспорт, места и запись сеанса: src/net/ */
 export const NET_BOTS=['Бот Вера','Бот Алия','Бот Арман','Бот Дана'];
@@ -161,7 +163,7 @@ export function netTkDraw(){const b=$('netTk');if(!b)return;
 b.innerHTML=tokPic(COS.slots[0],PC[0]);b.setAttribute('aria-label','Выбрать фишку');b.onclick=()=>pickToken(COS.slots[0],[],t=>{COS.slots[0]=t;cosSave();netTkDraw();drawSlots();
  /* уже сидим за столом: сообщаем новый выбор ведущему */
  const L=NET.on&&NET.seats&&NET.seats.list,k=L?seatOf(L,NET.uid):-1;if(k<0)return;if(NET.host){L[k].skin=t;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,skin:t,avatar:COS.faces[0],total:L[k].total}).catch(()=>{})})}
-export function netName(){const v=($('netName')?$('netName').value:'').trim().slice(0,18);if(v)netKeepName(v);return v}
+export function netName(){let v=($('netName')?$('netName').value:'').trim().slice(0,18);if(PLATFORM)v=cleanName(v);if(v)netKeepName(v);return v}
 export async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netName()||'Игрок 1',t=netTransport();
  btn.disabled=true;netError('Создаём комнату…');
  let uid;try{uid=await t.uid()}catch(e){btn.disabled=false;return netError('Не получилось: '+e.message)}
@@ -185,10 +187,10 @@ export async function netCopyText(text){try{await navigator.clipboard.writeText(
  let ok=false;try{ok=document.execCommand('copy')}catch(e){}i.remove();return ok}
 /* надпись «скопирована» держится 2 секунды и переживает перерисовку комнаты */
 let netCopied={id:'',until:0};
-export function netShareLabels(){for(const[id,text]of[['netShare','Поделиться'],['netCopy','Скопировать ссылку']]){const b=$(id);if(b)b.textContent=netCopied.id===id&&Date.now()<netCopied.until?'Ссылка скопирована':text}}
-export async function netCopyLink(id){if(!await netCopyText(netLink()))return netError('Не удалось скопировать. Выделите ссылку ниже и скопируйте вручную.');
+export function netShareLabels(){for(const[id,text]of[['netShare','Поделиться'],['netCopy',PLATFORM?'Скопировать код':'Скопировать ссылку']]){const b=$(id);if(b)b.textContent=netCopied.id===id&&Date.now()<netCopied.until?(PLATFORM?'Код скопирован':'Ссылка скопирована'):text}}
+export async function netCopyLink(id){if(!await netCopyText(PLATFORM?NET.code:netLink()))return netError(PLATFORM?'Не удалось скопировать. Назовите код комнаты другу вслух или перепишите его.':'Не удалось скопировать. Выделите ссылку ниже и скопируйте вручную.');
  netCopied={id,until:Date.now()+2000};netShareLabels();setTimeout(netShareLabels,2050)}
-export async function netShare(){if(!navigator.share)return netCopyLink('netShare');
+export async function netShare(){if(PLATFORM){if(!await shareInvite(netInvite()))netCopyLink('netShare');return}if(!navigator.share)return netCopyLink('netShare');
  try{await navigator.share({text:netInvite(),url:netLink()})}catch(e){if(!e||e.name!=='AbortError')netCopyLink('netShare')}}
 export function netShareHtml(){const link=netLink(),u=encodeURIComponent(link),t=encodeURIComponent(netInvite());
  return`<div class="nshare"><button class="gold" id="netShare">Поделиться</button><button class="alt" id="netCopy">Скопировать ссылку</button>${PLATFORM?'':`<a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`}
@@ -196,7 +198,7 @@ export function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine
  const link=netLink();
  netOpen(`<h2>Комната <span id="netRoomCode">${esc(NET.code)}</span></h2>
  ${netShareHtml()}
- <p class="hint">Код или ссылка для остальных: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
+ ${PLATFORM?'<p class="hint">Код комнаты для друзей: <b>'+esc(NET.code)+'</b>. Друг вводит его в окне «С друзьями».</p>':`<p class="hint">Код или ссылка для остальных: <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>`}
  ${NET.host?'':`<label class="nl">Ваше имя<input id="netSeatName" maxlength="18" placeholder="Игрок" value="${esc(typed)}"></label>`}
  ${NET.host?'':'<div class="nl">Ваша фишка<button type="button" class="pickb" id="netTk"></button></div>'}
  <div id="netSeats">${L.map((s,k)=>`<div class="ns"><i style="background:${PC[k]}"></i><span>${s?esc(s.name)+(k===mine?' (вы)':k===0?' (ведущий)':''):'свободно'}</span>${!s&&!NET.host?`<button class="sb" data-seat="${k}">${mine<0?'Занять':'Пересесть'}</button>`:''}</div>`).join('')}</div>
@@ -204,7 +206,7 @@ export function netLobby(){if(S)return;netRemember();const L=NET.seats.list,mine
  <p class="hint" id="netErr"></p><p class="hint">Связь: <span id="netStat">${esc(NET.status)}</span></p><button class="alt" id="netBack">Выйти из комнаты</button>`);
  $('netBack').onclick=netLeave;if($('netStart'))$('netStart').onclick=netStart;netTkDraw();
  $('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
- $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{const name=$('netSeatName').value.trim().slice(0,18);if(name)netKeepName(name);b.disabled=true;
+ $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{let name=$('netSeatName').value.trim().slice(0,18);if(PLATFORM)name=cleanName(name);if(name)netKeepName(name);b.disabled=true;
   NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,skin:COS.slots[0],total:fameOf(name||'Игрок '+(+b.dataset.seat+1)).total,avatar:COS.faces[0]}).catch(e=>netError('Не получилось: '+e.message))})}
 /* кто сядет за стол в новой партии */
 export const netTable=()=>{const L=NET.seats.list,men=L.filter(Boolean).map(s=>s.name),free=L.length-men.length;return'За столом: '+men.join(', ')+(free?NET.seats.bots?' и боты: '+free:'. Свободных мест: '+free:'')};
