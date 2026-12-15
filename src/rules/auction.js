@@ -1,4 +1,4 @@
-/* Аукцион: старт 50% цены, шаг 10, «сразу +40», пас, итог. Только правила; окно, таймеры ставок бота и звук задержки живут в main.js. */
+/* Аукцион: старт 70% цены, шаг 10, «сразу +40», пас, итог. Только правила; окно, таймеры ставок бота и звук задержки живут в main.js. */
 import {S} from '../state/store.js';
 import {hooks} from './hooks.js';
 import {AN} from './stats.js';
@@ -8,7 +8,7 @@ import {money,fmt,value,cur,alive} from './math.js';
 import {log} from './actions.js';
 import {afterLand,nextTurn} from './turn.js';
 export function auStep(){return 10}
-export function startAuction(i){const p=cur();const v=value(i),start=Math.max(10,Math.round(v*.5/10)*10);const ord=[];for(let k=1;k<=S.ps.length;k++){const q=S.ps[(p.id+k)%S.ps.length];if(!q.out&&q.cash>start)ord.push(q.id)}
+export function startAuction(i){const p=cur();const v=value(i),start=Math.max(10,Math.round(v*.7/10)*10);const ord=[];for(let k=1;k<=S.ps.length;k++){const q=S.ps[(p.id+k)%S.ps.length];if(!q.out&&q.cash>start)ord.push(q.id)}
  if(!ord.length)return false;S.au={i,bid:start-auStep(),lead:null,act:ord,k:0,feed:[],max:{}};ord.forEach(id=>{const q=S.ps[id];if(q.bot)S.au.max[id]=hooks.botAuMax(q,i)});S.phase='auction';log('Аукцион: '+cells[i].n.replace('­','')+', старт '+fmt(start));hooks.render();hooks.auNext();return true}
 export function auNextStep(){const A=S.au;if(!A)return null;
  const live=A.act.filter(id=>id!==A.lead);if(!live.length||(A.lead===null&&!A.act.length)){auEnd();return null}

@@ -10,8 +10,9 @@ const P=(id,o={})=>Object.assign({id,name:'И'+id,bot:false,cash:1000,out:false,
 const mk=(ps)=>{const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].cost/10});
   set({ps,turn:0,round:1,price,ipo,prev,own:{},log:[],msg:'',phase:'auction',again:false,dbl:0,offer:1});calls.length=0};
 let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
-t('старт: 50% цены, округление до 10, ставка на шаг ниже старта',()=>{mk([P(0),P(1),P(2)]);assert.equal(R.startAuction(1),true);assert.equal(S.phase,'auction');assert.equal(S.au.bid,30-10);assert.equal(R.auStep(),10);assert.deepEqual(S.au.act,[1,2,0]);assert.equal(S.au.cur,1)});
-t('в торги идут только те, у кого денег больше старта',()=>{mk([P(0),P(1,{cash:20}),P(2,{cash:31})]);R.startAuction(1);assert.deepEqual(S.au.act,[2,0])});
+t('старт: 70% цены, округление до 10, ставка на шаг ниже старта',()=>{mk([P(0),P(1),P(2)]);assert.equal(R.startAuction(1),true);assert.equal(S.phase,'auction');assert.equal(S.au.bid,40-10);assert.equal(R.auStep(),10);assert.deepEqual(S.au.act,[1,2,0]);assert.equal(S.au.cur,1)});
+t('старт 70% для разных цен: округление до 10, минимум 10',()=>{for(const i of [1,6,OWN[OWN.length-1]]){mk([P(0,{cash:1e6}),P(1,{cash:1e6})]);R.startAuction(i);const v=R.value(i);assert.equal(S.au.bid+10,Math.max(10,Math.round(v*.7/10)*10))}});
+t('в торги идут только те, у кого денег больше старта',()=>{mk([P(0),P(1,{cash:40}),P(2,{cash:41})]);R.startAuction(1);assert.deepEqual(S.au.act,[2,0])});
 t('никто не может платить: аукцион не начинается',()=>{mk([P(0,{cash:10}),P(1,{cash:10})]);assert.equal(R.startAuction(1),false);assert.equal(S.au,undefined)});
 t('ставки, пас и победитель платит и получает компанию',()=>{mk([P(0),P(1),P(2)]);R.startAuction(1);R.auRaise(1,30);assert.equal(S.au.lead,1);R.auRaise(2,40);R.auPass(0);R.auPass(1);
   assert.equal(S.au,null);assert.equal(S.own[1].o,2);assert.equal(S.ps[2].cash,960);assert.ok(S.log.some(x=>x.startsWith('Продано!')))});

@@ -77,7 +77,7 @@ let fails=0;const ok=(c,t,extra)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||e
  /* обмен: гость предлагает ведущему, ведущий отказывает */
  await set("S.turn=1;S.phase='roll'");
  await A.evaluate(()=>window.__t('S.trades=0;render()'));await B.waitForFunction(()=>window.__t('!S.trades'));
- await click(B,'#mnav [data-tab="players"]');await click(B,'[data-trade="0"]');await B.check('input[data-k="b"][value="1"]');await B.fill('#trMa','50');await click(B,'#trGo');
+ await click(B,'#mnav [data-tab="players"]');await click(B,'[data-trade="0"]');await B.check('input[data-k="b"][value="1"]');await B.fill('#trMa','50000');await click(B,'#trGo');
  await A.waitForSelector('#taNo',{timeout:6000});ok((await modal(A)).includes('Борис'),'предложение гостя дошло до ведущего');
  await click(A,'#taNo');ok(await wait(B,"S.phase==='roll'&&!S.trq&&S.log[0].includes('отклоняет')"),'отказ дошёл до гостя');
  /* гость предлагает боту невыгодную сделку: ответ возвращается в окно */

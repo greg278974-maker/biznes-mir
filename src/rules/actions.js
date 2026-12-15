@@ -8,7 +8,7 @@ import {cells} from '../data/cells.js';
 import {CARDS} from '../data/events.js';
 import {money,fmt,value,liquid,mgVal,umVal,groupOwned,worth} from './math.js';
 export function anLog(t){const a=AN();if(!a)return;a.L.push(S.round+'|'+t);if(a.L.length>4000)a.L.splice(0,a.L.length-4000)}
-export function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t}
+export function log(t){anLog(t);S.log.unshift(t);S.log.length=Math.min(S.log.length,200);S.msg=t;hooks.logged(t)}
 export function gain(p,a){p.cash+=a}
 export function mvAdd(p,from,to,k){if(from===to)return;S.mvN=(S.mvN||0)+1;S.mv=[...(S.mv||[]),{n:S.mvN,id:p.id,from,to,k}].slice(-8)}
 export function goBust(p,to,why){if(to)to.cash+=Math.max(0,p.cash);p.cash=0;p.out=true;{const a=AN();if(a)a.st[p.id].outR=S.round}hooks.sfx('bust');p.sh={};for(const[i,o]of Object.entries(S.own))if(o.o===p.id)delete S.own[i];log(p.name+(why||' обанкротился и выбывает'))}
@@ -23,8 +23,8 @@ export function toJail(p){mvAdd(p,p.pos,12,'fly');p.pos=12;p.jail=1;{const a=AN(
 export function giveCard(p){if(p.cards.length>=3)return;const k=Object.keys(CARDS)[Math.floor(rand01()*3)];p.cards.push(k);log(p.name+' получает приём «'+CARDS[k][0]+'»')}
 export function cardCost(p){return Math.max(20,Math.round(p.cash*.1))}
 export function useCard(p,k,target){const j=p.cards.indexOf(k);if(j<0)return;const cc=cardCost(p);if(p.cash<cc){log(p.name+': не хватает денег на приём');return}p.cash-=cc;{const a=AN();if(a)a.st[p.id].cards++}hooks.sfx('card');log(p.name+' платит '+fmt(cc)+' за приём');p.cards.splice(j,1);if(k==='x2'){p.x2=true;log(p.name+' включает «Двойную аренду»')}if(k==='law'){p.shield=true;log(p.name+' нанимает юриста: следующая аренда бесплатно')}if(k==='frz'){const t=S.ps[target];t.frozen=true;log(p.name+' замораживает '+t.name+': тот пропустит ход')}hooks.clearPick()}
-export function canBuild(p,i){const o=S.own[i],c=cells[i];return o&&o.o===p.id&&c.t==='p'&&o.br<5&&groupOwned(p,c.g)&&!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].m)&&!(S.built&&S.built[i])&&p.cash>=G[c.g].b}
-export function build(p,i){const c=cells[i];S.built=S.built||{};if(S.built[i])return;S.built[i]=1;p.cash-=G[c.g].b;S.own[i].br++;log(p.name+(S.own[i].br===5?' строит штаб-квартиру ':' открывает филиал ')+c.n.replace('­',''))}
+export function canBuild(p,i){const o=S.own[i],c=cells[i];return o&&o.o===p.id&&c.t==='p'&&o.br<5&&groupOwned(p,c.g)&&!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].m)&&!(S.built&&cells.some(x=>x.g===c.g&&S.built[x.i]))&&p.cash>=G[c.g].b}
+export function build(p,i){const c=cells[i];S.built=S.built||{};if(cells.some(x=>x.g===c.g&&S.built[x.i]))return;S.built[i]=1;p.cash-=G[c.g].b;S.own[i].br++;log(p.name+(S.own[i].br===5?' строит штаб-квартиру ':' открывает филиал ')+c.n.replace('­',''))}
 export function sellBr(p,i){const c=cells[i];if(!S.own[i]||!S.own[i].br)return;S.own[i].br--;p.cash+=Math.floor(G[c.g].b/2);log(p.name+' закрывает филиал '+c.n.replace('­',''))}
 export function sellCo(p,i){p.cash+=money(value(i)/2);delete S.own[i];log(p.name+' продаёт '+cells[i].n.replace('­','')+' банку')}
 export function anSnap(){const a=AN();if(!a)return;a.wr.push(S.ps.map(q=>q.out?0:worth(q)))}

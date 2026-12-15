@@ -1,11 +1,11 @@
 // Две-три вкладки одного браузера в проверочном режиме (?local): настоящий main.js из dist-test, LocalTransport, uid у каждой вкладки свой.
 // node net/browser.js  (из папки tests)
 const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');
-const ROOT=path.join(__dirname,'..','..');const DIST='dist-test';
+const ROOT=path.join(__dirname,'..','..');const PF=process.env.BM_PLATFORM||'';const DIST=PF?'dist-pikabu-test':'dist-test';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
 const serve=()=>new Promise(ok=>{const s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,DIST,u);if(!f.startsWith(path.join(ROOT,DIST))||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,()=>ok({url:'http://localhost:'+s.address().port+'/',close:()=>s.close()}))});
 let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
-(async()=>{require('child_process').execSync('npx vite build --outDir '+DIST,{cwd:ROOT,env:{...process.env,BM_TEST:'1'},stdio:'ignore'});
+(async()=>{require('child_process').execSync('npx vite build --outDir '+DIST,{cwd:ROOT,env:{...process.env,BM_TEST:'1',...(PF?{PLATFORM:PF,SUPABASE_URL:process.env.SUPABASE_URL||'https://stub-project.supabase.co',SUPABASE_ANON_KEY:process.env.SUPABASE_ANON_KEY||'stub'}:{})},stdio:'ignore'});
  const srv=await serve();const b=await chromium.launch({channel:'msedge'});const ctx=await b.newContext({viewport:{width:1300,height:950}});const errs=[];
  const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.addInitScript(()=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}))});await p.goto(srv.url+'?local');return p};
  const T=(p,c)=>p.evaluate(x=>window.__t(x),c);

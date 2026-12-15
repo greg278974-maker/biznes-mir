@@ -8,6 +8,7 @@ import {$} from './dom.js';
 import {MQ,STILL} from './common.js';
 import {piece} from './cosmetics.js';
 import {animMode,fxProbe} from './anim.js';
+import {ms} from './pace.js';
 import {bldDraw,bldFinish} from './buildings.js';
 import {cornerPts} from '../data/boards.js';
 import {side} from './board.js';
@@ -30,13 +31,13 @@ export function fxCollect(){if(FX.S!==S){fxSkip();Object.values(FX.el).forEach(e
  for(const id in by){fxStop(id);const q=S.ps[id];if(!q||q.out)continue;const fly=by[id].filter(s=>s.k==='fly').pop();if(fly)fxCaption(fly);
   if(animMode('move')!=='o'&&!document.hidden){FX.new[id]=by[id];FX.until=Math.max(FX.until,Date.now()+Math.min(FX_WAIT,by[id].reduce((t,s)=>t+fxDur(s),0)));fxProbe()}else if(fly)fxHit(fly.to)}}
 export function fxCaption(s){let e=$('fxcap');if(!e){e=document.createElement('div');e.id='fxcap';e.setAttribute('role','status');document.body.appendChild(e)}
- e.textContent=cellName(s.from)+' → '+cellName(s.to);e.hidden=false;{const b=$('board');if(b&&b.offsetWidth&&document.body.dataset.league&&matchMedia('(min-width:700.02px) and (min-height:520.02px)').matches&&$('setup').hidden){const r=b.getBoundingClientRect();e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height*.15)+'px'}else{e.style.left='';e.style.top=''}}clearTimeout(fxCaption.t);fxCaption.t=setTimeout(()=>{e.hidden=true},1500);
+ e.textContent=cellName(s.from)+' → '+cellName(s.to);e.hidden=false;{const b=$('board');if(b&&b.offsetWidth&&document.body.dataset.league&&matchMedia('(min-width:700.02px) and (min-height:520.02px)').matches&&$('setup').hidden){const r=b.getBoundingClientRect();e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height*.15)+'px'}else{e.style.left='';e.style.top=''}}clearTimeout(fxCaption.t);fxCaption.t=setTimeout(()=>{e.hidden=true},ms(1500));
  if(!STILL.matches&&e.animate)e.animate([{opacity:0,transform:'translate(-50%,-8px)'},{opacity:1,transform:'translate(-50%,0)',offset:.12},{opacity:1,transform:'translate(-50%,0)',offset:.85},{opacity:0,transform:'translate(-50%,-4px)'}],{duration:1500})}
 export function fxBox(i,cls,color){const c=$('c'+i),l=$('fxl');if(!c||!l||!c.offsetWidth)return null;const d=document.createElement('div');d.className='fbox '+cls;
  d.style.cssText='left:'+c.offsetLeft+'px;top:'+c.offsetTop+'px;width:'+c.offsetWidth+'px;height:'+c.offsetHeight+'px'+(color?';background:'+color:'');l.appendChild(d);return d}
 /* подсветка места прибытия */
-export function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animate([{opacity:1},{opacity:.35},{opacity:1},{opacity:.35},{opacity:1},{opacity:0}],{duration:1500});setTimeout(()=>d.remove(),1500)}
- document.querySelectorAll('.tc[data-i="'+i+'"]').forEach(e=>{e.classList.add('fxhit');setTimeout(()=>e.classList.remove('fxhit'),1500)})}
+export function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animate([{opacity:1},{opacity:.35},{opacity:1},{opacity:.35},{opacity:1},{opacity:0}],{duration:ms(1500)});setTimeout(()=>d.remove(),ms(1500))}
+ document.querySelectorAll('.tc[data-i="'+i+'"]').forEach(e=>{e.classList.add('fxhit');setTimeout(()=>e.classList.remove('fxhit'),ms(1500))})}
 /* где стоит фишка: середина всегда внутри своей клетки. Угол — центр; обычная клетка — цветная полоса, где нет названия и цены.
    k и n: место в веере, когда фишек на клетке несколько. Возвращает [x, y] середины */
 /* Этап 9т: точка привязки фишки одна для всех сторон и углов. Ступня (центр кольца) стоит по горизонтали в центре тела клетки (у угла - в центре видимой
@@ -111,9 +112,9 @@ export function fxRow(q){const k=S.ps.indexOf(q);for(const s of['#psum .pc','#pl
 const fxSum=q=>{const k=S.ps.indexOf(q);for(const[s,sel]of[['#psum .pc',':scope>b'],['#players .pl',':scope>span.num']]){const e=document.querySelectorAll(s)[k];if(!e||!e.getClientRects().length)continue;const n=e.querySelector(sel);if(n&&n.getClientRects().length)return n.getBoundingClientRect()}return null};
 export const FXM_MS=1200;
 export function fxMoney(q,d){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxm'+(d<0?' neg':'');e.textContent=(d>0?'+':'−')+fmt(Math.abs(d));e.setAttribute('aria-hidden','true');document.body.appendChild(e);
- const w=e.offsetWidth,h=e.offsetHeight,s=fxSum(q),x=s?Math.max(4,Math.min(innerWidth-w-4,s.right-w)):Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=s?Math.max(r.top,s.top-h*.35):Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
- e.style.transform=at(4);
- if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(3),offset:.15},{opacity:1,transform:at(6),offset:.7},{opacity:0,transform:at(8)}],{duration:FXM_MS,fill:'forwards',easing:'ease-out'});
+ const w=e.offsetWidth,h=e.offsetHeight,s=fxSum(q),x=s?Math.max(4,Math.min(innerWidth-w-4,s.right-w)):Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=s?s.bottom+1:Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
+ e.style.transform=at(0);
+ if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(-2),offset:.15},{opacity:1,transform:at(-4),offset:.7},{opacity:0,transform:at(-6)}],{duration:FXM_MS,fill:'forwards',easing:'ease-out'});
  setTimeout(()=>e.remove(),FXM_MS)}
 export function fxBust(q){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxout';e.textContent=q.name+': выбывает';e.style.cssText='width:'+r.width+'px;height:'+r.height+'px';document.body.appendChild(e);
  const at=dx=>'translate('+(r.left+dx)+'px,'+r.top+'px)';e.style.transform=at(0);

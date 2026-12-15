@@ -1,0 +1,21 @@
+// Этап 9ц: темп партии (множители, STILL, хранение) и текст плашек. Запуск: node tests/rules/pace.test.mjs
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const store={};globalThis.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+const P=await import('../../src/ui/pace.js'),L=await import('../../src/ui/plaque.js');
+let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
+t('множители: медленно 1.8, обычно 1.4, быстро 1.0',()=>{assert.deepEqual(P.PACE_K,{s:1.8,n:1.4,f:1});assert.equal(P.paceCalc('s',false,750),1350);assert.equal(P.paceCalc('n',false,750),1050);assert.equal(P.paceCalc('f',false,750),750)});
+t('«быстро» равно прежним значениям пауз (регресс)',()=>{for(const b of [750,650,350,120,700,520,1500,900,1800])assert.equal(P.paceCalc('f',false,b),b)});
+t('уменьшить движение: паузы не короче «Обычно»',()=>{assert.equal(P.paceCalc('f',true,1000),1400);assert.equal(P.paceCalc('n',true,1000),1400);assert.equal(P.paceCalc('s',true,1000),1800)});
+t('неизвестный режим считается «Обычно»',()=>assert.equal(P.paceCalc('zzz',false,1000),1400));
+t('настройка сохраняется в bm-pace и читается',()=>{P.paceSet('s');assert.equal(store['bm-pace'],'s');assert.equal(P.paceLoad(),'s');P.paceSet('f');assert.equal(P.paceLoad(),'f');P.paceSet('x');assert.equal(store['bm-pace'],'f');assert.equal(P.PACE.mode,'f')});
+t('без сохранённого значения по умолчанию «Обычно»',()=>{delete store['bm-pace'];assert.equal(P.paceLoad(),'n')});
+t('пауза на важном: +600 мс один раз',()=>{P.paceSet('f');P.paceBonus();assert.equal(P.msx(750),1350);assert.equal(P.msx(750),750)});
+t('пропуск паузы выполняет действие сразу и один раз',()=>{let c=0;P.paceWait(()=>{c++},100000);assert.equal(P.paceSkip(),true);assert.equal(c,1);assert.equal(P.paceSkip(),false)});
+const names=['Игрок','Бот Алия','Бот Арман'],bots=new Set(['Бот Алия','Бот Арман']),hum=['Игрок'];
+t('плашка: покупка бота',()=>{const r=L.plaqueOf('Бот Алия покупает Кремний за $131 000',names,bots,hum);assert.equal(r.txt,'Бот Алия покупает Кремний за $131 000');assert.equal(r.hit,false)});
+t('плашка: аренда боту от человека и человеку от бота ("вам")',()=>{const r=L.plaqueOf('Бот Арман платит Игрок аренду $26 000 за Кремний',names,bots,hum);assert.equal(r.txt,'Бот Арман платит вам аренду $26 000 за Кремний');assert.equal(r.hit,true);assert.equal(L.plaqueOf('Игрок платит Бот Арман аренду $26 000 за Кремний',names,bots,hum),null)});
+t('плашка: сделка, штраф, приём; броски и ходы без событий плашки не дают',()=>{assert.equal(L.plaqueOf('Бот Алия предлагает сделку Игрок',names,bots,hum).txt,'Бот Алия предлагает вам сделку');assert.equal(L.plaqueOf('Бот Алия сообщает в налоговую про Игрок: штраф $20 000',names,bots,hum).txt,'Бот Алия сообщает в налоговую про вас: штраф $20 000');assert.ok(L.plaqueOf('Бот Алия платит $20 000 за приём',names,bots,hum));
+ for(const s of ['Бот Алия бросает один кубик','Бот Алия проходит Старт: +$200 000','Бот Алия на клетке Кремний. Купить за $131 000?','Ходит Бот Арман','Игрок покупает Кремний за $10 000'])assert.equal(L.plaqueOf(s,names,bots,hum),null,s)});
+t('в коде нет прежних зашитых пауз бота и торгов вне pace.js',()=>{const b=readFileSync(new URL('../../src/ui/botloop.js',import.meta.url),'utf8'),a=readFileSync(new URL('../../src/ui/auction.js',import.meta.url),'utf8');assert.ok(!/setTimeout\(botAct,750|setTimeout\(\(\)=>\{botAct\.end/.test(b));assert.ok(!/setTimeout\(\(\)=>\{if\(!S\|\|S\.au!==A\)/.test(a))});
+console.log('всего проверок',n);

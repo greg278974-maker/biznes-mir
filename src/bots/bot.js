@@ -23,7 +23,7 @@ export function buyChoice(p){const i=S.offer,cost=value(i),c=cells[i];const comp
 export function botStep(p){
  if(S.phase==='audit'){const t=auditTarget(p);if(t)audit(p,t);afterLand();if(alive().length<2){hooks.over();return 'stop'}hooks.render();return 'again'}
  if(S.phase==='tele'){const tg=teleChoice(p);if(tg!==undefined)teleport(p,tg);else{log(p.name+' остаётся на месте');afterLand()}if(alive().length<2){hooks.over();return 'stop'}hooks.render();return 'again'}
- if(S.phase==='roll'){if(p.cards.includes('law')&&!p.shield)useCard(p,'law');if(p.cards.includes('x2')&&Object.values(S.own).filter(o=>o.o===p.id).length>=3)useCard(p,'x2');if(p.cards.includes('frz')){const t=alive().filter(q=>q!==p).sort((a,b)=>worth(b)-worth(a))[0];if(t)useCard(p,'frz',t.id)}if(p.jail&&p.free){p.free--;p.jail=0;log(p.name+' использует карточку «Аудит пройден»')}else if(p.jail&&p.cash>500){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50)}hooks.render();return 'spin'}
+ if(S.phase==='roll'){if(p.cards.includes('law')&&!p.shield)useCard(p,'law');if(p.cards.includes('x2')&&Object.values(S.own).filter(o=>o.o===p.id).length>=3)useCard(p,'x2');if(p.cards.includes('frz')){const t=alive().filter(q=>q!==p).sort((a,b)=>worth(b)-worth(a)||(a.id-p.id+S.ps.length)%S.ps.length-(b.id-p.id+S.ps.length)%S.ps.length)[0];if(t)useCard(p,'frz',t.id)}if(p.jail&&p.free){p.free--;p.jail=0;log(p.name+' использует карточку «Аудит пройден»')}else if(p.jail&&p.cash>500){p.jail=0;log(p.name+' платит '+fmt(50)+' и выходит с проверки');pay(p,50)}hooks.render();return 'spin'}
  else if(S.phase==='take')take(takeChoice(p));
  else if(S.phase==='buy')buy(buyChoice(p));
  else{if(botOffer(p))return 'stop';botManage(p);hooks.render();return 'end'}
@@ -36,8 +36,8 @@ export function botManage(p){for(const[i,o]of Object.entries(S.own))if(o.o===p.i
  if(p.cash>700){const cheap=OWN.filter(i=>S.price[i]<S.ipo[i]*.85).sort((a,b)=>S.price[a]/S.ipo[a]-S.price[b]/S.ipo[b]);if(cheap.length){const i=cheap[0],n=Math.floor(p.cash*.15/S.price[i]);if(n>0){trade(p,i,n);log(p.name+' покупает '+n+' акц. '+cells[i].n.replace('­',''))}}}}
 export function botOffer(b){if(!tradesLeft()||S.lastTr&&S.lastTr[b.id]>=S.round-2)return false;
  for(const g of Object.keys(G)){const grp=cells.filter(x=>x.g===g);const mine=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===b.id);if(mine.length!==grp.length-1)continue;
-  const miss=grp.find(x=>!S.own[x.i]||S.own[x.i].o!==b.id);if(!S.own[miss.i])continue;const ow=S.ps[S.own[miss.i].o];if(ow.bot||ow.out||!tradable(ow,miss.i))continue;
-  const price=Math.round(coVal(miss.i)*(1.35+rand01()*.4)/10)*10;if(b.cash-price<250)continue;
+  const miss=grp.find(x=>!S.own[x.i]||S.own[x.i].o!==b.id);if(!S.own[miss.i])continue;const ow=S.ps[S.own[miss.i].o];if((ow.bot&&!ow.proxy)||ow.out||!tradable(ow,miss.i))continue;/* proxy: игрок-человек симулятора (engine/headless.js), в игре поля нет */
+  const price=Math.round(coVal(miss.i)*(cells[miss.i].t==='p'?2+rand01():1.35+rand01()*.4)/10)*10;if(b.cash-price<250)continue;
   S.trades=(S.trades||0)+1;S.lastTr=S.lastTr||{};S.lastTr[b.id]=S.round;const T={a:[miss.i],b:[],ma:0,mb:price};log(b.name+' предлагает '+ow.name+' купить '+cells[miss.i].n.replace('­','')+' за '+fmt(price));S.phase0=S.phase;S.phase='offer';S.trq={from:b.id,to:ow.id,T,bot:true};hooks.render();
   hooks.tradeAsk(b,ow,T);return true}
  return false}
@@ -53,7 +53,7 @@ export function botJudge(b,from,T){let get=T.mb,give=T.ma;T.b.forEach(i=>{get+=b
  if(need>from.cash-T.mb)return{ok:false,need,why:'нужна доплата около '+fmt(need)};
  return{ok:false,need}}
 export function auMax(q,i){const c=cells[i],v=value(i);const others=cells.filter(x=>x.g===c.g&&x.i!==i);const mine=others.filter(x=>S.own[x.i]&&S.own[x.i].o===q.id).length;const blocks=others.some(x=>S.own[x.i]&&S.own[x.i].o!==q.id);
- let k=.55+rand01()*.35;if(mine)k+=mine===others.length?.7:.3;if(blocks&&!mine)k-=.15;if(S.price[i]<S.ipo[i]*.8)k+=.15;return Math.min(money(v*k),q.cash-(q.cash>400?120:40))}
+ let k=.8+rand01()*.35;if(mine)k+=mine===others.length?.7:.3;if(blocks&&!mine)k-=.15;if(S.price[i]<S.ipo[i]*.8)k+=.15;return Math.min(money(v*k),q.cash-(q.cash>400?120:40))}
 
 /* бот сам добирает деньги, когда нечем платить: акции, залог дешёвых компаний, филиалы за полцены, остальной залог */
 export function raise(p,amt){
@@ -65,4 +65,6 @@ export function raise(p,amt){
  for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
 
 /* владелец-бот отвечает на перекупку: не отдаёт, если без этой компании не собрать отрасль, иначе чаще соглашается */
+/* 9ш: потолок цены выкупа для бота-покупателя: не меньше его собственного предложения x1.5, не больше наличных; выше только там, где компания нужна ему по botWorth */
+export function takeLimit(b,i){return Math.min(b.cash,Math.max(S.tk,botWorth(b,i,true)))}
 export function takeAnswer(ow,i){const c=cells[i];const others=cells.filter(x=>x.g===c.g&&x.i!==i);const keeps=others.length&&others.every(x=>S.own[x.i]&&S.own[x.i].o===ow.id);return !keeps&&(ow.cash<200||rand01()<.55)}

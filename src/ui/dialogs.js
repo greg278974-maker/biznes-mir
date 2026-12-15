@@ -1,7 +1,9 @@
 /* Общие окна: информационное окно, предложение владельцу, ожидание ответа, перелёт на Мальдивы, подтверждение, блок «Партия». Окна долга, аукциона и сделок остаются в main.js (5в-4б). Связь с main.js идёт через hooks. */
 import {S,NET,UI} from '../state/store.js';
 import {hooks} from '../rules/hooks.js';
-import {cur,fmt,value} from '../rules/math.js';
+import {cur,fmt,value,coVal} from '../rules/math.js';
+import {counterRange,COUNTER_TRIES} from '../rules/buy.js';
+import {parseMoney,plainMoney,step} from './trademoney.js';
 import {teleTargets} from '../rules/land.js';
 import {cells} from '../data/cells.js';
 import {CORNER} from '../data/corner.js';
@@ -13,8 +15,15 @@ import {debtUI} from './debt.js';
 import {auDraw} from './auction.js';
 export function infoBox(html){const box=$('pickov');box.innerHTML='<div class="dlg" role="dialog">'+html+'<button type="button" class="alt" data-x="1" style="width:100%;margin-top:10px">Закрыть</button></div>';box.onclick=e=>{if(e.target===box||e.target.closest('[data-x]'))box.hidden=true};box.hidden=false}
 export function askOwner(){const p=cur(),i=S.offer,ow=S.ps[S.own[i].o],c=cells[i];if(NET.on&&ow.id!==NET.me)return;
- $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button></div>`;
- $('modal').hidden=false;$('offOk').onclick=()=>hooks.dispatch({t:'offer',ok:true});$('offNo').onclick=()=>hooks.dispatch({t:'offer',ok:false})}
+ const can=!NET.on&&p.bot&&!ow.bot;/* 9ш: встречная цена только против бота и только локально */
+ $('mbody').innerHTML=`<h2>Предложение для ${esc(ow.name)}</h2><p><b>${esc(p.name)}</b> хочет купить вашу компанию <b>${esc(c.n.replace('­',''))}</b> за <b class="num">${fmt(S.tk)}</b>. Это в полтора раза дороже её цены.</p><p class="hint">Если согласитесь, деньги сразу поступят вам, а компания перейдёт к покупателю. Отрасль: ${G[c.g].n}.</p><p class="hint">Цена банка этой компании: ${fmt(coVal(i))}.</p><div class="acts" style="margin-top:12px"><button class="gold" id="offOk">Продать за ${fmt(S.tk)}</button><button class="alt" id="offNo">Отказаться</button>${can?'<button class="alt" id="offCt" title="Предложите другую цену: бот ответит сразу">Назвать свою цену</button>':''}</div>${can?'<div id="offCtBox" hidden><div class="tr-lab">Ваша цена (полные доллары, шаг 10 000):</div><div class="tr-money"><input type="text" inputmode="numeric" autocomplete="off" id="ctP" aria-label="Ваша цена"><span class="tr-cur">долларов</span></div><div class="tr-btns">'+[['-10 000','-10'],['+10 000','10'],['+50 000','50'],['+100 000','100']].map(([t,d])=>'<button type="button" class="alt tr-q" data-ctd="'+d+'">'+t+'</button>').join('')+'</div><div class="tr-own" id="ctRange"></div><div class="tr-err" id="ctMsg"></div><div class="acts" style="margin-top:6px"><button class="gold" id="ctGo">Предложить</button></div></div>':''}`;
+ $('modal').hidden=false;$('offOk').onclick=()=>hooks.dispatch({t:'offer',ok:true});$('offNo').onclick=()=>hooks.dispatch({t:'offer',ok:false});
+ if(can){const R=counterRange(),clamp=v=>Math.max(R.min,Math.min(R.max,v)),used=()=>S.ctr&&S.ctr.k===S.round+':'+S.turn+':'+i?S.ctr.n:0,note=()=>{$('ctRange').textContent='От '+fmt(R.min)+' до '+fmt(R.max)+'. Попыток осталось: '+(COUNTER_TRIES-used())+' из '+COUNTER_TRIES};
+  let val=clamp(Math.round(S.tk*1.2/10)*10);const inp=$('ctP'),show=()=>{inp.value=plainMoney(val)};
+  $('offCt').onclick=()=>{$('offCtBox').hidden=false;$('offCt').hidden=true;show();note();if(used()>=COUNTER_TRIES){inp.disabled=true;$('ctGo').disabled=true}};
+  inp.oninput=()=>{if(/^[\d\s]+$/.test(inp.value))inp.value=inp.value.replace(/\s/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,' ');val=clamp(parseMoney(inp.value,R.max))};inp.onblur=show;inp.onfocus=()=>inp.select();
+  $('mbody').querySelectorAll('[data-ctd]').forEach(bt=>bt.onclick=()=>{val=clamp(step(val,+bt.dataset.ctd,R.max));$('ctMsg').textContent='';show()});
+  $('ctGo').onclick=()=>{val=clamp(parseMoney(inp.value,R.max));show();const r=hooks.dispatch({t:'counterTake',price:val});if(r&&r.ok)return;$('ctMsg').textContent=(r&&r.msg)||'';note();if(r&&(r.over||r.left<=0)){inp.disabled=true;$('ctGo').disabled=true}}}}
 /* окно, ответа в котором ждёт игра (на этом устройстве): определяется по состоянию, а не по тому, что нарисовано */
 export function waiting(){if(!S||S.over)return null;const mine=q=>!!q&&!q.bot&&!q.out&&(!NET.on||q.id===NET.me);
  if(S.debts&&S.debts.length)return mine(S.ps[S.debts[0]])?['Вернуться к долгу',debtUI]:null;

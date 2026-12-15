@@ -35,7 +35,7 @@ const setup=p=>T(p,'S.turn=0;S.phase="end";S.debts=[];S.own={9:{o:2,br:0},13:{o:
  await T(p,'delete S.trades;S.phase="end";render()');await p.reload();await p.click('#resume');await wait(p,300);
  ok(await T(p,'S.trades===undefined')&&(await btns(p)).every(x=>!x[0]&&x[1]==='Осталось сделок: 2'),'старое сохранение без поля: считается ноль');
  /* согласие тоже считается: дарим боту деньги, он принимает */
- await T(p,'S.ps[2].bot=true;delete S.trq;S.trades=0');await setup(p);await p.click('#players [data-trade="2"]');await p.fill('#trMb','100');await p.click('#trGo');await wait(p,200);
+ await T(p,'S.ps[2].bot=true;delete S.trq;S.trades=0');await setup(p);await p.click('#players [data-trade="2"]');await p.fill('#trMb','100000');await p.click('#trGo');await wait(p,200);
  ok(await T(p,'S.ps[0].cash===1400&&S.trades===1')&&await p.isHidden('#modal'),'принятая сделка тоже засчитана',await T(p,'[S.ps[0].cash,S.trades]'));
  /* бот */
  const bot=await T(p,`(()=>{S.ps[2].bot=true;S.ps[2].cash=5000;const grp=cells.filter(x=>x.g===cells[9].g);S.own={};grp.slice(1).forEach(c=>S.own[c.i]={o:2,br:0});S.own[grp[0].i]={o:0,br:0};
