@@ -8,7 +8,8 @@ import {$} from './dom.js';
 import {MQ,STILL} from './common.js';
 import {piece} from './cosmetics.js';
 import {animMode,fxProbe} from './anim.js';
-import {bldDraw,bldFinish,lift} from './buildings.js';
+import {bldDraw,bldFinish} from './buildings.js';
+import {cornerPts} from '../data/boards.js';
 import {side} from './board.js';
 /* ===== анимации и эффекты: только отображение, правила игры их не читают ===== */
 /* три замера подряд ниже 30 кадров в секунду отключают анимации до перезагрузки */
@@ -38,28 +39,45 @@ export function fxHit(i){const d=fxBox(i,'hit');if(d){if(!STILL.matches)d.animat
  document.querySelectorAll('.tc[data-i="'+i+'"]').forEach(e=>{e.classList.add('fxhit');setTimeout(()=>e.classList.remove('fxhit'),1500)})}
 /* где стоит фишка: середина всегда внутри своей клетки. Угол — центр; обычная клетка — цветная полоса, где нет названия и цены.
    k и n: место в веере, когда фишек на клетке несколько. Возвращает [x, y] середины */
-export function fxSpot(i,k,n,h=0){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
- const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0,up=lift(i);
- if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),m?T+H/2+Math.abs(d)*3-up:T+H*.955-h/2-Math.abs(d)*1-up];
- /* 9л: фишки на компьютере стоят в зоне полоски сектора и выстраиваются вдоль неё, на название и цену не заходят */
- /* 9н: на клетке с филиалами значок домика занимает полоску: фишка стоит в теле у стыка с полоской, домик не закрывает */
- {const ln=$('l'+i),ow=S&&S.own[i];if(!m&&ln&&ln.offsetWidth&&ow&&ow.br){const g=h/2+3;if(s==='b')return[L+W/2+fan(W,.76),T+g-Math.abs(d)*2-up];if(s==='t')return[L+W/2+fan(W,.76),T+H-g+Math.abs(d)*2-up];return[s==='l'?L+W-h*.3-4-Math.abs(d)*2:L+h*.3+4+Math.abs(d)*2,T+H/2+fan(H,.76)-up]}}
- {const ln=$('l'+i);if(!m&&ln&&ln.offsetWidth){const lx=ln.offsetLeft,ly=ln.offsetTop,lw=ln.offsetWidth,lh=ln.offsetHeight;return(s==='b'||s==='t')?[lx+lw/2+fan(lw,.9),ly+lh/2-up]:[lx+lw/2,ly+lh/2+fan(lh,.9)-up]}}
- const e=m?4:9;
- if(s==='b'||s==='t')return[L+W/2+fan(W,.76),(s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2)-up];
- return[s==='l'?L+W-e-Math.abs(d)*2:L+e+Math.abs(d)*2,T+H/2+fan(H,.76)-up]}
+/* Этап 9т: точка привязки фишки одна для всех сторон и углов. Ступня (центр кольца) стоит по горизонтали в центре тела клетки (у угла - в центре видимой
+   области карточки внутри скоса), по вертикали на 73.5% высоты тела от его верхнего края. Тело - клетка без полоски сектора. Кольцо не ближе 6 px к нижнему краю.
+   Возвращает центр картинки фишки; кольцо: ширина 1.2w, высота .545w, низ на 4% высоты ниже картинки (см. .tk::before). */
+const RING_UP=.2727,FOOT=.735;
+const scan=(P,ax,v)=>{const r=[];for(let k=0;k<P.length;k++){const[a,b]=[P[k],P[(k+1)%P.length]],i=ax==='y'?1:0,j=1-i;if((a[i]-v)*(b[i]-v)<=0&&a[i]!==b[i])r.push(a[j]+(b[j]-a[j])*(v-a[i])/(b[i]-a[i]))}return r.length?[Math.min(...r),Math.max(...r)]:null};
+export function fxSpot(i,k,n,h=0,w=0){const c=$('c'+i),L=c.offsetLeft,T=c.offsetTop,W=c.offsetWidth,H=c.offsetHeight,s=side(i),d=n>1?k-(n-1)/2:0,m=MQ.matches;
+ if(m){const e=4;
+  if(s==='corner')return[L+W/2+(n>1?d*Math.min(W*.24,W*.66/(n-1)):0),T+H/2+Math.abs(d)*3];
+  const fan=(len,share)=>n>1?d*Math.min(len*.24,len*share/(n-1)):0;
+  if(s==='b'||s==='t')return[L+W/2+fan(W,.76),s==='b'?T+e+Math.abs(d)*2:T+H-e-Math.abs(d)*2];
+  return[s==='l'?L+W-e-Math.abs(d)*2:L+e+Math.abs(d)*2,T+H/2+fan(H,.76)]}
+ const ln=$('l'+i),ring=RING_UP*w,footDy=1.04*h-ring;let bt=T,bb=T+H,bl=L,br=L+W,xl,xr;
+ if(s!=='corner'&&ln&&ln.offsetWidth){const lt=ln.offsetTop,lb=lt+ln.offsetHeight,ll=ln.offsetLeft,lr=ll+ln.offsetWidth;
+  if(s==='b')bt=lb;else if(s==='t')bb=lt;else if(s==='l')br=ll;else bl=lr}
+ let fy=bt+FOOT*(bb-bt);
+ if(s==='corner'){const P=cornerPts(i,+document.body.dataset.league);
+  const sp=y=>{const q=scan(P,'y',(y-T)/H);return q?[L+q[0]*W,L+q[1]*W]:[L,L+W]};
+  const vb=scan(P,'x',.5),lim=vb?T+vb[1]*H:T+H;fy=Math.min(fy,lim-6-ring);
+  const s1=sp(fy),s2=sp(fy+ring);xl=Math.max(s1[0],s2[0]);xr=Math.min(s1[1],s2[1]);if(xr<=xl){xl=L;xr=L+W}}
+ else{xl=bl;xr=br}
+ const span=Math.max(0,xr-xl-1.2*w-4),step=n>1?Math.min(.62*w,span/(n-1)):0;
+ fy=Math.min(fy,bb-6-ring);
+ /* 9ф: в верхнем и нижнем ряду ступни выше цены клетки: нижний край фишки над ценой, голова остаётся внутри клетки; если места не хватает, голова важнее */
+ if((s==='t'||s==='b')&&h){const pz=c.querySelector('.pz');if(pz&&pz.offsetHeight){const pto=pz.getBoundingClientRect().top-c.getBoundingClientRect().top;fy=Math.max(Math.min(fy,T+pto-1-ring+.04*h),T+1.04*h-ring)}}
+ return[(xl+xr)/2+d*step,fy-footDy+h/2]}
 /* конец render: по одному постоянному элементу на игрока; движение анимирует его же */
 export function fxTokens(){const l=$('fxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;const w0=Math.max(14,Math.round(c1.offsetWidth*.58)),me=cur(),live=S.ps.filter(q=>!q.out);
  for(const id in FX.el)if(!live.some(q=>q.id==id)){fxStop(id);FX.el[id].remove();delete FX.el[id]}
+ /* 9т: рост фишки один у всех: не больше 80% высоты тела самой низкой клетки (верхний и нижний ряд) и не меньше 30 px; голова не выше тела */
+ const pcs=new Map(live.map(q=>[q,piece(q)]));let hT=0;if(!MQ.matches){const l1=$('l1'),B=l1?c1.offsetHeight-l1.offsetHeight:0;if(B>0){const rm=Math.max(...[...pcs.values()].map(x=>x.ratio));hT=Math.max(30,Math.min(.8*B,FOOT*B/(1.04-RING_UP/rm)))}}
  for(const q of live){let e=FX.el[q.id];if(!e||!e.isConnected){e=FX.el[q.id]=document.createElement('u');e.className='tk';e.dataset.p=q.id;l.appendChild(e)}
-  const pc=piece(q),pic=pc.html;let w=w0;if(!MQ.matches){const l1=$('l1'),Tl=l1?Math.min(l1.offsetWidth,l1.offsetHeight):0;if(Tl){const hT=Tl*1.1;w=Math.max(10,Math.round(hT/pc.ratio))}}
+  const pc=pcs.get(q),pic=pc.html;let w=w0;if(hT){w=Math.max(10,hT/pc.ratio);if(live.filter(x=>x.pos===q.pos).length>3)w*=.85}
   if(e._h!==pic){e._h=pic;e.innerHTML=pic}e.style.width=w+'px';e.style.setProperty('--pc',q.col);e.classList.toggle('me',q===me);
-  const h=w*pc.ratio,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length,h),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
+  const h=w*pc.ratio,same=live.filter(x=>x.pos===q.pos).sort((a,b)=>(a===me)-(b===me)),[x,y]=fxSpot(q.pos,same.indexOf(q),same.length,h,w),end=[Math.max(w*.11,Math.min(l.clientWidth-w*1.11,x-w/2)),y-h/2];/* кольцо не выходит за поле: иначе телефон расширяет страницу */
   e.style.transform='translate('+end[0]+'px,'+end[1]+'px)';e.style.zIndex=Math.round(y+h/2)+same.indexOf(q);
   if(FX.new[q.id])fxMove(q,e,w,h,end)}}
 export function fxMove(q,e,w,h,end){const segs=FX.new[q.id],durs=segs.map(fxDur),sum=durs.reduce((a,b)=>a+b,0),T=[],G=[],timers=[],lift=Math.max(w,h*.6);
  const sh=document.createElement('i');sh.className='fsh';sh.style.cssText='width:'+w+'px;height:'+w*.5+'px';$('fxl').insertBefore(sh,e);
- const spot=i=>{const[x,y]=fxSpot(i,0,1,h);return[x-w/2,y-h/2]},tr=(p,up,sc)=>'translate('+p[0]+'px,'+(p[1]-up)+'px) scale('+sc+')',gr=(p,sc)=>'translate('+p[0]+'px,'+(p[1]+h-w*.36)+'px) scale('+sc+')';
+ const spot=i=>{const[x,y]=fxSpot(i,0,1,h,w);return[x-w/2,y-h/2]},tr=(p,up,sc)=>'translate('+p[0]+'px,'+(p[1]-up)+'px) scale('+sc+')',gr=(p,sc)=>'translate('+p[0]+'px,'+(p[1]+h-w*.36)+'px) scale('+sc+')';
  let t0=0;segs.forEach((s,n)=>{const path=fxPath(s),pts=path.map((i,k)=>n===segs.length-1&&k===path.length-1?end:spot(i)),d=durs[n]/sum,at=x=>Math.min(1,t0+x*d);
   const add=(x,p,up,sc,op,ease,gsc,gop)=>{T.push({transform:tr(p,up,sc),opacity:op,offset:at(x),easing:ease||'linear'});G.push({transform:gr(p,gsc),opacity:gop,offset:at(x)})};
   if(s.k==='fly'){const p=pts[0],r=pts[pts.length-1],o=[r[0]+(p[0]-r[0])*.18,r[1]+(p[1]-r[1])*.18];
@@ -89,11 +107,14 @@ export function fxEffects(){
   if(was===undefined)continue;if(bust)fxBust(q);else if(d)fxMoney(q,d)}}
 /* где сейчас видна строка игрока: плашка над полем или правая панель */
 export function fxRow(q){const k=S.ps.indexOf(q);for(const s of['#psum .pc','#players .pl']){const e=document.querySelectorAll(s)[k];if(!e||!e.getClientRects().length)continue;const r=e.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight&&r.width)return r}return null}
+/* цифра денег в карточке игрока: у плашки над полем это <b>, у правой панели - первый .num; подпись прижимается к её правому краю */
+const fxSum=q=>{const k=S.ps.indexOf(q);for(const[s,sel]of[['#psum .pc',':scope>b'],['#players .pl',':scope>span.num']]){const e=document.querySelectorAll(s)[k];if(!e||!e.getClientRects().length)continue;const n=e.querySelector(sel);if(n&&n.getClientRects().length)return n.getBoundingClientRect()}return null};
+export const FXM_MS=1200;
 export function fxMoney(q,d){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxm'+(d<0?' neg':'');e.textContent=(d>0?'+':'−')+fmt(Math.abs(d));e.setAttribute('aria-hidden','true');document.body.appendChild(e);
- const w=e.offsetWidth,x=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
- e.style.transform=at(14);
- if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(12),offset:.2},{opacity:1,transform:at(18),offset:.75},{opacity:0,transform:at(24)}],{duration:1000,fill:'forwards'});
- setTimeout(()=>e.remove(),1000)}
+ const w=e.offsetWidth,h=e.offsetHeight,s=fxSum(q),x=s?Math.max(4,Math.min(innerWidth-w-4,s.right-w)):Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=s?Math.max(r.top,s.top-h*.35):Math.max(22,r.top+4),at=up=>'translate('+x+'px,'+(y-up)+'px)';
+ e.style.transform=at(4);
+ if(!STILL.matches)e.animate([{opacity:0,transform:at(0)},{opacity:1,transform:at(3),offset:.15},{opacity:1,transform:at(6),offset:.7},{opacity:0,transform:at(8)}],{duration:FXM_MS,fill:'forwards',easing:'ease-out'});
+ setTimeout(()=>e.remove(),FXM_MS)}
 export function fxBust(q){const r=fxRow(q);if(!r)return;const e=document.createElement('div');e.className='fxout';e.textContent=q.name+': выбывает';e.style.cssText='width:'+r.width+'px;height:'+r.height+'px';document.body.appendChild(e);
  const at=dx=>'translate('+(r.left+dx)+'px,'+r.top+'px)';e.style.transform=at(0);
  if(!STILL.matches)e.animate([{transform:at(0),opacity:0},{transform:at(-9),opacity:1,offset:.1},{transform:at(8),offset:.2},{transform:at(-6),offset:.3},{transform:at(4),offset:.4},{transform:at(0),opacity:1,offset:.5},{transform:at(0),opacity:1,offset:.8},{transform:at(0),opacity:0}],{duration:1400,fill:'forwards'});

@@ -54,6 +54,7 @@ import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
 import {PUB,ROTATE_EVERY,ROTATE_COUNT,ROTATE_PRICE_VAR,BENCH,PUB_CODE,POOL} from './data/companies.js';
 import {NEWS_T,NEWS_PCT,NEWS_KEEP,NEWS_OWNED,NEWS_START,NEWS_ROTATE_MS} from './data/news.js';
 import './ui/pcard.js';
+import './ui/reset.js';
 import {G} from './data/board.js';
 import {cells,OWN} from './data/cells.js';
 {
@@ -110,7 +111,7 @@ $('modal').onclick=e=>{if(e.target.id!=='modal'||!S)return;if(modalInfo())return
  /* окно ждёт ответа и закрывает всё поле: нажатие по затемнению над клеткой показывает её карточку */
  for(const x of document.elementsFromPoint(e.clientX,e.clientY)){const c=x.closest('.c,.lane,.tc');if(c&&c.dataset.i!==undefined)return peek(+c.dataset.i)}};
 $('peek').onclick=e=>{if(e.target.id==='peek')peekClose()};
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('askov').hidden)$('askov').hidden=true;else if(!$('pickov').hidden)$('pickov').hidden=true;else if(!$('optov').hidden)$('optov').hidden=true;else if(!$('peek').hidden)peekClose();else if(!$('modal').hidden&&modalInfo())modalClose()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('rstov').hidden)$('rstov').hidden=true;else if(!$('askov').hidden)$('askov').hidden=true;else if(!$('pickov').hidden)$('pickov').hidden=true;else if(!$('optov').hidden)$('optov').hidden=true;else if(!$('peek').hidden)peekClose();else if(!$('modal').hidden&&modalInfo())modalClose()});
 $('gameActs').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S||S.over)return;
  if(b.dataset.end)return ask('Завершить партию сейчас? Победит самый богатый','Капитал: деньги, компании, филиалы и акции.','Завершить',endGame);
  const q=S.ps[+b.dataset.resign];ask('Сдаться, '+q.name+'?','Вы выбываете из партии, ваши компании возвращаются банку. Остальные продолжают.','Сдаться',()=>{if(S&&!S.over)dispatch({t:'resign',id:q.id})})};

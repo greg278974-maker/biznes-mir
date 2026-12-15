@@ -6,6 +6,8 @@ import {richest} from '../rules/land.js';
 import {TITLES} from '../data/game.js';
 import {NEWS_ROTATE_MS} from '../data/news.js';
 import {fameOf} from '../state/fame.js';
+import {tokLoad} from '../state/tokens.js';
+import {medalRows} from './medals.js';
 import {$,esc} from './dom.js';
 import {MQ,viewer} from './common.js';
 import {COS,avatarNo,drawSlots,pickFace,pickToken,tokenOf,cosSave} from './cosmetics.js';
@@ -28,6 +30,10 @@ export function centreInfo(){const k=S.limit?(S.round-1+S.turn/S.ps.length)/S.li
 export const ME=document.createElement('button');ME.type='button';ME.id='me';ME.onclick=e=>{e.stopPropagation();profile()};
 /* где стоит: телефон — в полосе с кубиками и видом, широкий экран — верх правой колонки, средний — над игроками */
 export function mePlace(){const b=$('board'),mid=b.querySelector('.mid');if(!mid)return;
+ /* 9у: на широком экране (больше 1250 px) журнал живёт в левой панели под «Компаниями», на узком остаётся в центре поля (на телефоне его ставит placeMobile) */
+ {const lg=$('log'),side=document.querySelector('.pl-left');let lb=$('logbox');
+  if(lg&&side){if(!MQ.matches&&innerWidth>1250){if(!lb){lb=document.createElement('div');lb.className='box';lb.id='logbox';lb.setAttribute('data-hold','');lb.innerHTML='<h2>Журнал</h2>'}if(lb.parentNode!==side)side.appendChild(lb);if(lg.parentNode!==lb)lb.appendChild(lg)}
+   else if(lb){if(lg.parentNode===lb)mid.appendChild(lg);lb.remove()}}}
  {const box=$('players').closest('.box'),side=document.querySelector(!MQ.matches&&innerWidth>1250?'.pl-left':'.pl-right');if(box.parentNode!==side)side.prepend(box)}
  const to=MQ.matches?(tapeOn()?$('mmid'):mid):innerWidth>1250?document.querySelector('.pl-right'):document.querySelector('.wrap');
  if(!to||ME.parentNode===to)return;to===mid||to.id==='mmid'?to.appendChild(ME):to.prepend(ME)}
@@ -40,7 +46,7 @@ export function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fame
   $('mrnd').textContent=matchMedia('(orientation:portrait) and (max-height:700px)').matches?(S.over?'Конец партии':'Круг '+S.round+(S.limit?'/'+S.limit:''))+' · в партии '+hooks.cmoney(worth(q))+' · всего '+hooks.cmoney(f.total):$('rnd').textContent+' · в партии '+hooks.cmoney(worth(q))}}
 /* окно профиля: информационное, поверх окна с ожидаемым ответом оно открывается отдельным слоем */
 export function profile(){if(!S)return;const q=viewer();if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),over_=!!waiting()||S.over,box=over_?$('peek'):$('mbody');
- const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p></div></div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
+ const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p><p class="tok"><i class="coin"></i><b class="num">'+tokLoad().n+'</b> жетонов</p></div></div><div class="pcd">'+medalRows(f,MQ.matches||innerHeight<760?6:0)+'</div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
  if(over_){box.innerHTML='<div class="dlg" role="dialog">'+h+'</div>';box.hidden=false;$('peekX').onclick=peekClose}else{$('modal').dataset.kind='';box.innerHTML=h;$('modal').hidden=false;$('mclose').onclick=modalClose}
  $('profTk').onclick=()=>!MQ.matches?pickFace(avatarNo(q),S.ps.filter(x=>x!==q).map(avatarNo),n=>{COS.faces[NET.on?0:q.id%4]=n;cosSave();drawSlots();over_?peekClose():modalClose();
   if(NET.on&&!NET.host)return hooks.netSend({t:'face',avatar:n});q.avatar=n;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.avatar=n}hooks.render()}):pickToken(tokenOf(q),S.ps.filter(x=>x!==q).map(tokenOf),skin=>{COS.slots[NET.on?0:q.id%4]=skin;cosSave();drawSlots();over_?peekClose():modalClose();

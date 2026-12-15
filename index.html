@@ -49,11 +49,12 @@
 <nav class="mnav" id="mnav"><button data-tab="field" class="on">Поле</button><button data-tab="players">Игроки</button><button data-tab="firms">Компании</button></nav>
 <button class="alt snd" id="sndBtn">Звук: вкл</button>
 <div class="ov" id="pickov" hidden></div>
-<div class="ov" id="optov" hidden><div class="dlg" role="dialog" aria-label="Настройки"><h2>Настройки</h2><div class="opts"></div><button type="button" class="gold" id="optX" style="width:100%;margin-top:12px">Готово</button></div></div>
+<div class="ov" id="optov" hidden><div class="dlg" role="dialog" aria-label="Настройки"><h2>Настройки</h2><div class="opts"></div><div class="odata"><h3>Данные</h3><button type="button" class="alt" id="resetBtn">Сбросить мой результат</button></div><button type="button" class="gold" id="optX" style="width:100%;margin-top:12px">Готово</button></div></div>
 <div class="ov" id="modal" hidden><div class="dlg" id="mbody"></div></div>
 <div class="ov" id="peek" hidden></div>
 <div class="ov" id="netov" hidden><div class="dlg" id="netbody"></div></div>
 <div class="ov" id="askov" hidden><div class="dlg" role="alertdialog" aria-labelledby="askText"><h2 id="askText"></h2><p class="hint" id="askHint"></p><div class="acts"><button class="gold" id="askYes"></button><button class="alt" id="askNo">Продолжить</button></div></div></div>
+<div class="ov" id="rstov" hidden><div class="dlg" role="alertdialog" aria-labelledby="rstText"><h2 id="rstText"></h2><p class="hint">Исчезнут лига и титул (вернётся «Стартапер»), медали, накопленное, партии и победы, жетоны. Имя, настройки, аватар, фишка и косметика останутся.</p><div class="acts"><button class="gold" id="rstNo">Отмена</button><button class="alt rstyes" id="rstYes">Да, сбросить</button></div></div></div>
 
 <script src="config.js"></script>
 <script>/* ?sb=test: тестовый проект Supabase из config.test.js (в git не входит, лежит в public/) */if(/[?&]sb=test(&|$)/.test(location.search))document.write('<script src="config.test.js"><\/script>')</script>

@@ -1,0 +1,33 @@
+// 9р-2: сброс результата игрока из настроек. node tests/smoke-reset.cjs [папка снимков]
+const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
+const OUT=path.join(__dirname,'shots',process.argv[2]||'after9r2');fs.mkdirSync(OUT,{recursive:true});
+const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];u=u.slice(P.length-1);if(u==='/')u='/index.html';const f=path.join(dir,u);if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',M[path.extname(f)]||'x');fs.createReadStream(f).pipe(r)});
+(async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
+for(const [w,h] of [[1300,950],[360,640]]){const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.setItem('bm-name','Тест');localStorage.setItem('bm-fame',JSON.stringify({'тест':{name:'Тест',total:70000,wins:3,games:12},'другой':{name:'Другой',total:500,wins:0,games:1}}));localStorage.setItem('bm-tokens','42');localStorage.setItem('bm-snd','1')});
+ await p.goto('http://localhost:'+srv.address().port+P);await p.waitForSelector('#nm0',{state:'attached'});await p.waitForTimeout(600);
+ const ls=k=>p.evaluate(k=>localStorage.getItem(k),k),fame=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bm-fame')||'{}'));
+ await p.evaluate(()=>{const e=document.getElementById('nm0');e.value='Тест';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
+ ok(/Магнат/.test(await p.textContent('#hprof')),w+' до сброса на главном экране лига Магнат');
+ await p.click('#setOptBtn');await p.waitForTimeout(200);
+ ok(await p.isVisible('#resetBtn')&&(await p.textContent('#resetBtn')).trim()==='Сбросить мой результат',w+' в настройках есть блок Данные и кнопка');
+ ok(await p.evaluate(()=>{const b=document.getElementById('resetBtn');return b.classList.contains('alt')&&!b.classList.contains('gold')}),w+' кнопка вторичная');
+ ok(await p.evaluate(()=>{const d=document.querySelector('#optov .dlg');return d.scrollHeight<=d.clientHeight+1}),w+' окно настроек без прокрутки');
+ await p.screenshot({path:OUT+'/'+w+'-settings.png'});
+ await p.click('#resetBtn');await p.waitForTimeout(200);
+ ok(/Сбросить результат игрока «Тест»\?/.test(await p.textContent('#rstText')),w+' окно подтверждения с именем');
+ ok(await p.evaluate(()=>document.activeElement.id==='rstNo'&&document.getElementById('rstNo').classList.contains('gold')),w+' Отмена золотая и в фокусе');
+ ok(await p.evaluate(()=>{const d=document.querySelector('#rstov .dlg');return d.scrollHeight<=d.clientHeight+1}),w+' окно подтверждения без прокрутки');
+ await p.screenshot({path:OUT+'/'+w+'-confirm.png'});
+ await p.keyboard.press('Escape');ok(await p.evaluate(()=>document.getElementById('rstov').hidden)&&await p.isVisible('#optov .dlg'),w+' Esc отменяет, настройки остаются');
+ await p.click('#resetBtn');await p.mouse.click(3,3);ok(await p.evaluate(()=>document.getElementById('rstov').hidden),w+' клик вне окна отменяет');
+ await p.click('#resetBtn');await p.click('#rstNo');ok((await fame())['тест']&&(await ls('bm-tokens'))==='42',w+' Отмена ничего не стирает');
+ await p.click('#resetBtn');await p.click('#rstYes');await p.waitForTimeout(300);
+ const f=await fame();ok(!f['тест']&&f['другой']&&f['другой'].total===500,w+' Да, сбросить: запись имени стёрта, чужая цела');
+ ok((await ls('bm-tokens'))===null&&(await ls('bm-name'))==='Тест'&&(await ls('bm-snd'))==='1',w+' жетоны стёрты, имя и настройки целы');
+ ok(/Стартапер/.test(await p.textContent('#hprof')),w+' главный экран: Стартапер');
+ ok(/Результат сброшен/.test(await p.textContent('#rsttoast')),w+' сообщение «Результат сброшен»');
+ await p.screenshot({path:OUT+'/'+w+'-after.png'});
+ ok(!errs.length,w+' ошибок консоли нет '+errs.join('; '));await p.close()}
+await b.close();srv.close();console.log(bad?'SMOKE-RESET: замечаний '+bad:'smoke-reset пройден');process.exit(bad?1:0)})();

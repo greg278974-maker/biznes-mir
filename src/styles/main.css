@@ -738,7 +738,7 @@ button{touch-action:manipulation}
 #tfly{position:absolute;left:calc(50% + 37px);top:56px;width:0;height:0;z-index:6;pointer-events:none}
 #tfly>*{position:absolute;left:-12px;bottom:0}
 #fxcap{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top));transform:translateX(-50%);z-index:12;pointer-events:none;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 16px;border-radius:20px;background:var(--pop);color:var(--ink);border:1px solid var(--gold);box-shadow:0 8px 24px #0009;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fxm{position:fixed;left:0;top:0;z-index:12;pointer-events:none;padding:2px 8px;border-radius:8px;background:var(--pop);color:var(--up);border:1px solid currentColor;font:800 14px/1.3 Manrope,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fxm{position:fixed;left:0;top:0;z-index:12;pointer-events:none;padding:1px 7px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.45);background:var(--pop);color:var(--up);border:1px solid currentColor;font:800 14px/1.3 Manrope,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fxm.neg{color:var(--dn)}
 .fxout{position:fixed;left:0;top:0;z-index:12;pointer-events:none;box-sizing:border-box;display:grid;place-items:center;border:2px solid #ff6b5e;border-radius:10px;background:rgba(120,20,16,.82);color:#fff;font:800 15px/1.2 Manrope,sans-serif;letter-spacing:.04em}
 /* подсветка кубиков при дубле */
@@ -1160,3 +1160,54 @@ body[data-league="6"]{--lg-rim:#c9a86a}
 .mdl[data-tier=bronze] .md{background:linear-gradient(160deg,#e0956a,#a85a35)}.mdl[data-tier=silver] .md{background:linear-gradient(160deg,#eef1f4,#9aa3a8)}.mdl[data-tier=gold] .md{background:linear-gradient(160deg,#f6dc8b,#c9a45c)}.mdl[data-tier=league] .md{background:rgba(var(--tint),.12);color:var(--ink)}
 .mdl:not(.got) .md{filter:grayscale(1);opacity:.35}.mdl:not(.got) small{opacity:.6}
 @media(max-width:600px),(max-height:700px){.pch .ava{--s:64px}.pcg{font-size:12px;gap:2px 10px}.mdl .md{width:30px;height:30px;font-size:12px}.mdl small{font-size:9px}.pcd{gap:6px}}
+/* Этап 9р-2: блок «Данные» в настройках и окно подтверждения сброса */
+.odata{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.odata h3{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}.odata button{width:100%;min-height:36px}
+#rstov{z-index:12}#rstov h2{font-size:18px}#rstov .acts{margin-top:12px}#rstov .acts button{flex:1 1 130px;min-height:44px}
+button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{background:rgba(179,57,46,.18)}
+#rsttoast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);padding:10px 18px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--gold);font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:13}#rsttoast.on{opacity:1;transform:translate(-50%,0)}
+/* Этап 9у: широкий экран (от 1251 px). Журнал в левой панели под «Компаниями»; центр - сетка: круг, лидер, зона кубиков (всё свободное место), подпись события до 2 строк, ход и кнопки */
+@media (min-width:1251px) and (min-height:520.02px){
+ :root body .pl-left>.box:nth-child(2){flex:1.5 1 0;min-height:0}
+ :root body .pl-left>#logbox{flex:1 1 0;min-height:120px;display:flex;flex-direction:column;overflow:hidden;height:auto}
+ :root body #logbox #log{flex:1 1 0;min-height:0;width:100%;max-width:none;height:auto;max-height:none;padding:0;background:none;border:0;border-radius:0;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;overflow:hidden!important;font-size:12px;line-height:16px;text-align:left}
+ :root body #logbox #log>*{flex:none;width:100%;box-sizing:border-box}
+ :root body #logbox #log .logh{width:auto;margin-bottom:4px;align-self:flex-start}
+ :root body #logbox #log div{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;padding:3px 0;line-height:16px;border-bottom:1px solid rgba(var(--tint),.06);color:var(--ink)}
+}
+@media (min-width:1251px) and (min-height:700.02px){
+ :root body .board .mid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:1.1cqi;padding:3.4cqi 2.4cqi 5.4cqi}
+ :root body .board .mid>*{min-width:0}
+ :root body .board .mid .dice{container-type:size;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;overflow:hidden;gap:3cqi!important}
+ :root body .board .mid .die{--ds:min(clamp(44px,19cqi,120px),64cqh);--z:calc(var(--ds)/2)}
+ :root body .board .mid .msg{width:92%;max-width:92%;height:2.7em;min-height:2.7em;font-size:13px;line-height:1.3;-webkit-line-clamp:2}
+ :root body .board .mid .turn{width:min(100%,520px);max-width:none;gap:.8cqi}
+ :root body .board .mid .turn b#turnT{font-size:clamp(12px,2.1cqi,18px)}
+ :root body .board .mid .turn .acts{height:116px;gap:8px;align-content:center}
+ :root body .board .mid .turn .acts>button:first-of-type{height:58px;font-size:clamp(15px,2.6cqi,22px)}
+ :root body .board .mid .turn .acts>button{min-height:38px}
+ :root body .board .mid .turn p#hint{width:92%;height:2.8em;max-height:2.8em;margin:0;line-height:1.4;font-size:12px;overflow:hidden}
+ :root body .board .mid .turn p#hint:empty{visibility:hidden}/* место под подсказку занято всегда: зона кубиков не прыгает */
+}
+/* Этап 9у: главный экран на компьютере собран в одну группу по центру высоты, без пустой щели между блоками и нижними кнопками */
+@media(min-width:769px){
+ #setup .sdlg.home{justify-content:center;gap:clamp(14px,3.4vh,36px)}
+ .home .hgrid{flex:0 1 auto;align-items:center}
+ .home .shead{margin-top:0}
+ .home>p{margin:0!important}
+}
+/* Этап 9р: жетоны (монета рисуется CSS), подвиговые медали, блок наград в итоге партии */
+.coin{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:radial-gradient(circle at 35% 30%,#f6dc8b,#c9a45c 62%,#8a6a2a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.32),0 1px 2px rgba(0,0,0,.4)}
+.tok{display:flex;align-items:center;justify-content:center;margin:2px 0 0;font-size:12.5px;color:var(--soft)}.tok b{color:var(--gold);margin-right:4px}
+.prof .tok{justify-content:flex-start}
+.pcm.pcf{margin-top:2px}
+.pcm .mdl.more .md{background:rgba(var(--tint),.12);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.mdl.new .md{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(226,194,122,.7)}.mdl.new small{color:var(--gold);font-weight:800}
+.rew{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(var(--tint),.04)}
+.rew>b{font-size:13px}.rew .rtk{margin-left:auto;font-size:14px;color:var(--ink)}.rew .rtk b{color:var(--gold)}.rew .rtk small{color:var(--soft);font-size:11px}
+.rew .rmd{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:flex-start}.rew .rmd .mdl{width:56px}
+.prof+.pcd{margin-top:8px}
+.pcm.pcf{grid-template-columns:repeat(8,minmax(0,1fr))}.pcm.pcf.l{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mdl.new::after{content:'новая';font-size:8.5px;line-height:1;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.mdl.new .md{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(226,194,122,.85)!important}
+/* Этап 9ф: названия медалей в окне наград целиком (до 2 строк), значок шире под текст */
+.rew .rmd .mdl{width:72px}.rew .rmd .mdl small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12;font-size:9.5px;max-width:100%;overflow-wrap:anywhere}

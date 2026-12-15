@@ -14,7 +14,7 @@ t('зал славы: старый формат, начисление и поб�
   assert.equal(rows.find(x=>x.id===0).add,0);const x=F.fameOf('  Аня ');assert.equal(x.games,3);assert.equal(x.wins,2);assert.equal(x.total,100)});
 t('зал славы: партия с одним человеком не засчитывается (9и)',()=>{localStorage.setItem('bm-fame',JSON.stringify({'аня':{name:'Аня',total:100,wins:1,games:2}}));
   const r=[{id:0,name:'Аня',bot:false,out:false,cash:500,pos:0,own:0,sh:{}},{id:1,name:'Бот',bot:true},{id:2,name:'Бот 2',bot:true}];
-  assert.equal(F.fameCounted(r),false);assert.deepEqual(F.fameRecord(r,null,0),[]);const x=F.fameOf('Аня');assert.equal(x.games,2);assert.equal(x.wins,1);assert.equal(x.total,100)});
+  assert.equal(F.fameCounted(r),false);{const rows=F.fameRecord(r,null,0);assert.equal(rows.length,1);assert.equal(rows[0].nl,true);assert.equal(rows[0].add,0)}const x=F.fameOf('Аня');assert.equal(x.games,2);assert.equal(x.wins,1);assert.equal(x.total,100)});
 t('зал славы: зачёт партии и бонус победителя (9и)',()=>{const h=(id,cash,out)=>({id,name:'Ч'+id,bot:false,out:!!out,cash,pos:0,own:0,sh:{}}),b={id:9,name:'Бот',bot:true,out:false,cash:1,pos:0,own:0,sh:{}};
   assert.equal(F.fameCounted([h(0,1),b,{...b,id:8},{...b,id:7}]),false);assert.equal(F.fameCounted([h(0,1),h(1,1),b,{...b,id:8}]),true);assert.equal(F.fameCounted([h(0,1),h(1,1),h(2,1),h(3,1)]),true);
   const r=[h(0,1000),h(1,500),h(2,0,true),b],w=F.fameAdd(r[0],0,r),l=F.fameAdd(r[1],1,r);assert.equal(w,Math.round(1000*1.3));assert.equal(l,500);assert.equal(F.fameAdd(r[2],2,r),0);
