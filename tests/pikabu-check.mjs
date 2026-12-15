@@ -18,6 +18,7 @@ const ALLOWED=[
  /^https:\/\/github\.com\/supabase\/supabase-js\/blob\/master\/packages\/core\/[a-z-]+\/migrations\/[a-z-]+\.md`?$/,
  /^http:\/\/localhost:9999$/,
  /^https?:\/\/$/,
+ /^https:\/\/(gs\.eponesh\.com|s3\.gamepush\.com\/files\/gs|s3-eu\.gamepush\.com|gamepush\.com)\/sdk\/game-score\.js$|^https:\/\/s3\.gamepush\.com\/files\/gs\/sdk\/game-score\.js$/, /* Этап 13: адрес SDK GamePush (четыре зеркала из документации) */
  new RegExp('^'+esc(SUPA)+'$')
 ];
 let bad=0;const urls=new Map();

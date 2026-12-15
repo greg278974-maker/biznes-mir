@@ -31,7 +31,8 @@ import {newPlayer,startGame} from '../rules/start.js';
 import {hooks} from '../rules/hooks.js';
 import {netFill,netBeatSec,netStaleSec,netLostSec} from '../net/timing.js';
 import {drawHome} from './home.js';
-import {shareInvite} from './ads.js';
+import {shareInvite,shareSupported} from './ads.js';
+import {platBeforeGame} from './platform.js';
 import {cleanName} from '../data/badwords.js';
 /* ===== сетевая игра по комнатам. Ведущий (создатель комнаты) считает правила и ботов, гости шлют действия и рисуют снимок ===== */
 /* транспорт, места и запись сеанса: src/net/ */
@@ -201,7 +202,7 @@ export async function netCopyLink(id){if(!await netCopyText(PLATFORM?NET.code:ne
 export async function netShare(){if(PLATFORM){if(!await shareInvite(netInvite()))netCopyLink('netShare');return}if(!navigator.share)return netCopyLink('netShare');
  try{await navigator.share({text:netInvite(),url:netLink()})}catch(e){if(!e||e.name!=='AbortError')netCopyLink('netShare')}}
 export function netShareHtml(){const link=netLink(),u=encodeURIComponent(link),t=encodeURIComponent(netInvite());
- return`<div class="nshare"><button class="gold" id="netShare">Поделиться</button><button class="alt" id="netCopy">Скопировать ссылку</button>${PLATFORM?'':`<a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`}
+ return`<div class="nshare">${PLATFORM&&!shareSupported()?'':'<button class="gold" id="netShare">Поделиться</button>'}<button class="alt" id="netCopy">Скопировать ссылку</button>${PLATFORM?'':`<a id="netTg" href="https://t.me/share/url?url=${u}&amp;text=${t}" target="_blank" rel="noopener">Telegram</a><a id="netWa" href="https://wa.me/?text=${encodeURIComponent(netInvite()+' '+link)}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`}
 export function netLobbyPub(){const L=NET.seats.list,mine=seatOf(L,NET.uid),left=Math.max(0,Math.ceil((NET.seats.deadline-Date.now())/1000));
  netOpen(`<h2>Ищем игроков</h2><p class="hint">Партия начнётся через <b id="netCount">${left}</b> с или когда соберутся четверо. Свободные места займут боты.</p>
  <div id="netSeats">${L.map((s,k)=>`<div class="ns"><i style="background:${PC[k]}"></i><span>${s?esc(s.name)+(k===mine?' (вы)':k===0?' (создатель)':''):'ждём игрока'}</span></div>`).join('')}</div>
@@ -218,7 +219,7 @@ export function netLobby(){if(S)return;netRemember();if(NET.pub)return netLobbyP
  ${NET.host?`<p class="hint">Партию считает ваше устройство: не закрывайте и не сворачивайте вкладку. ${NET.seats.bots?'Свободные места займут боты.':''}</p><button class="gold" id="netStart">Начать игру</button>`:`<p class="hint">${mine<0?'Выберите свободное место.':'Место занято за вами. Ждём, пока ведущий начнёт.'}</p>`}
  <p class="hint" id="netErr"></p><p class="hint">Связь: <span id="netStat">${esc(NET.status)}</span></p><button class="alt" id="netBack">Выйти из комнаты</button>`);
  $('netBack').onclick=NET.host?netLeave:netExit;if($('netStart'))$('netStart').onclick=netStart;netTkDraw();
- $('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
+ if($('netShare'))$('netShare').onclick=netShare;$('netCopy').onclick=()=>netCopyLink('netCopy');netShareLabels();
  $('netbody').querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{let name=$('netSeatName').value.trim().slice(0,18);if(PLATFORM)name=cleanName(name);if(name)netKeepName(name);b.disabled=true;
   NET.t.send(NET.code,+b.dataset.seat,{t:'join',seat:+b.dataset.seat,name,skin:COS.slots[0],total:fameOf(name||'Игрок '+(+b.dataset.seat+1)).total,avatar:COS.faces[0]}).catch(e=>netError('Не получилось: '+e.message))})}
 /* кто сядет за стол в новой партии */
@@ -263,7 +264,7 @@ export function netTickStart(){clearInterval(netTickT);if(!NET.pub)return;
 export function netQuickMenu(){netOpen(`<h2>Быстрый поиск</h2><p class="hint">Найдём игроков без кода. Если никого нет, создадим комнату и подождём немного: пустые места займут боты.</p>
  <label class="nl">Ваше имя<input id="netName" maxlength="18" placeholder="Игрок" value="${esc(netSavedName())}"></label>
  <button class="gold" id="netQGo">Искать игроков</button><p class="hint" id="netErr"></p><button class="alt" id="netBack">Назад</button>`);
- $('netBack').onclick=()=>{$('netov').hidden=true};$('netQGo').onclick=netQuick}
+ $('netBack').onclick=()=>{$('netov').hidden=true};$('netQGo').onclick=()=>platBeforeGame(netQuick)}
 function netQuickScreen(msg){netOpen('<h2>Ищем игроков</h2><p class="hint" id="netQMsg">'+esc(msg)+'</p><button class="alt" id="netBack">Отмена</button>');$('netBack').onclick=netLeave}
 /* вход гостем в найденную комнату: свободное место берём случайное, ждём, пока хозяин подтвердит посадку; false, если не вышло (гонка за место) */
 async function netTryJoin(code,name,q){const t=netTransport();

@@ -8,7 +8,7 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
 const SIG="JSON.stringify([S.ps.map(p=>[p.cash,p.pos,p.out]),S.own,S.phase,S.turn,S.debts||[],S.au?[S.au.i,S.au.bid,S.au.cur]:null,S.trq?1:0])";
 (async()=>{require('child_process').execSync('npx vite build --outDir '+DIST,{cwd:ROOT,env:{...process.env,BM_TEST:'1',...(PF?{PLATFORM:PF,SUPABASE_URL:process.env.SUPABASE_URL||'https://stub-project.supabase.co',SUPABASE_ANON_KEY:process.env.SUPABASE_ANON_KEY||'stub'}:{})},stdio:'ignore'});
  const srv=await serve();const b=await chromium.launch({channel:'msedge'});const ctx=await b.newContext({viewport:{width:1300,height:950}});const errs=[];
- const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.addInitScript(()=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}))});await p.goto(srv.url+'?local');return p};
+ const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.addInitScript(()=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}))});await p.route(/(eponesh|gamepush).com/,r=>r.abort());await p.goto(srv.url+'?local');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});return p};
  const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
  const A=await open(),B=await open();
  await A.click('#netBtn');await A.fill('#netName','Хост');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
@@ -86,7 +86,7 @@ const SIG="JSON.stringify([S.ps.map(p=>[p.cash,p.pos,p.out]),S.own,S.phase,S.tur
  }
  if(PF){const C=await open();await C.click('#netBtn');await C.fill('#netName','Сука');await C.click('#netCreate');await C.waitForSelector('#netRoomCode');
   ok(await T(C,'NET.seats.list[0].name')==='Игрок','имя с бранным словом заменено на «Игрок» до отправки в комнату',[await T(C,'NET.seats.list[0].name')]);
-  ok(await C.evaluate(()=>!/t.me|wa.me|vk.com/.test(document.getElementById('netbody').innerHTML)&&/Код комнаты/.test(document.getElementById('netbody').innerText)&&!!document.getElementById('netShare')&&/Скопировать код/.test(document.getElementById('netCopy').innerText)),'приглашение без внешних ссылок: код комнаты, «Поделиться», «Скопировать код»');await C.close()}
+  ok(await C.evaluate(()=>!/t.me|wa.me|vk.com/.test(document.getElementById('netbody').innerHTML)&&/Код комнаты/.test(document.getElementById('netbody').innerText)&&!document.getElementById('netShare')&&/Скопировать код/.test(document.getElementById('netCopy').innerText)),'приглашение без внешних ссылок: код комнаты, «Поделиться», «Скопировать код»');await C.close()}
  /* 7. выход игрока из комнаты после конца партии */
  await calm(0,{});await T(A,"S.over=true;render();netPublish();0");await A.waitForTimeout(600);
  await T(B,"netSend({t:'leave'});0");ok(await wait(A,()=>window.__t('!NET.seats.list[1]')),'гость вышел из комнаты: место освобождено у ведущего');

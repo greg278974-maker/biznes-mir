@@ -12,7 +12,7 @@ const OUT=path.join(__dirname,'..','shots','after15');fs.mkdirSync(OUT,{recursiv
  /* новая «машина» (свой localStorage) со своими сроками; open() даёт вкладку этого браузера */
  const world=async(timing)=>{const ctx=await b.newContext({viewport:{width:1300,height:950}});
   const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
-   await p.addInitScript(t=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));Object.assign(window,t)},timing);await p.goto(srv.url+'?local');return p};
+   await p.addInitScript(t=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));Object.assign(window,t)},timing);await p.route(/(eponesh|gamepush).com/,r=>r.abort());await p.goto(srv.url+'?local');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});return p};
   return{ctx,open}};
  const quick=async(p,name)=>{await p.click('#netQuick');await p.fill('#netName',name);await p.click('#netQGo')};
  const stored=(p,code)=>p.evaluate(c=>JSON.parse(localStorage.getItem('bm-room-'+c)),code);
