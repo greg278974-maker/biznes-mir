@@ -22,11 +22,14 @@ export function LocalTransport(opts){opts=opts||{};let ch=null,h=null,code='';
  const read=c=>{try{return JSON.parse(localStorage.getItem(key(c)))}catch(e){return null}};
  let me=opts.uid||'';
  const myUid=()=>{if(me)return me;try{me=sessionStorage.getItem('bm-uid')||''}catch(e){}if(!me){me='L'+netRandom(14);try{sessionStorage.setItem('bm-uid',me)}catch(e){}}return me};
- const open=c=>{if(ch&&code===c)return;if(ch)ch.close();code=c;ch=new BroadcastChannel('bm-net-'+c);ch.onmessage=e=>{const m=e.data;if(!h||!m)return;if(m.k==='move'&&h.move)h.move(netClean(m.action),String(m.uid||''));if(m.k==='room'&&h.room)h.room(netClean(m.room))}};
+ const open=c=>{if(ch&&code===c)return;if(ch)ch.close();code=c;ch=new BroadcastChannel('bm-net-'+c);ch.onmessage=e=>{const m=e.data;if(!h||!m)return;if(m.k==='move'&&h.move)h.move(netClean(m.action),String(m.uid||''));if(m.k==='room'){if(h.beat)h.beat();if(h.room)h.room(netClean(m.room))}}};
  return{name:'local',
   async uid(){return myUid()},
   async create(room){const old=read(room.code);if(old&&Date.now()-old.t<864e5)return false;localStorage.setItem(key(room.code),JSON.stringify(Object.assign({t:Date.now()},room)));return true},
   async get(c){return netClean(read(c))},
+  /* публичные комнаты: те же условия, что в find_public_room (sql/lobby.sql); t обновляется при каждом update, в том числе сигнале хозяина */
+  async findPublicRoom(){let best=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8));
+   if(!r||!r.is_public||r.started||!(r.free_seats>0)||Date.now()-r.t>45000)continue;if(!best||r.free_seats<best.free_seats||r.free_seats===best.free_seats&&r.t>best.t)best=r}return best?best.code:null},
   async update(c,patch){open(c);const r=Object.assign(read(c)||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
   async saveState(c,patch){return this.update(c,patch)},
   async send(c,seat,action){open(c);ch.postMessage({k:'move',action,uid:myUid()})},
@@ -51,6 +54,7 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
   async create(room){const d=await client();const r=await d.from('rooms').insert(Object.assign({},room,{host_uid:myUid}));if(r.error){if(r.error.code==='23505')return false;throw new Error(r.error.message)}return true},
   async get(c){const d=await client();return netClean(must(await d.from('rooms').select('code,host_uid,state,seats,version').eq('code',c).maybeSingle()))},
   async update(c,patch){const d=await client();must(await d.from('rooms').update(patch).eq('code',c))},
+  async findPublicRoom(){const d=await client();return must(await d.rpc('find_public_room'))||null},
   async saveState(c,patch){return t.update(c,patch)},
   /* uid в строку хода ставит база из JWT (default auth.uid()); сами его не передаём */
   async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat,action}))},
@@ -59,14 +63,16 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
    if(h.move){const top=must(await d.from('moves').select('id').eq('room',c).order('id',{ascending:false}).limit(1));cursor=top[0]?top[0].id:0}
    const base=cursor;
    const move=(row,via)=>{if(row.id<=base||seen.has(row.id))return;seen.add(row.id);t.got[via]++;h.move(netClean(row.action),String(row.uid||''))};
-   const room=(row,via)=>{if(row&&row.seats&&row.version>h.ver()){t.got[via]++;h.room(netClean(row))}};
+   let lastUpd=null;const beat=v=>{if(h.beat&&v!==lastUpd){lastUpd=v;h.beat()}};
+   const room=(row,via)=>{if(row)beat(row.updated_at);if(row&&row.seats&&row.version>h.ver()){t.got[via]++;h.room(netClean(row))}};
    const subscribe=()=>{if(ch)d.removeChannel(ch);const mine=ch=d.channel('bm-'+c+'-'+netRandom(4));
     if(h.move)ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'moves',filter:'room=eq.'+c},p=>move(p.new,'realtime'));
     if(h.room)ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:'code=eq.'+c},p=>room(p.new,'realtime'));
     mine.subscribe(s=>{if(s==='SUBSCRIBED'&&ch===mine)h.status('в сети')})};
    const poll=async()=>{if(busy)return;busy=true;try{
      if(h.move){const rows=must(await d.from('moves').select('id,uid,action').eq('room',c).gt('id',cursor).order('id'));for(const r of rows){cursor=r.id;move(r,'poll')}}
-     if(h.room)room(must(await d.from('rooms').select('code,state,seats,version').eq('code',c).gt('version',h.ver()).maybeSingle()),'poll');
+     if(h.room){const hd=must(await d.from('rooms').select('version,updated_at').eq('code',c).maybeSingle());
+      if(hd){beat(hd.updated_at);if(hd.version>h.ver())room(must(await d.from('rooms').select('code,state,seats,version,updated_at').eq('code',c).gt('version',h.ver()).maybeSingle()),'poll')}}
      h.status('в сети')}catch(e){h.status('переподключение')}busy=false};
    subscribe();timer=setInterval(poll,2500);again=()=>{subscribe();poll()}},
   refresh(){if(again)again()},

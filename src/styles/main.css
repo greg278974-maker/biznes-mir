@@ -1287,3 +1287,7 @@ body.annc-on .turn b#turnT{visibility:hidden}
 /* 12: окно «Пауза» (сборка для площадки) */
 #pauseov{z-index:1000}
 body.paused{overflow:hidden}
+
+/* Этап 15: в блоке «Партия» кнопки Звук и Темп встают в сетку из двух колонок, «Темп» на всю ширину третьей строкой */
+#gamebox #sndSlot{display:contents}
+#gamebox #sndSlot #paceBtn{grid-column:1/-1}

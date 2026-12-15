@@ -9,7 +9,7 @@
     "golden:write": "node golden/run.js write",
     "golden:node": "node golden/node.js",
     "bench": "node golden/bench.mjs",
-    "net": "node net/net.test.mjs && node net/browser.js && node net/scenarios.js",
+    "net": "node net/net.test.mjs && node net/browser.js && node net/scenarios.js && node net/lobby.js",
     "build:test": "node build-test.js",
     "build:nonet": "node build-nonet.js",
     "legacy": "sh runall.sh logs-legacy"
