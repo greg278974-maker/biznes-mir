@@ -1226,3 +1226,15 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
 }
 /* Этап 9х: подпись изменения денег рядом с суммой, а не поверх неё (прижата справа, сразу под суммой) */
 .fxm{font-size:12.5px;padding:0 6px}
+
+/* Этап 11: подсказки первой партии. Окошко без затемнения, игру не блокирует. */
+.tut{position:fixed;z-index:30;max-width:calc(100vw - 16px);padding:12px 14px;border-radius:12px;background:var(--dlg,#13241f);color:var(--ink,#fff);border:1px solid var(--gold,#e8b923);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.tut[hidden]{display:none}
+.tut .tn{font-size:12px;color:var(--gold,#e8b923);font-weight:700;margin-bottom:4px}
+.tut p{margin:0 0 10px;font-size:14px;line-height:1.35}
+.tut .ta{display:flex;gap:8px;flex-wrap:wrap}
+.tut .ta .gold{flex:1 1 110px;min-height:40px}
+.tut .ta .alt{flex:1 1 150px;min-height:40px;font-size:13px}
+.tut-hl{outline:3px solid var(--gold,#e8b923);outline-offset:3px;border-radius:8px;animation:tutp 1.4s ease-in-out infinite}
+@keyframes tutp{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
