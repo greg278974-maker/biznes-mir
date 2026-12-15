@@ -1291,3 +1291,41 @@ body.paused{overflow:hidden}
 /* Этап 15: в блоке «Партия» кнопки Звук и Темп встают в сетку из двух колонок, «Темп» на всю ширину третьей строкой */
 #gamebox #sndSlot{display:contents}
 #gamebox #sndSlot #paceBtn{grid-column:1/-1}
+
+/* ===== Этап 16: баннер лиги, карточка лиги, правила стола ===== */
+.home .hl{font-family:inherit;cursor:pointer;background:transparent;color:inherit;-webkit-appearance:none;appearance:none}
+.home .hl .lk{vertical-align:-1px;opacity:.8}
+.home .hl.lock .emb{filter:grayscale(.55) brightness(.8)}
+.home .hl.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.home .hl:focus-visible,.home .hwhat:focus-visible,.home .hcx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.home .hban{display:none}
+.home .hwhat{display:block;margin:2px auto 0;padding:4px 8px;background:none!important;border:0!important;box-shadow:none!important;min-height:0;width:auto;color:var(--soft);font:inherit;font-size:12.5px;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.home .hmid{position:relative}
+.home .hcard{position:absolute;left:8px;right:8px;top:8px;z-index:6;max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box;padding:16px 36px 14px 18px;border:1px solid var(--gold);border-radius:14px;background:#0f1a17;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left}
+.home .hcard[hidden]{display:none}
+.home .hcard h4{margin:0 0 8px;font-size:17px;color:var(--gold);font-weight:800}
+.home .hcard p{margin:0 0 6px;font-size:13.5px;line-height:1.4;color:var(--ink)}
+.home .hcard .lk{width:15px;height:15px;vertical-align:-2px}
+.home .hcx{position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--soft);font-size:22px;line-height:1;cursor:pointer}
+.home .hrules{display:flex;flex-direction:column;gap:3px;margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:12.5px;line-height:1.35;color:var(--soft)}
+.home .hrules b{color:var(--ink);font-size:13px}
+@media(min-width:769px) and (min-height:700px){
+ .home .hban{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,26px);margin:0 0 clamp(10px,2.4vh,26px);padding:clamp(8px,1.6vh,18px) clamp(10px,1.4vw,22px);border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 20% 50%,rgba(226,194,122,.16),transparent 70%),rgba(var(--tint),.04)}
+ .home .hbe .emb{display:block;width:clamp(64px,13vh,150px);height:clamp(64px,13vh,150px)}
+ .home .hbt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 auto;max-width:360px}
+ .home .hbt b{font-size:clamp(16px,2.6vh,24px);color:var(--gold);font-weight:800}
+ .home .hbt .tbar{display:block;width:100%}.home .hbt small{font-size:clamp(11.5px,1.6vh,14px);color:var(--soft)}
+}
+@keyframes hbglow{0%,100%{filter:drop-shadow(0 0 4px rgba(226,194,122,.25));transform:translateY(0)}50%{filter:drop-shadow(0 0 16px rgba(226,194,122,.6));transform:translateY(-2px)}}
+@keyframes hcin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes hlin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.home.live .hbe .emb{animation:hbglow 6s ease-in-out infinite}
+.home.live .hcard:not([hidden]){animation:hcin .22s ease-out}
+.home.live .hl.in{animation:hlin .45s ease-out both}.home.live .hl.in:nth-child(2){animation-delay:.05s}.home.live .hl.in:nth-child(3){animation-delay:.1s}.home.live .hl.in:nth-child(4){animation-delay:.15s}.home.live .hl.in:nth-child(5){animation-delay:.2s}.home.live .hl.in:nth-child(6){animation-delay:.25s}
+@media (prefers-reduced-motion:reduce){.home .hbe .emb,.home .hcard,.home .hl{animation:none!important}}
+/* открытое «Ещё» забирает место у баннера лиги и пояснения, чтобы не наползать на кнопки внизу */
+.home:has(.hmore[open]) .hban,.home:has(.hmore[open]) .hwhat{display:none!important}
+.home .hl{min-height:0;box-shadow:none;font-weight:inherit;color:var(--soft)}.home .hl.on{color:var(--ink);font-weight:800;box-shadow:0 0 0 1px var(--gold)}.home .hl.sel{box-shadow:0 0 0 1px var(--gold)}
+@media (max-height:800px){.home:has(#resume:not([hidden])) .hban{display:none!important}}
+.home .hwhat{flex:none;min-height:22px;line-height:1.3;overflow:visible}
+@media(min-width:769px) and (max-height:800px){.home .hban{margin-bottom:8px;padding:4px 12px}.home .hbe .emb{width:56px;height:56px}.home .hbt{gap:3px}.home .hbt b{font-size:16px}.home .hbt small{font-size:11.5px}.home .hwhat{min-height:18px;padding:0 8px;font-size:12px}}

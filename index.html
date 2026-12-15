@@ -24,7 +24,10 @@
  <div class="hgrid">
   <aside class="hprof" id="hprof" aria-label="Профиль игрока"></aside>
   <div class="hmid">
-   <div class="hlg" id="hlg" role="list" aria-label="Лиги"></div>
+   <div class="hban" id="hban"></div>
+   <div class="hlg" id="hlg" role="group" aria-label="Лиги"></div>
+   <button type="button" class="hwhat" id="hwhat" aria-controls="hcard" aria-expanded="false">Что такое лиги?</button>
+   <div class="hcard" id="hcard" hidden role="dialog" aria-label="Лига"></div>
    <button class="gold" id="go">Играть</button>
    <div class="hsec">
     <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 8 кругов</small></button>
@@ -40,7 +43,7 @@
     <div class="row"><span></span><span>Справка</span><button class="alt" id="howBtn" type="button">Как играть</button></div>
    </details>
   </div>
-  <section class="htbl" id="htbl"><h3>Стол</h3><div id="slots"></div><button class="alt" id="tblOk" type="button">Готово</button></section>
+  <section class="htbl" id="htbl"><h3>Стол</h3><div id="slots"></div><p class="hrules" id="hrules"></p><button class="alt" id="tblOk" type="button">Готово</button></section>
  </div>
  <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="fameBtn" type="button">Зал славы</button><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
  
