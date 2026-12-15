@@ -65,4 +65,6 @@ export function raise(p,amt){
  for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
 
 /* владелец-бот отвечает на перекупку: не отдаёт, если без этой компании не собрать отрасль, иначе чаще соглашается */
+/* 9ш: потолок цены выкупа для бота-покупателя: не меньше его собственного предложения x1.5, не больше наличных; выше только там, где компания нужна ему по botWorth */
+export function takeLimit(b,i){return Math.min(b.cash,Math.max(S.tk,botWorth(b,i,true)))}
 export function takeAnswer(ow,i){const c=cells[i];const others=cells.filter(x=>x.g===c.g&&x.i!==i);const keeps=others.length&&others.every(x=>S.own[x.i]&&S.own[x.i].o===ow.id);return !keeps&&(ow.cash<200||rand01()<.55)}

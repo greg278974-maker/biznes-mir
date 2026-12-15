@@ -21,6 +21,7 @@ export const hooks = {
   auDraw() {},                  // перерисовать окно аукциона
   endGame() {},                 // досрочный конец партии (ждёт окончания броска)
   botAuMax(q, i) { throw new Error('боты не подключены: installBots()'); },      // потолок ставки бота (bots/)
+  botTakeLimit(b, i) { throw new Error('боты не подключены: installBots()'); }, // потолок цены, которую бот-покупатель даст владельцу-человеку (bots/, 9ш)
   botJudge(b, from, T) { throw new Error('боты не подключены: installBots()'); }, // ответ бота на сделку (bots/)
   botTakeAnswer(ow, i) { throw new Error('боты не подключены: installBots()'); }, // ответ бота-владельца на перекупку (bots/)
   botRaise(p, amt) { throw new Error('боты не подключены: installBots()'); },     // бот сам добирает деньги: акции, залог, филиалы (bots/)
