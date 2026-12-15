@@ -12,7 +12,7 @@ async function run(b,file,seed,w,h){const ctx=await b.newContext({viewport:{widt
   const st=await pg.evaluate(()=>window.__t("!S?'none':S.fameDone?'over':'go'"));if(st!=='go')break;
   const used1=await pg.evaluate(([k1,k2,k3,k4])=>{const m=document.getElementById('modal');const vis=e=>!e.disabled&&e.getClientRects().length;
    let list;if(!m.hidden){const boxes=[...m.querySelectorAll('input[type=checkbox]:not(:disabled)')];if(boxes.length&&k3%2)boxes[k2%boxes.length].click();
-     const money=m.querySelector('#trMb');if(money&&k4%3===0){money.value=(k4%20)*10;money.oninput&&money.oninput()}
+     const money=m.querySelector('#trMb');if(money&&k4%3===0){money.value=(k4%20)*10000;money.oninput&&money.oninput()}
      list=[...m.querySelectorAll('button')].filter(vis).filter(e=>e.id!=='dBust'||k2%12===0)}
    else{const main=[...document.querySelectorAll('.turn button')].filter(vis),side=[...document.querySelectorAll('.panel button,#ccard button')].filter(vis).filter(e=>!e.closest('#gameActs'));
      list=(side.length&&k3%4===0)?side:main;

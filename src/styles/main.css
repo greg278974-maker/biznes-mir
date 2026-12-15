@@ -1267,3 +1267,19 @@ body.annc-on .turn b#turnT{visibility:hidden}
 #psum .pc.pc-flash{outline:2px solid var(--gold,#d4a63a);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){#plq,#annc{animation:none}}
 @media (max-width:700px){#plq{position:fixed;left:50%;top:auto;width:auto;max-width:92%;min-height:0;z-index:60}}
+
+/* 9щ: деньги в окне сделки */
+.tr-lab{margin-top:8px;font-size:13px;font-weight:700;color:var(--ink)}
+.tr-money{margin-top:4px}
+.tr-money input#trMb,.tr-money input#trMa{width:100%;max-width:180px;min-height:36px;font-size:15px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.tr-cur{font-size:12px;color:var(--soft)}
+.tr-btns{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tr-btns .tr-q{min-height:36px;padding:4px 9px!important;font-size:12px!important;flex:1 1 auto}
+.tr-own{font-size:11px;color:var(--soft);margin-top:3px}
+.tr-err{min-height:14px;font-size:12px;font-weight:600;color:#e07a6a}
+.tr-sum{font-weight:600;line-height:1.35}
+.tr-sum.plus{color:#6fd08c}.tr-sum.minus{color:#e07a6a}.tr-sum.eq{color:var(--soft)}
+.tr-bank{border-bottom:1px dotted currentColor;cursor:help}
+#trHint{text-align:center;color:var(--soft)}
+@media (min-width:700.02px) and (min-height:520.02px){.tr-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;grid-column:1/-1}.tr-col .tr-lab,.tr-col .tr-btns,.tr-col .tr-own,.tr-col .tr-err{grid-column:1/-1}.tr-list{max-height:30vh;overflow:auto}}
+@media (max-width:700px){.tr-list{max-height:24vh;overflow:auto}}

@@ -1,0 +1,44 @@
+// Этап 9щ: окно сделки, деньги полными суммами. node tests/smoke-trade.cjs [папка снимков]
+const {chromium}=require('playwright-core');const http=require('http'),fs=require('fs'),path=require('path');
+const OUT=path.join(__dirname,'shots',process.argv[2]||'after9sch');fs.mkdirSync(OUT,{recursive:true});
+const dir=path.resolve(__dirname,'..','dist-test'),P='/biznes-mir/';const M={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp'};
+const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];u=u.slice(P.length-1);if(u==='/')u='/index.html';const f=path.join(dir,u);if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',M[path.extname(f)]||'x');fs.createReadStream(f).pipe(r)});
+(async()=>{await new Promise(r=>srv.listen(0,r));const b=await chromium.launch({channel:'msedge'});let bad=0;const ok=(c,t)=>{console.log((c?'ОК ':'СБОЙ ')+t);if(!c)bad++};
+for(const [w,h] of [[1300,950],[390,844]]){const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/favicon|404/.test(m.text()))errs.push(m.text())});
+ const T=code=>p.evaluate(c=>window.__t(c),code);
+ await p.goto('http://localhost:'+srv.address().port+P);await p.waitForSelector('#nm0',{state:'attached'});await p.evaluate(()=>document.getElementById('quick').click());await p.waitForTimeout(500);
+ await T('(()=>{const g=OWN.filter(i=>cells[i].t==="p");S.own[g[0]]={o:0,br:0};S.own[g[1]]={o:0,br:0};S.own[g[5]]={o:1,br:0};S.own[g[6]]={o:1,br:0};S.ps[0].cash=1731;S.ps[1].cash=900;S.phase="roll";S.turn=0;S.trades=0;hooks.render()})()');
+ await p.waitForTimeout(300);
+ if(w<=600){await p.click('#mnav [data-tab="players"]').catch(()=>{})}
+ await p.evaluate(()=>{const bt=document.querySelector('[data-trade="1"]');bt.click()});await p.waitForTimeout(300);
+ const vis=await p.evaluate(()=>!!document.querySelector('#mbody #trMb'));ok(vis,w+' окно сделки открывается');
+ const q=s=>p.evaluate(s=>{const e=document.querySelector(s);return e?e.textContent.replace(/ /g,' '):null},s);
+ const lab=(await p.evaluate(()=>document.getElementById("mbody").innerText)).replace(/ /g," ");
+ ok(!/тыс\./.test(lab),w+' слова «тыс.» нет в окне');
+ ok(/Вы отдаёте: компании/.test(lab)&&/Вы доплачиваете:/.test(lab)&&/Вы получаете: компании/.test(lab)&&/Вам доплачивает Бот Алия:/.test(lab),w+' подписи колонок');
+ ok(/У вас сейчас \$1 731 000/.test(lab)&&/У Бот Алия сейчас \$900 000/.test(lab),w+' остатки наличных под полями');
+ ok(/Предложений в этот ход: 2 из 2/.test(lab)&&!/Осталось сделок/.test(lab),w+' «Предложений в этот ход: 2 из 2»');
+ ok(/Компании с филиалами обменивать нельзя/.test(lab),w+' короткая подсказка про филиалы');
+ ok(await p.evaluate(()=>document.getElementById('trGo').disabled)&&/Выберите компании или введите сумму/.test(lab),w+' «Предложить» отключена, пока пусто, с подсказкой');
+ await p.screenshot({path:OUT+'/'+w+'-empty.png'});
+ await p.fill('#trMb','150000');await p.waitForTimeout(100);
+ ok(await p.evaluate(()=>!document.getElementById('trGo').disabled),w+' введена сумма: «Предложить» включена');
+ await p.click('[data-m="Mb"][data-d="10"]');ok(await p.inputValue('#trMb')==='160 000',w+' +10 000 даёт «160 000»');
+ await p.click('[data-m="Mb"][data-d="-10"]');ok(await p.inputValue('#trMb')==='150 000',w+' -10 000 возвращает «150 000»');
+ await p.click('[data-m="Mb"][data-all="1"]');ok(await p.inputValue('#trMb')==='1 730 000',w+' «Всё» ставит всю наличность (кратно 10 000)');
+ await p.click('[data-m="Mb"][data-zero="1"]');ok(await p.inputValue('#trMb')==='0',w+' «Сброс»');
+ await p.fill('#trMa','9999999');await p.waitForTimeout(100);
+ ok(/У Бот Алия только \$900 000 наличными/.test(await q('#treMa')),w+' ошибка красным под полем соперника');
+ const col=await p.evaluate(()=>getComputedStyle(document.getElementById('treMa')).color);ok(/^rgb\((2\d\d|1[5-9]\d), /.test(col),w+' цвет ошибки красноватый: '+col);
+ await p.screenshot({path:OUT+'/'+w+'-error.png'});await p.press('#trMa','Tab');ok(await p.inputValue('#trMa')==='900 000',w+' поле зажато до доступного');
+ await p.fill('#trMa','0');await p.fill('#trMb','abc');ok(await p.evaluate(()=>!document.getElementById('trGo').disabled)===false,w+' буквы дают 0, «Предложить» отключена');
+ await p.fill('#trMb','-50000');await p.press('#trMb','Tab');ok(await p.inputValue('#trMb')==='0',w+' отрицательная сумма даёт 0');
+ await p.evaluate(()=>{for(const x of document.querySelectorAll('#mbody [data-k]:not([disabled])'))x.click()});await p.fill('#trMb','150000');await p.waitForTimeout(150);
+ const sum=await q('#trSum');ok(/^Вы отдаёте на \$/.test(sum)&&/По ценам банка вы в (плюсе|минусе) на|поровну/.test(sum),w+' итог: '+sum);
+ ok(await p.evaluate(()=>!!document.querySelector('.tr-bank[title*="Цена банка"]')),w+' у «По ценам банка» есть подсказка');
+ const geo=await p.evaluate(()=>{const d=document.querySelector('#modal .dlg')||document.querySelector('#mbody');const r=d.getBoundingClientRect();return{scroll:d.scrollHeight>d.clientHeight+1,inside:r.top>=0&&r.bottom<=innerHeight+1,minBtn:Math.min(...[...document.querySelectorAll('.tr-q')].map(x=>x.getBoundingClientRect().height))}});
+ ok(geo.inside&&(w<=600||!geo.scroll),w+' окно внутри экрана'+(w>600?' и без прокрутки':'')+' ('+JSON.stringify(geo)+')');ok(geo.minBtn>=36,w+' кнопки денег не ниже 36 px: '+geo.minBtn);
+ await p.screenshot({path:OUT+'/'+w+'-filled.png'});
+ await p.click('#trGo');await p.waitForTimeout(500);
+ ok(errs.length===0,w+' в консоли 0 ошибок: '+errs.join(';'));await c.close()}
+await b.close();srv.close();console.log(bad?'ПРОВАЛ: '+bad:'smoke-trade пройден');process.exit(bad?1:0)})();
