@@ -37,7 +37,7 @@ export function fameGuest(q,row,won,mark){if(rawGet('bm-famed','session')===mark
   if(row.tok)tokAdd(row.tok,!!row.nl);f[key]=y;fameSave(f);return true}
 /* Сброс результата игрока (9р-2): стирает запись зала славы по имени (всего, партии, победы и всё, что в ней лежит; медали считаются из неё) и жетоны этого устройства.
    Не трогает имя, настройки, аватар, фишку, косметику, записи других имён и сохранённую партию. Возвращает true, если запись была.
-   TODO 9р: когда появятся суточный счётчик жетонов и другие ключи жетонов, добавить их в TOKEN_KEYS. */
+   Суточный счётчик жетонов лежит внутри bm-tokens (поле dayGot), поэтому стирается вместе с балансом.
 export const TOKEN_KEYS=['bm-tokens'];
 export function resetFame(name){const f=fameLoad(),k=fkey(String(name||'')),had=Object.prototype.hasOwnProperty.call(f,k);
   if(had){delete f[k];fameSave(f)}for(const key of TOKEN_KEYS)rawDel(key);return had}
