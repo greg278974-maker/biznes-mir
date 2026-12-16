@@ -15,7 +15,7 @@
 <aside class="panel pl-right">
  <div class="box" data-hold><h2>Игроки</h2><div id="players"></div></div>
  <div class="box" data-hold><div class="chd"><h2 id="cardT">Приёмы</h2><button type="button" class="alt" id="cardQ" aria-label="Как работают приёмы">?</button></div><div id="cards"></div></div>
- <div class="box" id="gamebox"><h2>Партия</h2><div id="gameActs"></div><div class="gset"><button type="button" class="alt" id="optBtn">Настройки</button><span id="sndSlot"></span></div><div class="opts"></div></div>
+ <div class="box" id="gamebox"><h2>Партия</h2><p class="tmr" id="netTm" hidden></p><div id="gameActs"></div><div class="gset"><button type="button" class="alt" id="optBtn">Настройки</button><span id="sndSlot"></span></div><div class="opts"></div></div>
 </aside>
 </div>
 
@@ -24,11 +24,15 @@
  <div class="hgrid">
   <aside class="hprof" id="hprof" aria-label="Профиль игрока"></aside>
   <div class="hmid">
-   <div class="hlg" id="hlg" role="list" aria-label="Лиги"></div>
+   <div class="hban" id="hban"></div>
+   <div class="hlg" id="hlg" role="group" aria-label="Лиги"></div>
+   <button type="button" class="hwhat" id="hwhat" aria-controls="hcard" aria-expanded="false">Что такое лиги?</button>
+   <div class="hcard" id="hcard" hidden role="dialog" aria-label="Лига"></div>
    <button class="gold" id="go">Играть</button>
    <div class="hsec">
     <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 8 кругов</small></button>
     <button class="alt" id="netBtn" hidden>С друзьями</button>
+    <button class="alt" id="netQuick" type="button" hidden>Быстрый поиск</button>
     <button class="alt" id="resume" hidden>Продолжить сохранённую партию</button>
     <button class="alt" id="tblBtn" type="button">Игроки за столом</button>
    </div>
@@ -39,17 +43,18 @@
     <div class="row"><span></span><span>Справка</span><button class="alt" id="howBtn" type="button">Как играть</button></div>
    </details>
   </div>
-  <section class="htbl" id="htbl"><h3>Стол</h3><div id="slots"></div><button class="alt" id="tblOk" type="button">Готово</button></section>
+  <section class="htbl" id="htbl"><h3>Стол</h3><div id="slots"></div><p class="hrules" id="hrules"></p><button class="alt" id="tblOk" type="button">Готово</button></section>
  </div>
  <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="fameBtn" type="button">Зал славы</button><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
  
  <div id="fame" hidden></div>
+ <p class="onl" id="onl" hidden></p>
  <p id="anNote" style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>
 <nav class="mnav" id="mnav"><button data-tab="field" class="on">Поле</button><button data-tab="players">Игроки</button><button data-tab="firms">Компании</button></nav>
 <button class="alt snd" id="sndBtn">Звук: вкл</button><button class="alt snd" id="paceBtn" type="button" title="Скорость партии: как быстро ходят боты">Темп: обычно</button>
 <div class="ov" id="pickov" hidden></div>
-<div class="ov" id="optov" hidden><div class="dlg" role="dialog" aria-label="Настройки"><h2>Настройки</h2><div class="opts"></div><div class="odata"><h3>Данные</h3><button type="button" class="alt" id="resetBtn">Сбросить мой результат</button></div><button type="button" class="gold" id="optX" style="width:100%;margin-top:12px">Готово</button></div></div>
+<div class="ov" id="optov" hidden><div class="dlg" role="dialog" aria-label="Настройки"><h2>Настройки</h2><div class="opts"></div><div class="odata"><h3>Данные</h3><button type="button" class="alt" id="noAdsBtn" hidden>Убрать рекламу</button><p class="hint" id="noAdsOk" hidden>Реклама отключена</p><button type="button" class="alt" id="resetBtn">Сбросить мой результат</button></div><button type="button" class="gold" id="optX" style="width:100%;margin-top:12px">Готово</button></div></div>
 <div class="ov" id="modal" hidden><div class="dlg" id="mbody"></div></div>
 <div class="ov" id="peek" hidden></div>
 <div class="ov" id="netov" hidden><div class="dlg" id="netbody"></div></div>

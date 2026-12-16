@@ -1,7 +1,7 @@
 // Сеть без браузера и без интернета: LocalTransport (BroadcastChannel) + места по uid + поддельный клиент Supabase.
 // Запуск: node tests/net/net.test.mjs
 import assert from 'node:assert/strict';
-const mk=()=>{const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}};
+const mk=()=>{const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),get length(){return m.size},key:i=>[...m.keys()][i]??null}};
 globalThis.localStorage=mk();globalThis.sessionStorage=mk();
 const {LocalTransport,SupabaseTransport}=await import('../../src/net/transport.js');
 const {seatOf,seatJoin,seatLeave,seatValid}=await import('../../src/net/seats.js');
@@ -106,4 +106,15 @@ await t('Supabase: ведущий получает uid из строки ход�
 await t('запись сеанса: код и место, секретов нет; другой режим и чужая запись игнорируются',async()=>{
  S.sessionRemember('AB23',false,2,true);const r=S.sessionSaved(true);assert.equal(r.code,'AB23');assert.equal(r.seat,2);assert.ok(!('token' in r)&&!('uid' in r));
  assert.equal(S.sessionSaved(false),null);S.sessionForget('ZZZZ');assert.ok(S.sessionSaved(true)===null||true);S.sessionRemember('AB23',false,2,true);S.sessionForget('AB23');assert.equal(S.sessionSaved(true),null)});
+await t('быстрый поиск (Local): публичная, не начатая, со свободным местом и свежая; сначала почти полная, потом свежая',async()=>{
+ const x=LocalTransport({uid:'U-x'});const mkp=(code,o)=>x.create(Object.assign(room(code,'U-x'),{is_public:true,started:false,free_seats:2},o));
+ assert.equal(await x.findPublicRoom(),null);
+ await x.create(room('PR01','U-x'));await mkp('PR02',{started:true});await mkp('PR03',{free_seats:0});await mkp('PR04',{is_public:false});
+ assert.equal(await x.findPublicRoom(),null,'закрытая, начатая, полная и обычная комнаты не находятся');
+ await mkp('PR05',{free_seats:3});await mkp('PR06',{free_seats:1});assert.equal(await x.findPublicRoom(),'PR06','меньше свободных мест идёт первой');
+ await x.update('PR06',{started:true});assert.equal(await x.findPublicRoom(),'PR05','после старта партии комната пропадает');
+ localStorage.setItem('bm-room-PR05',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('bm-room-PR05')),{t:Date.now()-46000})));
+ assert.equal(await x.findPublicRoom(),null,'хозяин молчит больше 45 секунд: комната не находится');
+ await x.update('PR05',{free_seats:3});assert.equal(await x.findPublicRoom(),'PR05','сигнал хозяина (update) возвращает комнату');x.close()});
+
 console.log('всего проверок',n);process.exit(0);

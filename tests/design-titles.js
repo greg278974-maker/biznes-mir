@@ -27,7 +27,7 @@ const layout=p=>p.evaluate(()=>{const q=s=>document.querySelector(s),R=e=>e&&e.g
    ok(set.startsWith(NAMES[n])&&new RegExp('^assets/frames/f'+(n+1)+'(_[123])?[.]webp'+String.fromCharCode(36)).test(l.frame)&&l.loaded&&l.txt.includes(NAMES[n])&&(n===5?/высший титул/:/до /).test(l.txt),NAMES[n]+' при накопленном '+vals[n]+': рамка f'+(n+1)+', строка на экране настройки и в аватаре',[set,l.frame,l.txt]);
    await p.screenshot({path:`${OUT}/титул-${n+1}.png`,clip:{x:1040,y:40,width:326,height:260}});await p.context().close()}
   const p=await open('1366x768',4999);await begin(p);ok((await layout(p)).txt.includes('Стартапер')&&/до Бизнесмена \$1 000/.test((await layout(p)).txt),'у самого порога: ещё Стартапер, «до Бизнесмена $1 000»',(await layout(p)).txt);await p.context().close()}
- for(const size of['1366x768','1920x1080','1280x720','1024x768','820x1180','390x844','360x640','844x390'])for(const view of size==='390x844'||size==='360x640'||size==='844x390'?['tape','field']:['field']){
+ for(const size of['1366x768','1920x1080','1280x720','1024x768','820x1180','390x844','360x640','844x390'])for(const view of['field']){
   const p=await open(size,1000000,view),name=size+(view==='tape'?' лента':'');
   await p.screenshot({path:`${OUT}/${size}-настройка.png`});await begin(p);await p.evaluate(()=>{window.__go=true});
   let l=await layout(p);await p.screenshot({path:`${OUT}/${size}-${view}.png`});

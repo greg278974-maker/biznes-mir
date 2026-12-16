@@ -3,7 +3,7 @@ const {chromium}=require('playwright-core');const serve=require('./serve');
 const OUT='E:/Мои игры/Бизнес мир 2.0/screenshots/design';let fails=0;
 const ok=(c,t,x)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||x===undefined?'':' -> '+JSON.stringify(x)));if(!c)fails++};
 const T=(p,c)=>p.evaluate(c=>window.__t(c),c);
-const count=p=>p.evaluate(()=>({fly:window.__t('Object.keys(FX.run).length+(TFLY.id!==null?1:0)'),away:document.querySelectorAll('.ttok .away').length,cap:(()=>{const e=document.getElementById('fxcap');return e&&!e.hidden?e.textContent:''})(),money:document.querySelectorAll('.fxm').length,bust:document.querySelectorAll('.fxout').length,box:document.querySelectorAll('.fbox').length}));
+const count=p=>p.evaluate(()=>({fly:window.__t('Object.keys(FX.run).length'),away:0,cap:(()=>{const e=document.getElementById('fxcap');return e&&!e.hidden?e.textContent:''})(),money:document.querySelectorAll('.fxm').length,bust:document.querySelectorAll('.fxout').length,box:document.querySelectorAll('.fbox').length}));
 const reset='S.turn=0;S.phase="roll";S.again=false;S.dbl=0;S.debts=[];S.offer=null;S.own={};S.ps.forEach(q=>{q.bot=false;q.cash=1500;q.jail=0});S.ps[0].pos=1;render()';
 (async()=>{const srv=await serve();const b=await chromium.launch({channel:'msedge'});const errs=[];
  for(const[size,rm]of[['1366x768',false],['390x844',false],['844x390',false],['1366x768',true]]){const[w,h]=size.split('x').map(Number),phone=w<900,name=size+(rm?' без движения':'');
@@ -26,7 +26,7 @@ const reset='S.turn=0;S.phase="roll";S.again=false;S.dbl=0;S.debts=[];S.offer=nu
    ok(await T(p,'!fxWait()&&!tapeWait()'),name+': после тапа бот не ждёт')}
   /* ожидание хоста не дольше 1,5 с даже при ходе с карточкой */
   await T(p,reset);await p.waitForTimeout(1700);await T(p,'step(S.ps[0],12);mvAdd(S.ps[0],S.ps[0].pos,47,"fly");S.ps[0].pos=47;render()');
-  const wait=await T(p,'Math.max(FX.until-Date.now(),tapeOn()?Math.min(TAPE.until+450,TAPE.t0+1500)-Date.now():0)');ok(wait<=1500,name+': бот ждёт анимацию не дольше 1,5 с ('+Math.round(wait)+' мс)');
+  const wait=await T(p,'Math.max(FX.until-Date.now(),0)');ok(wait<=1500,name+': бот ждёт анимацию не дольше 1,5 с ('+Math.round(wait)+' мс)');
   /* деньги, покупка, банкротство */
   await T(p,reset);await p.waitForTimeout(2400);await T(p,'S.own={3:{o:0,br:0}};S.ps[0].cash-=60;S.ps[1].cash+=60;render()');await p.waitForTimeout(200);c=await count(p);
   ok(c.money>=2||phone&&c.money>=1,name+': всплывают суммы над панелью',c);if(!rm){await p.screenshot({path:`${OUT}/fx-${size}-деньги.png`})}

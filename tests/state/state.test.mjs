@@ -22,6 +22,6 @@ t('зал славы: зачёт партии и бонус победителя
   assert.equal(F.fameAdd(r[0],1,r),1000)});
 t('гость записывает себя один раз на партию',()=>{const q={name:'Гость'};assert.equal(F.fameGuest(q,{add:50},true,'AB:1'),true);assert.equal(F.fameGuest(q,{add:50},true,'AB:1'),false);assert.equal(F.fameOf('Гость').total,50)});
 t('настройки: звук, анимации, имя, вид',()=>{assert.equal(T.sndLoad(),true);T.sndSave(false);assert.equal(localStorage.getItem('bm-snd'),'0');assert.equal(T.sndLoad(),false);
-  const o={move:'s'};localStorage.setItem('bm-anim',JSON.stringify({move:'o'}));T.animLoad(o);assert.equal(o.move,'o');T.nameSave('Ж');assert.equal(T.nameLoad(),'Ж');assert.equal(T.viewLoad(),'tape');T.viewSave('field');assert.equal(T.viewLoad(),'field')});
+  const o={move:'s'};localStorage.setItem('bm-anim',JSON.stringify({move:'o'}));T.animLoad(o);assert.equal(o.move,'o');T.nameSave('Ж');assert.equal(T.nameLoad(),'Ж');assert.equal(T.viewLoad,undefined,'режима ленты больше нет')});
 t('приватный режим: ошибки хранилища проглатываются',()=>{globalThis.localStorage={getItem(){throw new Error('x')},setItem(){throw new Error('x')},removeItem(){throw new Error('x')}};assert.equal(saveRead(),null);assert.deepEqual(F.fameLoad(),{});F.fameSave({});T.sndSave(true)});
 console.log('всего проверок',n);

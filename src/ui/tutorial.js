@@ -8,7 +8,6 @@ import {cur,value,groupOwned} from '../rules/math.js';
 import {G} from '../data/board.js';
 import {TUTOR,TUTOR_ORDER} from '../data/rules.js';
 import {tutSeen,tutMark,tutNext,tutMarkOf,tutEnabled} from '../state/tutorial.js';
-import {tapeMoving} from './tape.js';
 import {fxBusy} from './fx.js';
 let on=false,pollId=0,shown={},latch={},lastMark=-1,box=null,target=null,key=null;
 const find=list=>{for(const s of list){let e=document.querySelector(s);if(e&&(s==='#compT')&&e.parentElement)e=e.parentElement;if(e){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0)return e}}return null};
@@ -43,7 +42,7 @@ export function tutTick(){if(!on)return;
  const f=facts();
  if(box&&!box.hidden){if(covered&&!S.over){box.hidden=true;unmark();return}
   const el=find(TUTOR[key].to);if(el){if(el!==target){unmark();target=el;el.classList.add('tut-hl')}place(el)}return}
- if(covered||UI.rolling||tapeMoving()||fxBusy())return;
+ if(covered||UI.rolling||fxBusy())return;
  const k=tutNext(TUTOR_ORDER,shown,f,S,S.over?false:myTurn(),lastMark);if(!k)return;
  const el=find(TUTOR[k].to);if(!el)return;const b=mk(),t=TUTOR[k];key=k;
  b.querySelector('.tn').textContent=t.h;b.querySelector('p').textContent=t.t;b.hidden=false;
