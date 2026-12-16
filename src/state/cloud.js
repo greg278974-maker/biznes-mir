@@ -1,10 +1,10 @@
 /* Облачное сохранение (этап 13): один JSON-ключ «bm» в поле игрока площадки, копия остаётся в localStorage.
-   Метка времени bm-ts (когда локальные данные менялись). При старте берём более свежее; запись с задержкой не чаще раза в 5 с и при скрытии/выходе;
+   Метка времени bm-ts (когда локальные данные менялись). При старте берём более свежее; запись с задержкой не чаще раза в 10 с и при скрытии/выходе;
    не больше 10 КБ; ошибки SDK глотаем. Сохраняются настройки, зал славы (прогресс лиг), жетоны, покупки, обучение; сессия сети, сохранение партии, архив нет. */
 import {rawGet,rawSet,rawDel,storageHook} from './storage.js';
 import {cloudGet,cloudSet} from '../ui/ads.js';
 export const CLOUD_KEYS=['bm-fame','bm-name','bm-snd','bm-anim','bm-auto','bm-cos','bm-theme','bm-view','bm-pace','bm-tut','bm-tokens','bm-daily','bm-noads'];
-export const CLOUD_MAX=10240,CLOUD_GAP=5000,TS_KEY='bm-ts';
+export const CLOUD_MAX=10240,CLOUD_GAP=10000,TS_KEY='bm-ts';
 /* упаковка: {v:1,t,d:{ключ:строка}}; если больше 10 КБ, в зале славы остаются самые сильные записи */
 export function cloudPack(read,ts,max=CLOUD_MAX){const d={};for(const k of CLOUD_KEYS){const v=read(k);if(v!==null&&v!==undefined)d[k]=v}
  let s=JSON.stringify({v:1,t:ts,d});
@@ -24,7 +24,7 @@ export function createCloud(dep){dep=dep||{};
  const ts=()=>{const v=+read(TS_KEY);return Number.isFinite(v)?v:0};
  const hasLocal=()=>CLOUD_KEYS.some(k=>read(k)!==null);
  async function flush(){clrT(st.timer);st.timer=null;if(!st.enabled||!st.dirty||st.busy)return false;st.dirty=false;st.busy=true;
-  try{const ok=await set(cloudPack(read,ts()||now()));st.last=now();if(!ok)st.dirty=true;return ok}catch(e){st.dirty=true;return false}finally{st.busy=false}}
+  try{const ok=await set(cloudPack(read,ts()||now()));st.last=now();if(!ok)st.dirty=true;return ok}catch(e){st.dirty=true;return false}finally{st.busy=false;/* пока шла отправка, данные могли измениться: последнее состояние уйдёт следующей записью */if(st.dirty&&st.enabled&&!st.timer)st.timer=setT(()=>{st.timer=null;flush()},CLOUD_GAP)}}
  return{st,flush,
   /* старт: сравнить метки времени и применить или отправить; true, если локальные данные заменены облачными */
   async load(){const raw=get(),remote=raw?cloudParse(raw):null,act=cloudDecide(ts(),remote,hasLocal());let pulled=false;

@@ -6,7 +6,7 @@ const A=await import('../../src/ui/ads.js');
 const {interstitialWhy,rewardWhy,adGap}=await import('../../src/state/adpolicy.js');
 const C=await import('../../src/state/cloud.js');
 const {LANG,langSet}=await import('../../src/data/lang.js');
-let n=0;const t=async(name,f)=>{A.GP.gp=null;A.GP.ready=false;A.GP.started=false;A.GP.playing=false;A.GP.listeners={};A.GP.late=null;await f();n++;console.log('ОК',name)};
+let n=0;const t=async(name,f)=>{A.GP.gp=null;A.GP.ready=false;A.GP.started=false;A.GP.playing=false;A.GP.listeners={};A.GP.late=null;A.GP.preloaded=false;await f();n++;console.log('ОК',name)};
 const connect=async(o,timeout)=>{const gp=makeGp(o),win={};const g=await A.gpInit({win,timeout:timeout||500,inject:()=>setTimeout(()=>win.onGPInit(gp),5)});return{gp,g}};
 
 await t('запуск: onGPInit, затем player.ready, только потом gameStart, один раз',async()=>{
@@ -77,10 +77,22 @@ await t('сохранение: конфликт по метке времени, 
 await t('сохранение: запись не чаще раза в 5 с, при скрытии сразу',async()=>{
  const r=rig({'bm-name':'А'},{v:''});await r.c.load();r.sets.length=0;
  r.c.touch('bm-name');r.c.touch('bm-snd');r.c.touch('bm-tokens');assert.equal(r.sets.length,0,'сразу не пишем');assert.equal(r.timers.length,1,'один отложенный таймер');
- r.adv(CLOUD_GAP_OK());await Promise.resolve();await Promise.resolve();assert.equal(r.sets.length,1);
- r.c.touch('bm-name');assert.equal(r.timers.length,1);assert.ok(r.timers[0].ms>0&&r.timers[0].ms<=5000,'следующая запись не раньше чем через 5 с после прошлой');
+ r.adv(C.CLOUD_GAP);await Promise.resolve();await Promise.resolve();assert.equal(r.sets.length,1);
+ r.c.touch('bm-name');assert.equal(r.timers.length,1);assert.ok(r.timers[0].ms>0&&r.timers[0].ms<=10000,'следующая запись не раньше чем через 10 с после прошлой');assert.equal(C.CLOUD_GAP,10000);
  await r.c.flush();assert.equal(r.sets.length,2,'flush при выходе пишет сразу');r.c.touch('bm-session');r.c.touch('bm-ts');assert.equal(r.timers.length,0,'служебные ключи запись не запускают')});
-function CLOUD_GAP_OK(){return 5000}
+await t('сохранение: не чаще раза в 10 с, а последнее состояние не теряется (запись во время отправки)',async()=>{
+ const sets=[];let release;const slow=new Promise(ok=>{release=ok});let now=1000,first=false;const timers=[];const ls=new Map([['bm-name','А']]);
+ const c=C.createCloud({read:k=>ls.has(k)?ls.get(k):null,write:(k,v)=>ls.set(k,v),now:()=>now,get:()=>'',set:async s=>{sets.push(s);if(first){first=false;await slow}return true},setTimer:(f,ms)=>{const e={f,ms,at:now+ms};timers.push(e);return e},clearTimer:e=>{const i=timers.indexOf(e);if(i>=0)timers.splice(i,1)}});
+ await c.load();sets.length=0;first=true;ls.set("bm-name","Б");c.touch('bm-name');const p=c.flush();ls.set('bm-name','В');c.touch('bm-name');await c.flush();assert.equal(sets.length,1,'пока идёт отправка, вторая не стартует');
+ release();await p;assert.ok(timers.length>=1,'после отправки поставлена следующая запись');now+=11000;timers.splice(0).forEach(e=>e.f());await new Promise(r=>setTimeout(r,5));
+ assert.equal(sets.length,2);assert.equal(C.cloudParse(sets[1]).d['bm-name'],'В','ушло последнее значение')});
+await t('NO_ADS: покупка находится и по списку покупок игрока, если has() её не видит',async()=>{await connect({purchases:['NO_ADS'],cfg:{hasBroken:true}});assert.equal(A.hasNoAds(),true);await connect({cfg:{hasBroken:true}});assert.equal(A.hasNoAds(),false)});
+await t('прелоадер: один раз, только если доступен, с таймаутом; без SDK и без поддержки ничего не делает',async()=>{
+ assert.equal(await A.gpPreloader(),false);
+ const a=await connect({});assert.equal(await A.gpPreloader(),true);assert.equal(await A.gpPreloader(),false);assert.equal(a.gp.log.filter(x=>x==='ads.showPreloader').length,1);
+ A.GP.preloaded=false;const b=await connect({cfg:{preloader:false}});assert.equal(await A.gpPreloader(),false);assert.ok(!b.gp.log.includes('ads.showPreloader'));
+ A.GP.preloaded=false;const c=await connect({cfg:{adMs:5000}});const t0=Date.now();assert.equal(await A.gpPreloader(300),true);assert.ok(Date.now()-t0<2000,'не ждём дольше таймаута')});
+await t('язык: незнакомый и пустой язык дают русский интерфейс',async()=>{for(const l of['xx','zh-CN','',undefined,null,42]){langSet(l);assert.equal(LANG.ui,'ru');assert.ok(LANG.code.length>=1)}});
 await t('сохранение: не больше 10 КБ, зал славы урезается до сильнейших, ошибка SDK глотается',async()=>{
  const fame={};for(let i=0;i<300;i++)fame['Игрок'+i]={total:i*100,games:i,wins:i%3};
  const s=C.cloudPack(k=>k==='bm-fame'?JSON.stringify(fame):k==='bm-name'?'Игрок299':null,777);assert.ok(s.length<=10240,'размер '+s.length);const o=C.cloudParse(s);const f=JSON.parse(o.d['bm-fame']);assert.ok(f['Игрок299']&&!f['Игрок0'],'остались сильнейшие');assert.equal(o.d['bm-name'],'Игрок299');

@@ -52,7 +52,12 @@ export async function shareInvite(text){try{const g=GP.gp;if(g){if(!shareSupport
 /* покупка «Убрать рекламу»: постоянный товар с тегом NO_ADS, consume не вызывается */
 export const NO_ADS_TAG='NO_ADS';
 export const paymentsOn=()=>{try{return !!(GP.gp&&GP.gp.payments&&GP.gp.payments.isAvailable)}catch(e){return false}};
-export const hasNoAds=()=>{try{return !!(GP.gp&&GP.gp.payments&&GP.gp.payments.has(NO_ADS_TAG))}catch(e){return false}};
+/* куплено ли: gp.payments.has(tag) и список покупок игрока (если SDK его отдаёт); consume не вызывается */
+export const hasNoAds=()=>{try{const p=GP.gp&&GP.gp.payments;if(!p)return false;if(typeof p.has==='function'&&p.has(NO_ADS_TAG))return true;
+ return Array.isArray(p.purchases)&&p.purchases.some(x=>x&&(x.tag===NO_ADS_TAG||x.productTag===NO_ADS_TAG))}catch(e){return false}};
+/* прелоадер: один раз за сессию, только если платформа его даёт; ждём не дольше таймаута, ошибки глотаем. true, если показан */
+export async function gpPreloader(ms){const g=GP.gp;if(!g||GP.preloaded)return false;const a=g.ads;if(!a||!a.isPreloaderAvailable||typeof a.showPreloader!=='function')return false;GP.preloaded=true;
+ try{await Promise.race([a.showPreloader(),new Promise(ok=>setTimeout(ok,ms||8000))]);return true}catch(e){return false}}
 export async function buyNoAds(){try{if(!paymentsOn())return false;const r=await GP.gp.payments.purchase({tag:NO_ADS_TAG});return !!(r&&(r.purchase||r.product))||hasNoAds()}catch(e){return false}}
 
 /* звук площадки: заглушён целиком или эффекты (музыки в игре нет) */

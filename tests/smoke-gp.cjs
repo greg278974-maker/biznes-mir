@@ -88,4 +88,20 @@ srv.listen(0,async()=>{const url='http://localhost:'+srv.address().port+'/';cons
   await p.evaluate(()=>document.getElementById('quick').click());await p.waitForTimeout(1500);ok(await T(p,'!!S&&S.ps.length===3'),'без SDK партия запускается, реклама не мешает');
   await T(p,'endGame()');await p.waitForTimeout(600);ok(!await p.$('#dblBtn')&&!await p.evaluate(()=>!!document.getElementById('adov')&&!document.getElementById('adov').hidden),'без SDK кнопки награды и экрана рекламы нет');
   ok(p.errs.length===0,'без SDK консоль без ошибок',p.errs);await p.ctx.close()}
+ /* 18. прелоадер, покупка из песочницы, строка на экране конца партии */
+ {const p=await open({cfg:{readyMs:100,adMs:200},fields:{}});await menu(p);const l=await log(p);
+  ok(count(l,'ads.showPreloader')===1&&l.indexOf('player.get:bm')<l.indexOf('ads.showPreloader')&&l.indexOf('ads.showPreloader')<l.indexOf('gameStart'),'прелоадер: один раз, после загрузки сохранения и до gameStart',l);await p.ctx.close()}
+ {const p=await open({cfg:{preloader:false}});await menu(p);ok(count(await log(p),'ads.showPreloader')===0,'прелоадер не вызывается, если платформа его не даёт');await p.ctx.close()}
+ {const p=await open({purchases:['NO_ADS']});await menu(p);ok(count(await log(p),'ads.showPreloader')===0,'с купленной NO_ADS прелоадер не показывается');
+  await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>{const k=document.getElementById('noAdsOk'),b=document.getElementById('noAdsBtn');return !k.hidden&&/Реклама отключена/.test(k.innerText)&&b.hidden}),'в настройках вместо кнопки «Реклама отключена»');
+  await p.screenshot({path:path.join(OUT,'settings-noads-done.png')});await p.keyboard.press('Escape');await p.ctx.close()}
+ {const p=await open({cfg:{hasBroken:true},purchases:['NO_ADS']},null,1280,720);await menu(p);await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>document.getElementById('noAdsBtn').hidden&&!document.getElementById('noAdsOk').hidden),'покупка из списка игрока тоже отключает рекламу после перезагрузки');await p.ctx.close()}
+ for(const [w,h] of [[1280,720],[390,844]]){const p=await open({},null,w,h);await menu(p);
+  await p.click('#setOptBtn');await p.waitForTimeout(300);ok(await p.evaluate(()=>{const b=document.getElementById('noAdsBtn');return !b.hidden&&b.getBoundingClientRect().width>0}),'настройки '+w+'x'+h+': кнопка «Убрать рекламу»');
+  await p.screenshot({path:path.join(OUT,'settings-noads-'+w+'x'+h+'.png')});await p.keyboard.press('Escape');await p.waitForTimeout(200);
+  await startGame(p);await p.waitForTimeout(800);await T(p,'endGame()');await p.waitForTimeout(700);
+  ok(await p.evaluate(()=>{const b=document.getElementById('noAdsEnd');return !!b&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().bottom<=innerHeight}),'конец партии '+w+'x'+h+': строка «Убрать рекламу» видна');
+  await p.screenshot({path:path.join(OUT,'end-noads-'+w+'x'+h+'.png')});
+  await p.click('#noAdsEnd');await p.waitForTimeout(500);ok(await p.evaluate(()=>!document.getElementById('noAdsEnd')&&/Реклама отключена/.test(document.getElementById('rwAds').innerText)),'после покупки на экране конца «Реклама отключена»');ok(p.errs.length===0,'консоль без ошибок',p.errs);await p.ctx.close()}
+ {const p=await open({language:'xx'});await menu(p);ok(await p.evaluate(()=>/Играть/.test(document.getElementById('go').innerText)&&!/undefined/.test(document.body.innerText)),'незнакомый язык: русский интерфейс без пустых строк');await p.ctx.close()}
  await b.close();srv.close();console.log(bad?'ПРОВАЛ: '+bad:'smoke-gp пройден');process.exit(bad?1:0)});

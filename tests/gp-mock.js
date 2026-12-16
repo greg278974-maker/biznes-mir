@@ -1,7 +1,7 @@
 // Поддельный SDK GamePush для тестов этапа 13: те же методы, что вызывает игра (см. src/ui/ads.js), журнал вызовов в gp.log.
 // В Node: const {makeGp}=require('./gp-mock.js'). В браузере: sdkScript(opts) даёт текст скрипта, которым Playwright подменяет game-score.js.
 function makeGp(o){
- o=o||{};const log=[],H={},cfg=Object.assign({fullscreen:true,rewarded:true,rewardOk:true,payments:true,share:true,adMs:30,readyMs:0},o.cfg||{});
+ o=o||{};const log=[],H={},cfg=Object.assign({preloader:true,fullscreen:true,rewarded:true,rewardOk:true,payments:true,share:true,adMs:30,readyMs:0},o.cfg||{});
  const fields=Object.assign({},o.fields||{}),bought=new Set(o.purchases||[]);
  const mk=()=>({on(e,f){(H[this._n+':'+e]=H[this._n+':'+e]||[]).push(f)}});
  const emit=(n,e)=>(H[n+':'+e]||[]).forEach(f=>f());
@@ -13,10 +13,10 @@ function makeGp(o){
   async gameStart(){log.push('gameStart');gp.menuReady=!!(typeof document!=='undefined'&&document.getElementById('go')&&document.getElementById('go').onclick);log.push('menuReady:'+gp.menuReady)},
   gameplayStart(){log.push('gameplayStart')},gameplayStop(){log.push('gameplayStop')},
   player:{ready:null,get(k){log.push('player.get:'+k);return fields[k]===undefined?'':fields[k]},set(k,v){log.push('player.set:'+k);fields[k]=v},async sync(){log.push('player.sync')}},
-  ads:{get isFullscreenAvailable(){return cfg.fullscreen},get isRewardedAvailable(){return cfg.rewarded},
+  ads:{get isPreloaderAvailable(){return cfg.preloader},async showPreloader(){log.push('ads.showPreloader');await wait(cfg.adMs);return true},get isFullscreenAvailable(){return cfg.fullscreen},get isRewardedAvailable(){return cfg.rewarded},
    async showFullscreen(op){log.push('ads.showFullscreen');gp.isPaused=true;emit('gp','pause');emit('sounds','mute');await wait(cfg.adMs);gp.isPaused=false;emit('gp','resume');emit('sounds','unmute');return true},
    async showRewardedVideo(op){log.push('ads.showRewardedVideo');await wait(cfg.adMs);return !!cfg.rewardOk}},
-  payments:{get isAvailable(){return cfg.payments},has(t){return bought.has(t)},async purchase(x){log.push('payments.purchase:'+(x&&x.tag));bought.add(x.tag);return{product:{tag:x.tag},purchase:{tag:x.tag}}},async consume(x){log.push('payments.consume:'+(x&&x.tag));return{}}},
+  payments:{get isAvailable(){return cfg.payments},has(t){return cfg.hasBroken?false:bought.has(t)},get purchases(){return [...bought].map(tag=>({tag}))},async purchase(x){log.push('payments.purchase:'+(x&&x.tag));bought.add(x.tag);return{product:{tag:x.tag},purchase:{tag:x.tag}}},async consume(x){log.push('payments.consume:'+(x&&x.tag));return{}}},
   sounds:{isMuted:false,isSFXMuted:false,isMusicMuted:false,_n:'sounds',on(e,f){(H['sounds:'+e]=H['sounds:'+e]||[]).push(f)},
    mute(){log.push('sounds.mute');gp.sounds.isMuted=true;gp.sounds.isSFXMuted=true;emit('sounds','mute')},unmute(){log.push('sounds.unmute');gp.sounds.isMuted=false;gp.sounds.isSFXMuted=false;emit('sounds','unmute')}},
   socials:{get isSupportsShare(){return cfg.share},isSupportsNativeShare:false,async share(x){log.push('socials.share');return true}}};
