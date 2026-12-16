@@ -14,7 +14,7 @@ const OUT=path.join(__dirname,'..','shots','after15');fs.mkdirSync(OUT,{recursiv
   const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
    await p.addInitScript(t=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));Object.assign(window,t)},timing);await p.route(/(eponesh|gamepush).com/,r=>r.abort());await p.goto(srv.url+'?local');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});return p};
   return{ctx,open}};
- const quick=async(p,name)=>{await p.click('#netQuick');await p.fill('#netName',name);await p.click('#netQGo')};
+ const quick=async(p,name)=>{await p.waitForTimeout(700);/* окно «Вернуться в комнату?» от общей записи сеанса закрываем: тест хочет новый поиск */if(await p.evaluate(()=>!document.getElementById('netov').hidden&&!!document.getElementById('netYes')))await p.click('#netBack');await p.click('#netQuick');await p.fill('#netName',name);await p.click('#netQGo')};
  const stored=(p,code)=>p.evaluate(c=>JSON.parse(localStorage.getItem('bm-room-'+c)),code);
  const waitT=async(p,js,ms=15000)=>{try{await p.waitForFunction(x=>{try{return !!window.__t(x)}catch(e){return false}},js,{timeout:ms});return true}catch(e){return false}};
  const seated=p=>T(p,'NET.seats?NET.seats.list.filter(Boolean).length:0');

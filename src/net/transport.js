@@ -30,6 +30,12 @@ export function LocalTransport(opts){opts=opts||{};let ch=null,h=null,code='';
   /* публичные комнаты: те же условия, что в find_public_room (sql/lobby.sql); t обновляется при каждом update, в том числе сигнале хозяина */
   async findPublicRoom(){let best=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8));
    if(!r||!r.is_public||r.started||!(r.free_seats>0)||Date.now()-r.t>45000)continue;if(!best||r.free_seats<best.free_seats||r.free_seats===best.free_seats&&r.t>best.t)best=r}return best?best.code:null},
+  /* список открытых комнат и счётчик игроков: те же условия, что в list_public_rooms и online_players (sql/lobby2.sql) */
+  async listPublicRooms(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8));
+   if(!r||!r.is_public||r.started||!(r.free_seats>0)||Date.now()-r.t>45000)continue;
+   out.push({code:r.code,humans:r.humans|0,free_seats:r.free_seats|0,seconds_left:Math.max(0,Math.ceil((((r.seats&&r.seats.deadline)||0)-Date.now())/1000)),t:r.t})}
+   return out.sort((a,b)=>a.free_seats-b.free_seats||b.t-a.t).slice(0,10).map(({t,...x})=>x)},
+  async onlinePlayers(){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8));if(r&&Date.now()-r.t<=45000)n+=r.humans|0}return n},
   async update(c,patch){open(c);const r=Object.assign(read(c)||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
   async saveState(c,patch){return this.update(c,patch)},
   async send(c,seat,action){open(c);ch.postMessage({k:'move',action,uid:myUid()})},
@@ -55,6 +61,9 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
   async get(c){const d=await client();return netClean(must(await d.from('rooms').select('code,host_uid,state,seats,version').eq('code',c).maybeSingle()))},
   async update(c,patch){const d=await client();must(await d.from('rooms').update(patch).eq('code',c))},
   async findPublicRoom(){const d=await client();return must(await d.rpc('find_public_room'))||null},
+  /* null, если функций ещё нет в базе (sql/lobby2.sql не применён): экран прячет блок */
+  async listPublicRooms(){try{const d=await client();const r=await d.rpc('list_public_rooms');return r.error?null:r.data||[]}catch(e){return null}},
+  async onlinePlayers(){try{const d=await client();const r=await d.rpc('online_players');return r.error||typeof r.data!=='number'?null:r.data}catch(e){return null}},
   async saveState(c,patch){return t.update(c,patch)},
   /* uid в строку хода ставит база из JWT (default auth.uid()); сами его не передаём */
   async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat,action}))},

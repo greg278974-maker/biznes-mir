@@ -25,6 +25,8 @@ import {tradeRow} from './trade.js';
 import {centreInfo,meDraw,newsDraw,playersBar,rotShow} from './panels.js';
 import {mobCard} from './cards.js';
 const DESK=matchMedia('(min-width:700.02px) and (min-height:520.02px)');
+/* метка бота мелким значком (этап 17); у ботов с именем «Бот …» (локальная партия) метки нет */
+const botTag=q=>q.bot&&!/^Бот /.test(q.name)?'<i class="bb" title="Бот: за этого игрока играет компьютер">бот</i>':'';
 export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  for(const c of cells){const o=S.own[c.i];const g=c.g?G[c.g]:null;let h='';
   if(g)h+=`<div class="st" style="background:${g.c}"></div>`;
@@ -42,7 +44,7 @@ export function render(){const p=cur(),me=myTurn();hooks.saveGame();fxCollect();
  if(!UI.rolling)S.dice.forEach((v,k)=>setDie(k,v));
  $('rnd').textContent=hooks.roundText()+hooks.netLabel();{const quiet=t=>t==='Ходит '+p.name||/ на клетке .* Купить за /.test(t),dk=DESK.matches;$('msg').textContent=!quiet(S.msg)?S.msg:dk?S.log.find(t=>!quiet(t))||'':'';if(dk)centreInfo()}{const lg=$('log'),h='<button type="button" class="logh">Журнал: все записи</button>'+S.log.slice(0,!MQ.matches&&innerWidth>1250?14:4).map(t=>`<div title="${esc(t)}">${esc(t)}</div>`).join('');if(lg._h!==h){lg.innerHTML=h;lg._h=h}}
  fitWords();clearTimeout(render.bt);render.bt=setTimeout(()=>{if(S)render()},3100);
- {const el=$('players'),h=S.ps.map(q=>`<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${ava(q,titleNo(q),40)}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${q.bot&&!/^Бот /.test(q.name)?' (бот)':''}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':TITLES[titleNo(q)][1]+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
+ {const el=$('players'),h=S.ps.map(q=>`<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pl${q===p?' cur':''}${q.out?' out':''}"><span class="pth">${ava(q,titleNo(q),40)}</span><b><i style="background:${q.col}"></i>${esc(q.name)}${botTag(q)}${q.jail?' · на проверке':''}</b><span class="num">${fmt(q.cash)}</span><span class="w">${q.bot?'':TITLES[titleNo(q)][1]+' · '}Капитал: <span class="num">${fmt(worth(q))}</span>${q.free?' · карточка выхода':''}</span>${tradeRow(p,q,me)}</div>`).join('');if(el._h!==h||!el.firstChild){el._h=h;el.innerHTML=h}}
  $('turnT').textContent=S.phase==='audit'&&!p.bot&&MQ.matches?'На кого сообщить? Штраф 15% наличных':'Ходит: '+p.name+(p.bot&&!waiting()?'…':'')+(NET.on&&p.id===NET.me?' (вы)':'');mobCard(p);tapeSync(p);playersBar(p);
  let a='';const hint=[];
  const w=waiting();

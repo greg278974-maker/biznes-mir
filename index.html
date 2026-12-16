@@ -15,7 +15,7 @@
 <aside class="panel pl-right">
  <div class="box" data-hold><h2>Игроки</h2><div id="players"></div></div>
  <div class="box" data-hold><div class="chd"><h2 id="cardT">Приёмы</h2><button type="button" class="alt" id="cardQ" aria-label="Как работают приёмы">?</button></div><div id="cards"></div></div>
- <div class="box" id="gamebox"><h2>Партия</h2><div id="gameActs"></div><div class="gset"><button type="button" class="alt" id="optBtn">Настройки</button><span id="sndSlot"></span></div><div class="opts"></div></div>
+ <div class="box" id="gamebox"><h2>Партия</h2><p class="tmr" id="netTm" hidden></p><div id="gameActs"></div><div class="gset"><button type="button" class="alt" id="optBtn">Настройки</button><span id="sndSlot"></span></div><div class="opts"></div></div>
 </aside>
 </div>
 
@@ -48,6 +48,7 @@
  <div class="shead"><button class="alt" id="rulesBtn" type="button">Правила</button><button class="alt" id="fameBtn" type="button">Зал славы</button><button class="alt" id="setOptBtn" type="button">Настройки</button></div>
  
  <div id="fame" hidden></div>
+ <p class="onl" id="onl" hidden></p>
  <p id="anNote" style="font-size:11px;color:var(--soft);margin:10px 0 0">Игра сохраняет обезличенную статистику партий без имён, чтобы улучшать баланс.</p>
 </div></div>
 <nav class="mnav" id="mnav"><button data-tab="field" class="on">Поле</button><button data-tab="players">Игроки</button><button data-tab="firms">Компании</button></nav>
