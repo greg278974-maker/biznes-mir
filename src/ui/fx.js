@@ -1,5 +1,5 @@
 /* Анимации и эффекты: путь фишки, деньги над строкой игрока, удары, подсветки. Только отображение, правила игры их не читают. */
-import {S,FX,TFLY} from '../state/store.js';
+import {S,FX} from '../state/store.js';
 import {hooks} from '../rules/hooks.js';
 import {cur,fmt} from '../rules/math.js';
 import {cells,OWN} from '../data/cells.js';
@@ -94,7 +94,6 @@ export function fxStop(id){const r=FX.run[id];if(r){delete FX.run[id];r.timers.f
 export function fxReveal(id){document.querySelectorAll('[data-p="'+id+'"]').forEach(e=>{e.classList.remove('away');const f=e.firstElementChild;if(f&&!STILL.matches)f.animate([{transform:'scale(1.18,.8)'},{transform:'scale(.94,1.08)',offset:.55},{transform:'scale(1)'}],{duration:260})})}
 /* тап по экрану пропускает движение. Без перерисовки, чтобы нажатая кнопка не исчезла из-под пальца */
 export function fxSkip(){let did=false;for(const id of Object.keys(FX.run)){fxStop(id);did=true}FX.until=0;
- if(typeof TFLY!=='undefined'&&TFLY.id!==null){hooks.tapeStop();did=true}
  bldFinish();return did}
 document.addEventListener('click',()=>{if(fxSkip()&&S&&!S.over&&S.phase==='tele')setTimeout(()=>{if(S)hooks.render()},0)},true);
 export function fxRun(){bldDraw();fxTokens();FX.new={};fxEffects()}

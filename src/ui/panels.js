@@ -12,7 +12,6 @@ import {$,esc} from './dom.js';
 import {MQ,viewer} from './common.js';
 import {COS,avatarNo,drawSlots,pickFace,pickToken,tokenOf,cosSave} from './cosmetics.js';
 import {ava,leagueLine,titleNo,titleBar} from './fame.js';
-import {tapeOn} from './tape.js';
 import {modalClose,waiting} from './dialogs.js';
 import {peekClose} from './cards.js';
 export function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!==S){ps._S=S;ps._l={}}const L=ps._l||(ps._l={});
@@ -35,15 +34,11 @@ export function mePlace(){const b=$('board'),mid=b.querySelector('.mid');if(!mid
   if(lg&&side){if(!MQ.matches&&innerWidth>1250){if(!lb){lb=document.createElement('div');lb.className='box';lb.id='logbox';lb.setAttribute('data-hold','');lb.innerHTML='<h2>Журнал</h2>'}if(lb.parentNode!==side)side.appendChild(lb);if(lg.parentNode!==lb)lb.appendChild(lg)}
    else if(lb){if(lg.parentNode===lb)mid.appendChild(lg);lb.remove()}}}
  {const box=$('players').closest('.box'),side=document.querySelector(!MQ.matches&&innerWidth>1250?'.pl-left':'.pl-right');if(box.parentNode!==side)side.prepend(box)}
- const to=MQ.matches?(tapeOn()?$('mmid'):mid):innerWidth>1250?document.querySelector('.pl-right'):document.querySelector('.wrap');
- if(!to||ME.parentNode===to)return;to===mid||to.id==='mmid'?to.appendChild(ME):to.prepend(ME)}
-export function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),strip=MQ.matches&&tapeOn();
- const h=ava(q,titleNo(q),strip?46:MQ.matches?52:innerWidth>1250?120:68,stageOf(f.total))+'<span class="mi"><span>Капитал в партии: <b class="num">'+fmt(worth(q))+'</b></span><span>Всего: <b class="num">'+fmt(f.total)+'</b> · '+TITLES[t.n][1]+'</span>'+t.bar+'<small>'+t.to+'</small></span>';
- if(ME._h!==h){ME._h=h;ME.innerHTML=h;ME.setAttribute('aria-label','Профиль: '+q.name+', '+TITLES[t.n][1])}
- /* в ленте строки стоят над и под кубиками: рядом с аватаром им нет места */
- if(strip){let e=$('mtot');if(!e){e=document.createElement('div');e.id='mtot';$('mmid').appendChild(e)}const s='Всего '+hooks.cmoney(f.total)+' · '+TITLES[t.n][1]+' · '+t.to.replace(/\$[\d\s]+000$/,m=>hooks.cmoney(+m.replace(/\D/g,'')/1000))+t.bar;if(e._h!==s){e._h=s;e.innerHTML=s}
-  /* на низком экране под кубиками строки нет: накопленное идёт в строку круга */
-  $('mrnd').textContent=matchMedia('(orientation:portrait) and (max-height:700px)').matches?(S.over?'Конец партии':'Круг '+S.round+(S.limit?'/'+S.limit:''))+' · в партии '+hooks.cmoney(worth(q))+' · всего '+hooks.cmoney(f.total):$('rnd').textContent+' · в партии '+hooks.cmoney(worth(q))}}
+ const to=MQ.matches?mid:innerWidth>1250?document.querySelector('.pl-right'):document.querySelector('.wrap');
+ if(!to||ME.parentNode===to)return;to===mid?to.appendChild(ME):to.prepend(ME)}
+export function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fameOf(q.name),t=titleBar(f.total);
+ const h=ava(q,titleNo(q),MQ.matches?52:innerWidth>1250?120:68,stageOf(f.total))+'<span class="mi"><span>Капитал в партии: <b class="num">'+fmt(worth(q))+'</b></span><span>Всего: <b class="num">'+fmt(f.total)+'</b> · '+TITLES[t.n][1]+'</span>'+t.bar+'<small>'+t.to+'</small></span>';
+ if(ME._h!==h){ME._h=h;ME.innerHTML=h;ME.setAttribute('aria-label','Профиль: '+q.name+', '+TITLES[t.n][1])}}
 /* окно профиля: информационное, поверх окна с ожидаемым ответом оно открывается отдельным слоем */
 export function profile(){if(!S)return;const q=viewer();if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),over_=!!waiting()||S.over,box=over_?$('peek'):$('mbody');
  const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p><p class="tok"><i class="coin"></i><b class="num">'+tokLoad().n+'</b> жетонов</p></div></div><div class="pcd">'+medalRows(f,MQ.matches||innerHeight<760?6:0)+'</div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';

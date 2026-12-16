@@ -3,7 +3,7 @@
    не больше 10 КБ; ошибки SDK глотаем. Сохраняются настройки, зал славы (прогресс лиг), жетоны, покупки, обучение; сессия сети, сохранение партии, архив нет. */
 import {rawGet,rawSet,rawDel,storageHook} from './storage.js';
 import {cloudGet,cloudSet} from '../ui/ads.js';
-export const CLOUD_KEYS=['bm-fame','bm-name','bm-snd','bm-anim','bm-auto','bm-cos','bm-theme','bm-view','bm-pace','bm-tut','bm-tokens','bm-daily','bm-noads'];
+export const CLOUD_KEYS=['bm-fame','bm-name','bm-snd','bm-anim','bm-auto','bm-cos','bm-theme','bm-pace','bm-tut','bm-tokens','bm-daily','bm-noads'];
 export const CLOUD_MAX=10240,CLOUD_GAP=10000,TS_KEY='bm-ts';
 /* упаковка: {v:1,t,d:{ключ:строка}}; если больше 10 КБ, в зале славы остаются самые сильные записи */
 export function cloudPack(read,ts,max=CLOUD_MAX){const d={};for(const k of CLOUD_KEYS){const v=read(k);if(v!==null&&v!==undefined)d[k]=v}

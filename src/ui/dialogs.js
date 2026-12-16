@@ -57,4 +57,4 @@ export function teleUI(){const p=cur(),kinds={news:'событие рынка',c
  $('mbody').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{if(!UI.rolling)hooks.dispatch({t:'tele',i:+b.dataset.tp})});
  $('tpStay').onclick=()=>hooks.dispatch({t:'stay'});$('tpField').onclick=()=>{m.hidden=true;NET.hid=NET.mkey}}
 /* без сети окно открывается один раз на каждый перелёт; по сети им управляет netModal */
-export function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){if(hooks.tapeMoving()||fxBusy())return;const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}
+export function teleSync(){if(NET.on)return;if(S.phase==='tele'&&myTurn()&&!S.over){if(fxBusy())return;const k=S.round+':'+S.turn+':'+teleTargets(cur());if(k!==teleKey){teleKey=k;teleUI()}}else{teleKey='';teleClose()}}

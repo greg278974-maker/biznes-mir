@@ -7,7 +7,6 @@ import {OWN} from '../data/cells.js';
 import {canBuild} from '../rules/actions.js';
 import {tradesLeft} from '../rules/trade.js';
 import {$} from './dom.js';
-import {tapeMoving} from './tape.js';
 import {fxBusy} from './fx.js';
 import {hooks} from '../rules/hooks.js';
 import {tutBusy} from './tutorial.js';
@@ -31,7 +30,7 @@ export function autoPaint(){const b=document.querySelector('#acts [data-a=end]')
 setInterval(()=>{if(!S||!AUTO.key)return;const now=Date.now(),dt=now-AUTO.at;AUTO.at=now;
  if(!autoCan()||turnKey()!==AUTO.key)return autoSync();
  /* без дел отсчёт начинается после анимаций */
- if(UI.rolling||tapeMoving()||fxBusy()){AUTO.left=AUTO_END_SEC*1000;return}
+ if(UI.rolling||fxBusy()){AUTO.left=AUTO_END_SEC*1000;return}
  if(autoHold()||AUTO.stopped){autoPaint();return}AUTO.left-=dt;autoPaint();
  /* гостю повторяем, только если ведущий не ответил за 6 секунд: лишний «конец хода» он отбросит по ключу */
  if(AUTO.left<=0&&now-AUTO.sent>6000){AUTO.sent=now;hooks.dispatch({t:'end',k:AUTO.key})}},200);

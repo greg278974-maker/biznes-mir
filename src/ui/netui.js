@@ -20,7 +20,6 @@ import {tradeUI,tradeAsk} from './trade.js';
 import {debtUI} from './debt.js';
 import {auDraw,auNext} from './auction.js';
 import {askOwner,teleUI} from './dialogs.js';
-import {tapeMoving} from './tape.js';
 import {fxBusy} from './fx.js';
 import {nameLoad,nameSave} from '../state/settings.js';
 import {MQ} from './common.js';
@@ -137,7 +136,7 @@ export function netModal(){if(!NET.on||!S)return;const m=$('modal'),me=NET.me,q=
  else if(S.phase==='auction'&&S.au&&S.au.cur!==undefined){const A=S.au;want='au:'+[A.i,A.bid,A.cur,A.lead,A.feed.length];draw=auDraw}
  else if(S.phase==='offer'){if(S.trq){if(S.trq.to===me){want='trq:'+JSON.stringify(S.trq);draw=()=>tradeAsk(S.ps[S.trq.from],q,S.trq.T)}}
    else if(S.own[S.offer]&&S.own[S.offer].o===me){want='offer:'+S.offer+':'+S.tk;draw=askOwner}}
- else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot&&!tapeMoving()&&!fxBusy()){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
+ else if(S.phase==='tele'&&S.turn===me&&q&&!q.bot&&!fxBusy()){want='tele:'+S.round+':'+teleTargets(q);draw=teleUI}
  if(want){if(want!==NET.mkey||NET.hid!==want&&(m.hidden||$('mbody').firstChild!==NET.node)){NET.mkey=want;NET.hid='';m.dataset.kind=want;draw();NET.node=$('mbody').firstChild}}
  else if(NET.mkey){NET.mkey='';if(m.dataset.kind){m.dataset.kind='';m.hidden=true}}}
 export function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('acts');

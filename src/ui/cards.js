@@ -3,14 +3,14 @@ import {S,NET,UI} from '../state/store.js';
 import {hooks} from '../rules/hooks.js';
 import {fmt,value,cur,coVal,factor,groupOwned,mgVal,money,priced,TR_RENT} from '../rules/math.js';
 import {tradable,tradeNote,tradesLeft} from '../rules/trade.js';
-import {cells} from '../data/cells.js';
+import {cells,SHORT,SHORT_EV} from '../data/cells.js';
 import {CORNER} from '../data/corner.js';
 import {G} from '../data/board.js';
 import {UT_X} from '../data/game.js';
 import {$,esc} from './dom.js';
 import {MQ,myTurn,rentOfSafe} from './common.js';
+import {cmoney} from './labels.js';
 import {bldBox} from './buildings.js';
-import {tapeOn} from './tape.js';
 import {modalClose,waiting} from './dialogs.js';
 import {tradeUI} from './trade.js';
 /* подробности компании: кто владеет, таблица аренды, залог и филиал, отрасль */
@@ -22,6 +22,15 @@ export function cardInfo(i,p){const c=cells[i],o=S.own[i],ow=o?S.ps[o.o]:null,gr
  const table='<table class="rt"><caption>Аренда'+(f!==1?' с учётом курса '+(f>1?'+':'−')+Math.round(Math.abs(f-1)*100)+'%':'')+'</caption><tbody>'+rows.map(([l,v,on])=>'<tr'+(on?' class="on"':'')+'><td>'+l+'</td><td class="r num">'+v+'</td></tr>').join('')+'</tbody></table>';
  const money_='<div class="g"><span>Цена<b>'+fmt(value(i))+'</b></span>'+(c.t==='p'?'<span>Филиал<b>'+fmt(G[c.g].b)+'</b></span>':'')+'<span>Залог<b>'+fmt(mgVal(i))+'</b></span></div>';
  return{own,prog,rest:table+money_+(c.rv?'<div class="rv">'+esc(G[c.g].n)+' · в жизни '+esc(c.rv)+'</div>':'<div class="rv">Отрасль: '+esc(G[c.g].n)+'</div>')}}
+/* строка «Впереди»: три следующие клетки по ходу фишки, одна строка без прокрутки */
+export function aheadRow(p){let h='';for(let k=1;k<=3;k++){const c=cells[(p.pos+k)%48];let n,s,col='';
+  if(c.g){const mn=c.n.split(' (')[0].replace(/­/g,'');n=mn.length>9&&SHORT[mn]?SHORT[mn]:mn;s=cmoney(value(c.i));col=G[c.g].c}
+  else if(c.t==='tax'){n=c.amt>150?'Налог':'Роскошь';s='−'+cmoney(c.amt)}
+  else if(CORNER[c.t]){n=CORNER[c.t].n;s=c.t==='go'?'+'+cmoney(200):''}
+  else{n=SHORT_EV[LBN[c.t]]||LBN[c.t];s=c.t==='news'?'новость':'шанс'}
+  h+='<i class="ai"'+(col?' style="--gc:'+col+'"':'')+'><b>'+esc(n)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</i>'}
+ return'<div class="ahd" aria-label="Впереди"><span class="al">Впереди</span>'+h+'</div>'}
+const LBN={news:'Новости',case:'Случай'};
 export function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  const key=p.id+':'+p.pos;if(mobCard._k!==key){mobCard._k=key;UI.mobSel=null}
  const i=UI.mobSel!==null?UI.mobSel:p.pos,c=cells[i],o=S.own[i];
@@ -29,7 +38,7 @@ export function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  el.style.setProperty('--cc',c.g&&G[c.g]?G[c.g].c:'var(--gold)');
  const view=i!==p.pos;
  let h=view?`<div class="vw"><span class="vb">Просмотр</span><button class="alt" data-act="back">Вернуться к моей клетке</button></div>`:S.phase==='buy'&&S.offer===i?'':`<div class="k">${esc(p.name)} сейчас на клетке ${i+1}</div>`;
- const ev=tapeOn()&&!view&&S.msg&&S.msg!=='Ходит '+p.name&&!/ на клетке .* Купить за /.test(S.msg)?`<div class="ev">${esc(S.msg)}</div>`:'';
+ const ev='';
  if(c.g){const ow=o?S.ps[o.o]:null,d=cardInfo(i,p);
   h+=`<div class="hd"><div><div class="t">${esc(c.n.replace(/­/g,''))}</div>${d.own}${d.prog}</div><div class="cbd">${bldBox(i)}</div></div>${ev}${d.rest}`;
   const bt=[];
@@ -38,6 +47,7 @@ export function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
  if(!c.g)h+=ev;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(UI.mobSel!==null)$('c'+i).classList.add('sel');
+ h=aheadRow(p)+h;
  if(el._h!==h){const top=el._i===i?el.scrollTop:0;el._h=h;el._i=i;el.innerHTML=h;el.scrollTop=top}
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
 export function cardBody(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;

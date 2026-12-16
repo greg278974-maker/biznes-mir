@@ -12,13 +12,12 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   await p.goto('http://localhost:'+s.address().port+P);if(await p.isVisible('#tblBtn'))await p.click('#tblBtn');await p.selectOption('#ty1','b');await p.selectOption('#ty2','b');if(await p.isVisible('#tblOk'))await p.click('#tblOk');await p.click('#go');
   await p.waitForSelector('#board .c',{state:'attached'});
   ok(await p.locator('#board .c').count()>=40,tag+'поле построено',await p.locator('#board .c').count());
-  if(mob){ok(await p.evaluate(()=>!!document.getElementById('tapeview')&&document.body.classList.contains('tape')),tag+'лента включена на телефоне')}
+  if(mob){ok(await p.evaluate(()=>!document.getElementById('tapeview')&&!document.body.classList.contains('tape')),tag+'ленты нет, поле единственный вид')}
   /* бросок человека и перемещение на несколько клеток */
   let moved=false;for(let i=0;i<60&&!moved;i++){const r=await p.$('#acts [data-a="roll"]:not([disabled])');if(r){const pos=await T('S.ps[0].pos');try{await r.click({timeout:1500})}catch(e){await p.waitForTimeout(300);continue}await p.waitForTimeout(2600);if(await T('S.ps[0].pos')!==pos)moved=true}
    await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button');k&&k.click()}});const sk=await p.$('#acts [data-a="skip"]');if(sk)await sk.click().catch(()=>{});const en=await p.$('#acts [data-a="end"]:not([disabled])');if(en)await en.click().catch(()=>{});await p.waitForTimeout(400)}
   ok(moved,tag+'фишка человека сдвинулась после броска');
   await p.waitForTimeout(1500);
-  if(mob)ok(await p.evaluate(()=>!document.body.classList.contains('tmoving')),tag+'ход по ленте закончился (tmoving снят)');
   /* переход через Старт и телепорт (состояние выставляется через __t, затем реальная перерисовка) */
   const lap=await T("S.ps[0].pos=46;S.ps[0].cash=1000;const c0=S.ps[0].cash;passStart(S.ps[0]);render();S.ps[0].cash-c0");ok(lap>0,tag+'проход Старта начислил деньги',lap);
   await T("S.turn=0;S.phase='tele';S.msg='';render();0");await p.waitForTimeout(500);
@@ -26,6 +25,6 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   await T("S.phase='roll';render();0");
   /* поворот и смена размера */
   await p.setViewportSize({width:h,height:w});await p.waitForTimeout(800);ok(await p.locator('#board .c').count()>=40,tag+'после поворота поле на месте');
-  await p.setViewportSize({width:w,height:h});await p.waitForTimeout(800);ok(await p.evaluate(()=>{const r=document.getElementById(document.body.classList.contains('tape')?'tapeview':'board').getBoundingClientRect();return r.width>100&&r.height>100}),tag+'после возврата размера поле или лента видны');
+  await p.setViewportSize({width:w,height:h});await p.waitForTimeout(800);ok(await p.evaluate(()=>{const r=document.getElementById('board').getBoundingClientRect();return r.width>100&&r.height>100}),tag+'после возврата размера поле или лента видны');
   ok(errs.length===0,tag+'консоль без ошибок',errs.slice(0,3));await ctx.close()}
  await b.close();s.close();console.log(bad?'smoke-layout НЕ ПРОЙДЕН: '+bad:'smoke-layout пройден');process.exit(bad?1:0)});

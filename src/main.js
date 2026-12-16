@@ -1,7 +1,7 @@
 import {netRandom,netIsLocal,netTransport} from './net/transport.js';
 import {seatOf,seatJoin,seatLeave,seatValid} from './net/seats.js';
 import {sessionSaved,sessionForget,sessionRemember} from './net/session.js';
-import {sndLoad,sndSave,cosLoad,cosSave as cosSaveS,animLoad,animSave,autoLoad,autoSave,themeSave,viewLoad,viewSave,nameLoad,nameSave} from './state/settings.js';
+import {sndLoad,sndSave,cosLoad,cosSave as cosSaveS,animLoad,animSave,autoLoad,autoSave,themeSave,nameLoad,nameSave} from './state/settings.js';
 import {saveRead,saveWrite,saveClear,archRead,archPush} from './state/save.js';
 import {fameLoad,fkey,fameOf,fameRecord,fameGuest} from './state/fame.js';
 import {AN} from './rules/stats.js';
@@ -25,11 +25,11 @@ import {tutStart} from './ui/tutorial.js';
 import {PACE,PACE_N,paceSet,paceWait} from './ui/pace.js';
 import {plaqueLog} from './ui/plaque.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
-import {S,NET,UI,FX,PERF,GREY,TFLY,set as setS} from './state/store.js';
+import {S,NET,UI,FX,PERF,GREY,set as setS} from './state/store.js';
 import {CORNER} from './data/corner.js';
 import {animMode,fxProbe} from './ui/anim.js';
 import {cellPos,lanePos,side,rowOf,shade} from './ui/board.js';
-import {buildBoard,cornerClip,relayout,dockFit} from './ui/layout.js';
+import {buildBoard,cornerClip,relayout} from './ui/layout.js';
 import {frameFit} from './ui/boardframe.js';
 import {card,peek,peekClose} from './ui/cards.js';
 import {logWindow,mePlace,newsBar,newsOpen} from './ui/panels.js';
@@ -40,7 +40,6 @@ import {netPublish,netSend,netActs,netExit,netLabel,netModal,netRematch,netTable
 import {autoSync,turnKey} from './ui/auto.js';
 import {abbr,iconSvg,cmoney,rentFree} from './ui/labels.js';
 import {botAct} from './ui/botloop.js';
-import {tapeMoving,tapeOn,tapeStop,tapeSync,tapeWait} from './ui/tape.js';
 import {titleNo,stageNo,frameId,ava,emblem,leagueLine,drawFame,titleBar} from './ui/fame.js';
 import {auNext,auDraw} from './ui/auction.js';
 import {debtUI} from './ui/debt.js';
@@ -71,7 +70,7 @@ let snd=sndLoad();
 let AC=null;function tone(f,d,t,v,dl){if(!snd||document.hidden)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'sine';o.frequency.value=f;const st=AC.currentTime+(dl||0);g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(v||.08,st+.012);g.gain.exponentialRampToValueAtTime(.0001,st+d);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+d+.03)}catch(e){}}
 const SFX={dice:()=>{for(let k=0;k<9;k++)tone(240+Math.random()*560,.04,'square',.03,k*.06)},land:()=>{tone(180,.07,'triangle',.12);tone(140,.09,'triangle',.1,.09);tone(320,.04,'square',.03,.16)},dbl:()=>{[784,988,1175,1568].forEach((f,k)=>tone(f,.16,'triangle',.08,k*.07))},deal:()=>{tone(1047,.1,'triangle',.09);tone(1319,.1,'triangle',.09,.08);tone(1568,.3,'triangle',.1,.16);for(let k=0;k<5;k++)tone(2600+Math.random()*900,.05,'sine',.03,.2+k*.05)},coin:()=>{tone(1568,.08,'sine',.07);tone(2093,.22,'sine',.07,.07)},bid:()=>{tone(880,.06,'triangle',.06);tone(1175,.09,'triangle',.06,.05)},gavel:()=>{tone(150,.12,'square',.06);tone(110,.18,'triangle',.1,.02)},buy:()=>{tone(1318,.12,'triangle',.09);tone(1760,.28,'triangle',.09,.09)},pay:()=>{tone(233,.16,'sawtooth',.035);tone(175,.24,'sawtooth',.035,.1)},card:()=>{tone(660,.1,'sine',.07);tone(990,.16,'sine',.07,.08)},bust:()=>{[392,330,262,196].forEach((f,k)=>tone(f,.28,'triangle',.08,k*.15))},win:()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.3,'triangle',.08,k*.12))}};
 let tab='my',busy=false;
-installBots();Object.assign(hooks,{logged:t=>plaqueLog(t),paceLabel:()=>paceLabel(),apply:a=>apply(a),botAct:botAct,abbr:c=>abbr(c),rentFree:(i,p)=>rentFree(i,p),cmoney:v=>cmoney(v),netSend:a=>netSend(a),autoSync:()=>autoSync(),dockFit:()=>dockFit(),netActs:p=>netActs(p),netLabel:()=>netLabel(),roundText:()=>roundText(),clearSave:()=>clearSave(),netExit:()=>netExit(),netRematch:n=>netRematch(n),netTable:()=>netTable(),relayout:()=>relayout(),iconSvg:t=>iconSvg(t),card:i=>card(i),logWindow:n=>logWindow(n),mePlace:()=>mePlace(),sndLabel:()=>sndLabel(),dispatch:a=>dispatch(a),netModal:()=>netModal(),tapeMoving:()=>tapeMoving(),netPublish:()=>netPublish(),modalClose:()=>modalClose(),tapeStop:()=>tapeStop(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>paceWait(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{UI.pick=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
+installBots();Object.assign(hooks,{logged:t=>plaqueLog(t),paceLabel:()=>paceLabel(),apply:a=>apply(a),botAct:botAct,abbr:c=>abbr(c),rentFree:(i,p)=>rentFree(i,p),cmoney:v=>cmoney(v),netSend:a=>netSend(a),autoSync:()=>autoSync(),netActs:p=>netActs(p),netLabel:()=>netLabel(),roundText:()=>roundText(),clearSave:()=>clearSave(),netExit:()=>netExit(),netRematch:n=>netRematch(n),netTable:()=>netTable(),relayout:()=>relayout(),iconSvg:t=>iconSvg(t),card:i=>card(i),logWindow:n=>logWindow(n),mePlace:()=>mePlace(),sndLabel:()=>sndLabel(),dispatch:a=>dispatch(a),netModal:()=>netModal(),netPublish:()=>netPublish(),modalClose:()=>modalClose(),net:NET,teleClose:()=>teleClose(),auDraw:()=>auDraw(),endGame:()=>endGame(),tradeAsk:(p,q,T)=>tradeAsk(p,q,T),askOwner:()=>askOwner(),auNext:()=>auNext(),saveGame:()=>saveGame(),closeModal:()=>{$('modal').hidden=true},sfxLater:(n,ms)=>setTimeout(SFX[n],ms),render:()=>render(),botNext:ms=>paceWait(botAct,ms),over:()=>over(),anArchive:f=>anArchive(f),sfx:(n,...a)=>SFX[n](...a),anNames:()=>$('names')?$('names').value:'',fameTotal:n=>fameOf(n).total,gameBoard:()=>{$('setup').hidden=true;buildBoard()},debtUI:()=>debtUI(),clearPick:()=>{UI.pick=null}}); /* выбранный приём ждёт цель: только на этом устройстве */
 /* setup */
 /* окно со справкой поверх всего: правила, зал славы, приёмы */
 $('rulesBtn').onclick=openRules;
