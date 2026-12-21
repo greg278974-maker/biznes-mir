@@ -22,6 +22,9 @@ const ALLOWED=[
  new RegExp('^'+esc(SUPA)+'$')
 ];
 let bad=0;const urls=new Map();
+/* Этап 20: адрес сервера только https (значит и realtime по wss) */
+if(!/^https:\/\//.test(SUPA)){console.log('СБОЙ адрес Supabase не https: '+SUPA);bad++}
+const idx=readFileSync(join(dir,'index.html'),'utf8');if(/(^|[^a-z])ws:\/\/|["']http:\/\/(?!www\.w3\.org|localhost:9999)/.test(idx)){console.log('СБОЙ в index.html есть http:// или ws://');bad++}
 for(const f of text){const s=readFileSync(f,'utf8');const low=s.toLowerCase();
  for(const w of BAD)if(low.includes(w.toLowerCase())){console.log('СБОЙ '+f+': найдено «'+w+'»');bad++}
  for(const m of s.matchAll(/https?:\/\/[^\s"'`)<>\\]*/g)){urls.set(m[0],(urls.get(m[0])||0)+1)}}

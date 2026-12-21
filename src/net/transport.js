@@ -47,12 +47,12 @@ export function LocalTransport(opts){opts=opts||{};let ch=null,h=null,code='';
 /* Supabase: анонимный вход (сессию хранит библиотека, uid стабилен между перезагрузками). deps.lib() -> объект с createClient (в тестах подставляется поддельный). */
 export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,timer=null,again=null,myUid='';
  const lib=deps.lib||supaLib;
- const client=async()=>{if(db)return db;const L=await lib();
+ let d0=null;const client=async()=>{if(db)return db;const L=await lib();
   /* в тестовом режиме (?sb=test) сессия живёт в sessionStorage: каждая вкладка отдельный игрок */
   const auth={persistSession:true,autoRefreshToken:true};if(deps.sessionOnly)auth.storage=sessionStorage;
-  const d=L.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth,global:{fetch:(u,o)=>fetch(u,o&&o.method==='PATCH'&&String(o.body).length<30000?Object.assign({},o,{keepalive:true}):o)}});
+  const d=d0||(d0=L.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth,global:{fetch:(u,o)=>fetch(u,o&&o.method==='PATCH'&&String(o.body).length<30000?Object.assign({},o,{keepalive:true}):o)}}));
   let s=(await d.auth.getSession()).data;s=s&&s.session;
-  if(!s){const r=await d.auth.signInAnonymously();if(r.error||!r.data||!r.data.user)throw new Error('не удалось войти: '+(r.error?r.error.message:'нет сеанса'));myUid=r.data.user.id}else myUid=s.user.id;
+  if(!s){const r=await Promise.race([d.auth.signInAnonymously(),new Promise((_,no)=>setTimeout(()=>no(new Error('нет связи')),12000))]);if(r.error||!r.data||!r.data.user)throw new Error('не удалось войти: '+(r.error?r.error.message:'нет сеанса'));myUid=r.data.user.id}else myUid=s.user.id;
   return db=d};
  const must=r=>{if(r.error)throw new Error(r.error.message);return r.data};
  const t={name:'supabase',got:{realtime:0,poll:0},

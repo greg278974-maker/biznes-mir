@@ -23,6 +23,7 @@ const platformPlugin = {
   enforce: 'pre',
   configResolved(c) {
     outDir = c.build.outDir;
+    if (SUPA_URL && !/^https:\/\//.test(SUPA_URL)) throw new Error('Сборка для площадки: SUPABASE_URL должен начинаться с https:// (http и ws запрещены).');
     if (!SUPA_URL || !SUPA_KEY) throw new Error('Сборка для площадки: задайте SUPABASE_URL и SUPABASE_ANON_KEY (публичный ключ anon) в переменных окружения. Ключи в репозиторий не кладём.');
   },
   // supabase-js вшивается в бандл вместо загрузки с CDN
