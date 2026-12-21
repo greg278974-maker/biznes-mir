@@ -34,6 +34,7 @@ import {BOT_NAMES} from '../data/botnames.js';
 import {log} from '../rules/actions.js';
 import {drawHome} from './home.js';
 import {shareInvite,shareSupported} from './ads.js';
+import {evStart,evEnd,evExit,evRematch,evRoom} from './events.js';
 import {platBeforeGame} from './platform.js';
 import {cleanName} from '../data/badwords.js';
 /* ===== сетевая игра по комнатам. Ведущий (создатель комнаты) считает правила и ботов, гости шлют действия и рисуют снимок ===== */
@@ -123,7 +124,7 @@ export function netTake(){if(NET.anim||!NET.next)return;const st=NET.next;
 export function netApply(st){const first=!S,keep=S?S.ps.map(q=>[q._last,q._d,q._t]):null;
  st.cells.forEach(([n,rn,pn,rv,fr],i)=>Object.assign(cells[i],{n,rn,pn,rv,fresh:fr}));delete st.cells;
  if(st.over)st.fameDone=[];
- if(first){setS(st);NET.spin=st.spin?st.spin.n:0}else{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,st)}
+ if(first){setS(st);NET.spin=st.spin?st.spin.n:0;if(!NET.host)evStart('online_guest')}else{for(const k of Object.keys(S))if(!(k in st))delete S[k];Object.assign(S,st)}
  if(keep)S.ps.forEach((q,i)=>{if(keep[i])[q._last,q._d,q._t]=keep[i]});
  if(first){$('setup').hidden=true;$('netov').hidden=true;buildBoard();NET.trN=S.trRes?S.trRes.n:0;netRemember()}
  render();
@@ -146,7 +147,7 @@ export function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('ac
 /* меню и комната ожидания */
 export function netOpen(html){$('netbody').innerHTML=html;$('netov').hidden=false}
 /* выход в меню внутри страницы (без перезагрузки: страница может быть iframe площадки) */
-export function netLeave(){NET.gone=true;netForget(NET.code);clearInterval(netBeatT);clearInterval(netWatchT);clearInterval(netTickT);netQId++;
+export function netLeave(){evExit();NET.gone=true;netForget(NET.code);clearInterval(netBeatT);clearInterval(netWatchT);clearInterval(netTickT);netQId++;
  try{if(NET.t)NET.t.close()}catch(e){}
  Object.assign(NET,{on:false,host:false,me:null,code:'',uid:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0,pub:false,dead:false,gone:false,beatAt:0,seen:{},miss:{},tk:'',rep:false});clearInterval(netPingT);clearInterval(netTurnT);netPingT=null;netTurnT=null;netQuickStop();setTimeout(netCounter,300);
  netLast='';netAgain=false;clearTimeout(netTimer);netTimer=null;
@@ -189,14 +190,14 @@ export async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,na
  const seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
 
  try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1}))continue;
-   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();netLobby();return}
+   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();netLobby();evRoom('create');return}
   throw new Error('не удалось подобрать свободный код')}catch(e){btn.disabled=false;netError(netFail(e))}}
 export async function netJoin(){const btn=$('netFind'),code=$('netCode').value.trim().toUpperCase(),t=netTransport();netName();
  if(!/^[A-Z2-9]{4}$/.test(code))return netError('Код состоит из 4 букв и цифр.');
  btn.disabled=true;netError('Ищем комнату…');
  try{const uid=await t.uid();const room=await t.get(code);if(!room||!room.seats)throw new Error('комната '+code+' не найдена');
   if(room.state&&seatOf(room.seats.list,uid)<0)throw new Error('партия в этой комнате уже началась');
-  Object.assign(NET,{on:true,host:false,code,uid,t,me:null,ver:0,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver,beat:netBeatSeen});netWatchStart();netRoom(room)}
+  Object.assign(NET,{on:true,host:false,code,uid,t,me:null,ver:0,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver,beat:netBeatSeen});netWatchStart();netRoom(room);evRoom('join_code')}
  catch(e){btn.disabled=false;netError(netFail(e))}}
 export const netLink=()=>location.href.split(/[?#]/)[0]+'?room='+NET.code+(netIsLocal()?'&local':'');
 export const netInvite=()=>'Играем в Бизнес Мир. Код комнаты: '+NET.code;
@@ -243,12 +244,12 @@ export function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[]
  NET.seats.bot={};NET.seats.botFace={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k]){L[k].skin=p.token;L[k].avatar=p.avatar}else{NET.seats.bot[k]=p.token;NET.seats.botFace[k]=p.avatar}});
  NET.me=L.find(x=>x&&x.uid===NET.uid).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);S.league=Math.max(0,titleNo(S.ps[NET.me]));
  /* номер партии в комнате: по нему гости понимают, что началась новая */
- S.gid=NET.seats.gid||0;NET.seats.tm=null;NET.miss={};NET.seen={};NET.tk='';NET.rep=false;netPublish()}
+ S.gid=NET.seats.gid||0;NET.seats.tm=null;NET.miss={};NET.seen={};NET.tk='';NET.rep=false;netPublish();evStart('online_host')}
 /* убрать всё от прошлой партии перед новой */
 export function netFresh(){setS(null);UI.rolling=false;clearTimeout(hooks.botAct.w);clearTimeout(hooks.botAct.end);hooks.botAct.end=0;Object.assign(NET,{anim:false,spin:0,mkey:'',hid:'',pend:null,trN:0});$('modal').dataset.kind='';$('modal').hidden=true;$('peek').hidden=true;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}
 export function netRematch(rounds){if(!NET.host||!S||!S.over)return;const L=NET.seats.list;
  if(L.filter(Boolean).length<2&&!NET.seats.bots)return $('rmSeats').textContent='Нужно минимум 2 игрока: за столом никого не осталось.';
- NET.seats.rounds=rounds;NET.seats.gid=(NET.seats.gid||0)+1;netFresh();netStart()}
+ NET.seats.rounds=rounds;NET.seats.gid=(NET.seats.gid||0)+1;evRematch();netFresh();netStart()}
 /* «Выйти»: гость сообщает ведущему, чтобы тот освободил место */
 export async function netExit(){if(!NET.host&&(NET.me!==null||NET.seats&&seatOf(NET.seats.list,NET.uid)>=0)){try{await Promise.race([NET.t.send(NET.code,NET.me,{t:'leave'}),new Promise(ok=>setTimeout(ok,1200))])}catch(e){}}netLeave()}
 /* ===== публичные комнаты: быстрый поиск, сигнал хозяина, потеря хозяина ===== */
@@ -267,7 +268,7 @@ export function netWatchStart(){clearInterval(netWatchT);if(NET.host)return;NET.
  netWatchT=setInterval(()=>{if(!NET.on||NET.gone||NET.host||NET.dead)return;const age=(Date.now()-NET.beatAt)/1000;
   if(!S&&age>netStaleSec())netDead('Комната закрыта','Создатель комнаты не отвечает.');
   else if(S&&!S.over&&age>netLostSec())netDead('Партия завершена','Создатель партии вышел. Партия завершена.')},1000)}
-function netDead(h,t){NET.dead=true;$('modal').hidden=true;netOpen('<h2>'+h+'</h2><p>'+t+'</p><button class="gold" id="netBack">В меню</button>');$('netBack').onclick=netLeave}
+function netDead(h,t){if(S&&!S.over)evEnd('host_lost');NET.dead=true;$('modal').hidden=true;netOpen('<h2>'+h+'</h2><p>'+t+'</p><button class="gold" id="netBack">В меню</button>');$('netBack').onclick=netLeave}
 /* экран ожидания публичной комнаты: обратный отсчёт; хозяин по окончании или при полном столе сам начинает партию */
 export function netTickStart(){clearInterval(netTickT);if(!NET.pub)return;
  netTickT=setInterval(()=>{if(!NET.on||NET.gone||S||!NET.seats){clearInterval(netTickT);return}
@@ -287,14 +288,14 @@ async function netTryJoin(code,name,q){const t=netTransport();
   await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver,beat:netBeatSeen});netWatchStart();
   await t.send(code,k,{t:'join',seat:k,name,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total});
   netRoom(room);
-  for(let i=0;i<40;i++){if(q!==netQId)return false;if(NET.seats&&seatOf(NET.seats.list,uid)>=0){netTickStart();return true}await netSleep(100)}}catch(e){}
+  for(let i=0;i<40;i++){if(q!==netQId)return false;if(NET.seats&&seatOf(NET.seats.list,uid)>=0){netTickStart();evRoom('quick_search');return true}await netSleep(100)}}catch(e){}
  clearInterval(netWatchT);try{t.close()}catch(e){}Object.assign(NET,{on:false,code:'',seats:null,ver:0,pub:false});return false}
 /* создать свою публичную комнату на 4 места */
 async function netPublicCreate(name){const t=netTransport(),uid=await t.uid();
  const seats={list:Array.from({length:4},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('rounds').value||12,bots:true,real:$('names').value==='real',deadline:Date.now()+netFill()*1000};
  for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1,is_public:true,free_seats:3,started:false,...(NET.hum?{humans:1}:{})}))continue;
   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:true,gone:false,dead:false});
-  await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();netLobby();netTickStart();return}
+  await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();netLobby();netTickStart();evRoom('quick_search');return}
  throw new Error('не удалось подобрать свободный код')}
 export async function netQuick(){const name=(netName()||'Игрок').slice(0,18),q=++netQId;netQuickScreen('Ищем открытую комнату…');
  for(let a=0;a<3;a++){let code=null;try{code=await netTransport().findPublicRoom()}catch(e){}if(q!==netQId)return;
@@ -352,7 +353,7 @@ export function netTimeout(pid){const q=S.ps[pid],a=safeAction(S,pid);NET.miss[p
  log(q.name+' не успел: выполнено действие по умолчанию');
  if(a&&can(a,pid))hooks.apply(a);else NET.tk='';
  netPublish()}
-function netReplacedNote(){NET.rep=true;$('modal').hidden=true;
+function netReplacedNote(){evEnd('timeout');NET.rep=true;$('modal').hidden=true;
  if(NET.host){netOpen('<h2>Вас заменил бот</h2><p class="hint">Бот играет за вас. Не закрывайте вкладку: партию для остальных игроков считает ваше устройство.</p><button class="gold" id="netBack">Понятно</button>');$('netBack').onclick=()=>{$('netov').hidden=true}}
  else{netOpen('<h2>Вас заменил бот</h2><p class="hint">Вы долго не отвечали, поэтому за вас играет бот. Можно вернуться в меню.</p><button class="gold" id="netBack">В меню</button>');$('netBack').onclick=netLeave}}
 /* каждые 250 мс у всех; решения принимает только ведущий */
