@@ -15,6 +15,7 @@ import {$,esc} from './dom.js';
 import {ava,drawFame,leagueLine,titleBar} from './fame.js';
 import {anArchive} from './analytics.js';
 import {evEnd,evSurrender} from './events.js';
+import {wakeOff} from '../net/wake.js';
 import {animMode} from './anim.js';
 import {drawHome} from './home.js';
 /* на площадке ссылок на сторонние сайты нет */
@@ -30,7 +31,7 @@ export function shareImg(r,info){const c=document.createElement('canvas');c.widt
  x.fillStyle='#c9d2c9';x.font='600 30px Manrope, sans-serif';x.fillText([info.own?`Компаний: ${info.own}`:'',info.bust?`Обанкротил соперников: ${info.bust}`:''].filter(Boolean).join(' · '),600,420);
  x.font='600 26px Manrope, sans-serif';x.fillStyle='#a9b3ab';x.fillText(r.slice(0,4).map((q,k)=>(k+1)+'. '+q.name+' '+(q.out?'банкрот':fmt(worth(q)))).join('   '),600,490);
  x.fillStyle='#f3eee2';x.font='700 28px Manrope, sans-serif';x.fillText('Сможешь лучше?',600,560);return c.toDataURL('image/png')}
-export function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.fameDone){featSample();anSnap();anArchive(true)}hooks.clearSave();hooks.sfx('win');evEnd();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
+export function over(){S.over=true;$('askov').hidden=true;$('peek').hidden=true;if(!S.fameDone){featSample();anSnap();anArchive(true)}hooks.clearSave();hooks.sfx('win');evEnd();if(NET.on&&NET.host)wakeOff();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
  /* строки титулов считает ведущий (или одиночная игра) и кладёт в состояние: у всех они одинаковые */
  if(!S.fameDone){S.fameDone=[];S.rows=fameRecord(r,NET.on?NET.seats.list:null,NET.me,{an:S.an,limit:S.limit});drawFame()}
  /* гость записывает себе только свою строку, один раз на партию */

@@ -22,13 +22,14 @@ import {auDraw,auNext} from './auction.js';
 import {askOwner,teleUI} from './dialogs.js';
 import {fxBusy} from './fx.js';
 import {nameLoad,nameSave} from '../state/settings.js';
-import {MQ} from './common.js';
+import {MQ,TL} from './common.js';
 import {PC} from '../data/game.js';
 import {fameOf} from '../state/fame.js';
 import {titleNo} from './fame.js';
 import {newPlayer,startGame} from '../rules/start.js';
 import {hooks} from '../rules/hooks.js';
-import {netFill,netBeatSec,netStaleSec,netLostSec,netAbsentSec,netPingSec,MISS_MAX} from '../net/timing.js';
+import {netFill,netBeatSec,netStaleSec,netLostSec,netWaitSec,netClaimSec,netClaimStep,netClaimRetrySec,netAbsentSec,netPingSec,MISS_MAX} from '../net/timing.js';
+import {wakeOn,wakeOff} from '../net/wake.js';
 import {turnLimit,actorOf,decisionKey,safeAction,pickBotNames} from '../net/watch.js';
 import {BOT_NAMES} from '../data/botnames.js';
 import {log} from '../rules/actions.js';
@@ -62,7 +63,7 @@ export function netTimersStart(){if(netTurnT)return;netTurnT=setInterval(netTurn
 export function netPublish(){netTimersStart();if(!NET.host||netTimer)return;netTimer=setTimeout(netFlush,60)}
 export async function netFlush(){netTimer=null;if(!NET.on||!NET.t)return;if(netBusy){netAgain=true;return}
  const state=netSnapshot(),json=JSON.stringify([state,NET.seats]);if(json===netLast)return;netBusy=true;let wait=0;
- try{await NET.t.update(NET.code,Object.assign({state,seats:NET.seats,version:++NET.ver},netPubPatch(state)));netLast=json;netSetStatus('в сети');netRemember()}catch(e){netSetStatus('переподключение');netAgain=true;wait=2000}
+ try{await NET.t.update(NET.code,Object.assign({state,seats:NET.seats,version:++NET.ver},netPubPatch(state)));netLast=json;netSetStatus('в сети');netRemember()}catch(e){if(e&&e.notHost){netBusy=false;return netDisplaced()}netSetStatus('переподключение');netAgain=true;wait=2000}
  netBusy=false;if(netAgain){netAgain=false;if(!netTimer)netTimer=setTimeout(netFlush,wait)}}
 
 /* ведущий уходит со страницы: дописываем то, что ещё ждёт отправки */
@@ -101,17 +102,21 @@ export function can(a,from){if(!S||S.over||UI.rolling||!a)return false;const q=S
 
 /* ведущий: действия гостей */
 /* uid: автор хода из строки moves (JWT) или id вкладки; содержимому action про автора не верим */
-export function netMove(a,uid){if(!a||!NET.host||!uid)return;NET.seen[uid]=Date.now();if(a.t==='ping')return;if(a.t==='join')return netSeat(a,uid);
+export function netMove(a,uid,id){if(!a||!NET.host||!uid)return;NET.seen[uid]=Date.now();if(a.t==='ping')return;
+ /* Этап 24: действие применяется один раз (его id mid ставит отправитель) и номер последней строки moves уходит в снимок: новый ведущий начнёт с неё */
+ if(a.mid){const D=NET.done||(NET.done=new Set());if(D.has(a.mid))return;D.add(a.mid);if(D.size>400)D.delete(D.values().next().value)}
+ if(Number.isInteger(id)&&NET.seats&&!(NET.seats.lastMove>=id))NET.seats.lastMove=id;if(a.t==='join')return netSeat(a,uid);
  if(a.t==='leave'){if(S&&!S.over)return;if(seatLeave(NET.seats.list,uid)<0)return;if($('rmSeats'))$('rmSeats').textContent=netTable();netPublish();if(!S)netLobby();return}
  const s=NET.seats.list.find(x=>x&&x.uid===uid);if(!s||s.pid===undefined)return;
  if(a.t==='face'){if(S&&isFace(a.avatar)&&!S.ps.some(q=>q.id!==s.pid&&avatarNo(q)===a.avatar)){s.avatar=S.ps[s.pid].avatar=a.avatar;render();netPublish()}return}
- if(a.t==='skin'){if(S&&isTok(a.skin)&&!S.ps.some(q=>q.id!==s.pid&&tokenOf(q)===a.skin)){s.skin=S.ps[s.pid].token=a.skin;render();netPublish()}return}if(a.t==='resign'){resign(s.pid);return netPublish()}if(!can(a,s.pid))return;hooks.apply(a);netPublish()}
+ if(a.t==='skin'){if(S&&isTok(a.skin)&&!S.ps.some(q=>q.id!==s.pid&&tokenOf(q)===a.skin)){s.skin=S.ps[s.pid].token=a.skin;render();netPublish()}return}if(a.t==='resign'){resign(s.pid);return netPublish()}if(!can(a,s.pid))return netPublish();hooks.apply(a);netPublish()}
 export function netSeat(a,uid){if(S||!seatJoin(NET.seats.list,uid,a,{tok:isTok,face:isFace}))return;netPublish();netLobby()}
 
 /* гость: отправка действия и приём снимков */
 export function netSend(a){if(NET.me===null)return;const m=$('modal');if(m.dataset.kind){m.querySelectorAll('button').forEach(b=>b.disabled=true);clearTimeout(netSend.t);netSend.t=setTimeout(()=>{NET.mkey='';netModal()},6000)}
- NET.t.send(NET.code,NET.me,Object.assign({},a)).catch(()=>netSetStatus('переподключение'))}
-export function netRoom(r){netTimersStart();if(!r||!r.seats||r.version<=NET.ver)return;NET.ver=r.version;NET.seats=r.seats;
+ NET.t.send(NET.code,NET.me,Object.assign({mid:String(NET.uid||'').slice(-6)+Date.now().toString(36)+(netSend.n=(netSend.n||0)+1)},a)).catch(()=>netSetStatus('переподключение'))}
+export function netRoom(r){netTimersStart();if(r&&r.seats){const hu=r.host_uid||(r.seats.host&&r.seats.host.uid)||'';if(hu)NET.hostUid=hu;else if(!NET.hostUid&&r.seats.list&&r.seats.list[0])NET.hostUid=r.seats.list[0].uid||''}
+ if(!r||!r.seats||r.version<=NET.ver)return;NET.ver=r.version;NET.seats=r.seats;
  const s=r.seats.list.find(x=>x&&x.uid===NET.uid);NET.me=s&&s.pid!==undefined?s.pid:null;
  if(!r.state){netLobby();return}
  netRemember();if(r.state.over)netForget(NET.code);
@@ -147,9 +152,9 @@ export function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('ac
 /* меню и комната ожидания */
 export function netOpen(html){$('netbody').innerHTML=html;$('netov').hidden=false}
 /* выход в меню внутри страницы (без перезагрузки: страница может быть iframe площадки) */
-export function netLeave(){evExit();NET.gone=true;netForget(NET.code);clearInterval(netBeatT);clearInterval(netWatchT);clearInterval(netTickT);netQId++;
+export function netLeave(){evExit();wakeOff();netWaitNote(0);NET.gone=true;netForget(NET.code);clearInterval(netBeatT);clearInterval(netWatchT);clearInterval(netTickT);netQId++;
  try{if(NET.t)NET.t.close()}catch(e){}
- Object.assign(NET,{on:false,host:false,me:null,code:'',uid:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0,pub:false,dead:false,gone:false,beatAt:0,seen:{},miss:{},tk:'',rep:false});clearInterval(netPingT);clearInterval(netTurnT);netPingT=null;netTurnT=null;netQuickStop();setTimeout(netCounter,300);
+ Object.assign(NET,{on:false,host:false,me:null,code:'',uid:'',t:null,seats:null,ver:0,status:'',mkey:'',spin:0,anim:false,next:null,pend:null,trN:0,pub:false,dead:false,gone:false,beatAt:0,seen:{},miss:{},tk:'',rep:false,hostUid:'',done:null,claimNext:0});clearInterval(netPingT);clearInterval(netTurnT);netPingT=null;netTurnT=null;netQuickStop();setTimeout(netCounter,300);
  netLast='';netAgain=false;clearTimeout(netTimer);netTimer=null;
  netFresh();$('netov').hidden=true;$('setup').hidden=false;drawHome()}
 export const netSavedName=nameLoad;
@@ -190,7 +195,7 @@ export async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,na
  const seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
 
  try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1}))continue;
-   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();netLobby();evRoom('create');return}
+   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();wakeOn();netLobby();evRoom('create');return}
   throw new Error('не удалось подобрать свободный код')}catch(e){btn.disabled=false;netError(netFail(e))}}
 export async function netJoin(){const btn=$('netFind'),code=$('netCode').value.trim().toUpperCase(),t=netTransport();netName();
  if(!/^[A-Z2-9]{4}$/.test(code))return netError('Код состоит из 4 букв и цифр.');
@@ -244,7 +249,7 @@ export function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[]
  NET.seats.bot={};NET.seats.botFace={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k]){L[k].skin=p.token;L[k].avatar=p.avatar}else{NET.seats.bot[k]=p.token;NET.seats.botFace[k]=p.avatar}});
  NET.me=L.find(x=>x&&x.uid===NET.uid).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);S.league=Math.max(0,titleNo(S.ps[NET.me]));
  /* номер партии в комнате: по нему гости понимают, что началась новая */
- S.gid=NET.seats.gid||0;NET.seats.tm=null;NET.miss={};NET.seen={};NET.tk='';NET.rep=false;netPublish();evStart('online_host')}
+ S.gid=NET.seats.gid||0;NET.seats.tm=null;NET.miss={};NET.seen={};NET.tk='';NET.rep=false;netPublish();wakeOn();evStart('online_host');netHostHint()}
 /* убрать всё от прошлой партии перед новой */
 export function netFresh(){setS(null);UI.rolling=false;clearTimeout(hooks.botAct.w);clearTimeout(hooks.botAct.end);hooks.botAct.end=0;Object.assign(NET,{anim:false,spin:0,mkey:'',hid:'',pend:null,trN:0});$('modal').dataset.kind='';$('modal').hidden=true;$('peek').hidden=true;$('board').innerHTML='';if($('psum')){$('psum').innerHTML='';$('psum')._h=''}}
 export function netRematch(rounds){if(!NET.host||!S||!S.over)return;const L=NET.seats.list;
@@ -261,14 +266,52 @@ export const netPubPatch=state=>Object.assign(NET.pub?{free_seats:netFree(),star
 /* хозяин: раз в несколько секунд обновляет комнату, база сдвигает updated_at; так гости видят, что он жив (в ожидании и в партии) */
 export function netBeatStart(){clearInterval(netBeatT);if(!NET.host)return;
  netBeatT=setInterval(()=>{if(!NET.on||NET.gone||!NET.host||!NET.seats)return;NET.t.update(NET.code,Object.assign({seats:NET.seats},netPubPatch(S)))
-  .catch(()=>{})},netBeatSec()*1000)}
+  .catch(e=>{if(e&&e.notHost)netDisplaced()})},netBeatSec()*1000)}
 export const netBeatSeen=()=>{NET.beatAt=Date.now()};
 /* гость: хозяин молчит слишком долго */
 export function netWatchStart(){clearInterval(netWatchT);if(NET.host)return;NET.beatAt=Date.now();
  netWatchT=setInterval(()=>{if(!NET.on||NET.gone||NET.host||NET.dead)return;const age=(Date.now()-NET.beatAt)/1000;
+  const lim=!S?netStaleSec():netLostSec();
   if(!S&&age>netStaleSec())netDead('Комната закрыта','Создатель комнаты не отвечает.');
-  else if(S&&!S.over&&age>netLostSec())netDead('Партия завершена','Создатель партии вышел. Партия завершена.')},1000)}
-function netDead(h,t){if(S&&!S.over)evEnd('host_lost');NET.dead=true;$('modal').hidden=true;netOpen('<h2>'+h+'</h2><p>'+t+'</p><button class="gold" id="netBack">В меню</button>');$('netBack').onclick=netLeave}
+  else if(S&&!S.over&&age>netLostSec())netDead('Партия завершена','Создатель партии не отвечает. Партия завершена.');
+  else{netWaitNote(!(S&&S.over)&&age>netWaitSec()?Math.max(1,Math.ceil(lim-age)):0);
+   if(S&&!S.over){const k=netClaimRank();if(k>=0&&age>netClaimSec()+k*netClaimStep()&&Date.now()>=(NET.claimNext||0))netClaim()}}},1000)}
+/* Этап 24: перехват хоста. Очередь: первый человек по порядку мест ждёт netClaimSec, следующие на netClaimStep дольше. Заменённые ботом и сам хост в очереди не стоят. */
+let netClaiming=false;
+export function netClaimRank(){if(!NET.seats||NET.me===null||!S||!S.ps[NET.me]||S.ps[NET.me].bot||NET.rep)return -1;const L=NET.seats.list,hu=NET.hostUid||(L[0]&&L[0].uid);
+ return L.filter(x=>x&&x.uid&&!x.rep&&x.pid!==undefined&&x.uid!==hu).findIndex(x=>x.uid===NET.uid)}
+export async function netClaim(){if(netClaiming||NET.host||!NET.on||NET.gone||NET.dead||!S||S.over||!NET.t)return;netClaiming=true;
+ try{const room=await NET.t.get(NET.code);if(!room||!room.seats||!NET.on||NET.host)return;
+  const hu=room.host_uid||(room.seats.host&&room.seats.host.uid)||'';
+  /* ведущий уже сменился: вызова нет, ждём снимков нового */
+  if(hu&&NET.hostUid&&hu!==NET.hostUid){NET.hostUid=hu;NET.beatAt=Date.now();netRoom(room);return}
+  if(!room.state||room.state.over)return;
+  if(await NET.t.claimHost(NET.code))await netBecomeHost();else NET.claimNext=Date.now()+netClaimRetrySec()*1000}
+ catch(e){NET.claimNext=Date.now()+netClaimRetrySec()*1000}finally{netClaiming=false}}
+/* гость стал ведущим: берём последний снимок и места, место прежнего ведущего отдаём боту, запускаем ведущие механизмы */
+async function netBecomeHost(){const t=NET.t,room=await t.get(NET.code);if(!room||!room.state||room.state.over||!room.seats)return;
+ const L=room.seats.list,oldUid=NET.hostUid||(L[0]&&L[0].uid),old=L.findIndex(x=>x&&x.uid===oldUid),mine=L.findIndex(x=>x&&x.uid===NET.uid);if(mine<0)return;
+ clearInterval(netWatchT);netWaitNote(0);
+ const oldPid=old>=0?L[old].pid:undefined;
+ room.seats.host={uid:NET.uid,seat:mine};
+ Object.assign(NET,{host:true,hostUid:NET.uid,seats:room.seats,ver:Math.max(NET.ver,room.version)+5,miss:{},seen:{},tk:'',rep:false,done:new Set(),gone:false,dead:false});
+ NET.seats.tm=null;netLast='';
+ await t.listen(NET.code,{move:netMove,status:netSetStatus,ver:()=>NET.ver,since:room.seats.lastMove});
+ netBeatStart();wakeOn();netRestore(room.state);
+ log('Создатель комнаты ушёл, ведущим стал '+S.ps[NET.me].name+'.');
+ if(oldPid!==undefined)netReplace(oldPid,'создатель комнаты ушёл');else{render();netPublish()}
+ netHostHint()}
+/* прежний ведущий вернулся после перехвата: запись отклонена, больше не публикуем, показываем «Вас заменил бот» */
+export function netDisplaced(){if(!NET.host||NET.rep)return;NET.host=false;clearInterval(netBeatT);clearTimeout(netTimer);netTimer=null;NET.hostUid='';netReplacedNote()}
+/* Этап 23: неблокирующая плашка у гостя, пока ведущий молчит дольше 15 с; пропадает сама, когда снимок пришёл. Без кнопок, клики проходят сквозь неё. */
+export function netWaitNote(left){let e=$('netWait');if(!left){if(e)e.classList.remove('on');return}
+ if(!e){e=document.createElement('div');e.id='netWait';e.setAttribute('role','status');document.body.appendChild(e)}
+ e.textContent='Нет связи с создателем комнаты. Ждём... (ещё '+left+' с)';e.classList.add('on')}
+/* Этап 23: подсказка ведущему, один раз за партию, не модальная */
+export function netHostHint(){if(!NET.host||!S||!(MQ.matches||TL.matches)||NET.hintGid===(S.gid||0)+':'+NET.code)return;NET.hintGid=(S.gid||0)+':'+NET.code;
+ let e=$('netHostHint');if(!e){e=document.createElement('div');e.id='netHostHint';e.setAttribute('role','status');document.body.appendChild(e)}
+ e.textContent='Вы ведущий. Не сворачивайте игру надолго, иначе гости потеряют связь.';e.classList.add('on');clearTimeout(netHostHint.w);netHostHint.w=setTimeout(()=>e.classList.remove('on'),7000)}
+function netDead(h,t){netWaitNote(0);if(S&&!S.over)evEnd('host_lost');NET.dead=true;$('modal').hidden=true;netOpen('<h2>'+h+'</h2><p>'+t+'</p><button class="gold" id="netBack">В меню</button>');$('netBack').onclick=netLeave}
 /* экран ожидания публичной комнаты: обратный отсчёт; хозяин по окончании или при полном столе сам начинает партию */
 export function netTickStart(){clearInterval(netTickT);if(!NET.pub)return;
  netTickT=setInterval(()=>{if(!NET.on||NET.gone||S||!NET.seats){clearInterval(netTickT);return}
@@ -295,7 +338,7 @@ async function netPublicCreate(name){const t=netTransport(),uid=await t.uid();
  const seats={list:Array.from({length:4},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('rounds').value||12,bots:true,real:$('names').value==='real',deadline:Date.now()+netFill()*1000};
  for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1,is_public:true,free_seats:3,started:false,...(NET.hum?{humans:1}:{})}))continue;
   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:true,gone:false,dead:false});
-  await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();netLobby();netTickStart();evRoom('quick_search');return}
+  await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();wakeOn();netLobby();netTickStart();evRoom('quick_search');return}
  throw new Error('не удалось подобрать свободный код')}
 export async function netQuick(){const name=(netName()||'Игрок').slice(0,18),q=++netQId;netQuickScreen('Ищем открытую комнату…');
  for(let a=0;a<3;a++){let code=null;try{code=await netTransport().findPublicRoom()}catch(e){}if(q!==netQId)return;
@@ -315,7 +358,7 @@ export async function netReturn(rec){const btn=$('netYes'),t=netTransport();btn.
   const base={on:true,host:!!rec.host,code:rec.code,uid,t,status:'подключение'};
   if(!rec.host){Object.assign(NET,base,{me:null,ver:0,pub:false,gone:false,dead:false});await t.listen(rec.code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver,beat:netBeatSeen});netWatchStart();return netRoom(room)}
   /* ведущий. Версию берём с запасом: запись, отправленная перед перезагрузкой, могла ещё не дойти */
-  Object.assign(NET,base,{seats:room.seats,ver:room.version+5,pub:!!room.is_public,gone:false,dead:false});await t.listen(rec.code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();
+  Object.assign(NET,base,{seats:room.seats,ver:room.version+5,pub:!!room.is_public,gone:false,dead:false});await t.listen(rec.code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();wakeOn();
   netLast='';if(!room.state){netLobby();return netPublish()}
   netRestore(room.state)}
  catch(e){NET.on=false;if(btn.isConnected)btn.disabled=false;netError(netFail(e))}}

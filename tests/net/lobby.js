@@ -74,7 +74,7 @@ const OUT=path.join(__dirname,'..','shots','after15');fs.mkdirSync(OUT,{recursiv
   await quick(A,'Хост');await waitT(A,'NET.on&&NET.host&&NET.pub');await quick(B,'Боря');await waitT(B,'NET.seats&&NET.seats.list.filter(Boolean).length===2');
   await A.click('#netStart');await waitT(B,'!!S&&NET.me!==null');await B.evaluate(()=>{window.__marker=1});
   await B.waitForTimeout(5000);ok(await T(B,'!NET.dead'),'в партии хозяин подаёт сигнал: плашки нет');
-  await A.close();ok(await B.waitForFunction(()=>/Создатель партии вышел\. Партия завершена/.test(document.getElementById('netbody').innerText),null,{timeout:12000}).then(()=>true,()=>false),'в партии гость без снимков и сигналов видит «Создатель партии вышел. Партия завершена»');
+  await A.close();ok(await B.waitForFunction(()=>/Создатель партии не отвечает\. Партия завершена/.test(document.getElementById('netbody').innerText),null,{timeout:12000}).then(()=>true,()=>false),'в партии гость без снимков и сигналов видит «Создатель партии вышел. Партия завершена»');
   ok(await B.evaluate(()=>document.querySelectorAll('#netbody button').length===1&&/В меню/.test(document.querySelector('#netbody button').innerText)),'одна кнопка «В меню»');
   await B.screenshot({path:OUT+'/host-lost.png'});await B.click('#netBack');await B.waitForTimeout(300);
   ok(await B.evaluate(()=>window.__marker===1&&!document.getElementById('setup').hidden)&&await T(B,'!S&&!NET.on'),'из партии вышли в меню без перезагрузки, партия сброшена');await w.ctx.close()}

@@ -36,8 +36,13 @@ export function LocalTransport(opts){opts=opts||{};let ch=null,h=null,code='';
    out.push({code:r.code,humans:r.humans|0,free_seats:r.free_seats|0,seconds_left:Math.max(0,Math.ceil((((r.seats&&r.seats.deadline)||0)-Date.now())/1000)),t:r.t})}
    return out.sort((a,b)=>a.free_seats-b.free_seats||b.t-a.t).slice(0,10).map(({t,...x})=>x)},
   async onlinePlayers(){let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('bm-room-')!==0)continue;const r=read(k.slice(8));if(r&&Date.now()-r.t<=45000)n+=r.humans|0}return n},
-  async update(c,patch){open(c);const r=Object.assign(read(c)||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
+  async update(c,patch){open(c);const cur=read(c);if(cur&&cur.host_uid&&cur.host_uid!==myUid()){const e=new Error('not host');e.notHost=true;throw e}const r=Object.assign(cur||{code:c},patch,{t:Date.now()});localStorage.setItem(key(c),JSON.stringify(r));ch.postMessage({k:'room',room:r})},
   async saveState(c,patch){return this.update(c,patch)},
+  /* Этап 24: те же правила, что в sql/claim_host.sql: комната есть, вызывающий человек на месте, хост молчит дольше netHostSilentSec, строку берёт один */
+  async claimHost(c){const r=read(c);if(!r||!r.seats)return false;const me=myUid();if(r.host_uid===me)return true;
+   if(!(r.seats.list||[]).some(x=>x&&x.uid===me))return false;
+   const quiet=(typeof window!=='undefined'&&+window.BM_HOSTSILENT_SECONDS>0?+window.BM_HOSTSILENT_SECONDS:20)*1000;if(Date.now()-r.t<quiet)return false;
+   open(c);const nr=Object.assign({},r,{host_uid:me,t:Date.now()});localStorage.setItem(key(c),JSON.stringify(nr));const back=read(c);if(!back||back.host_uid!==me)return false;ch.postMessage({k:'room',room:nr});return true},
   async send(c,seat,action){open(c);ch.postMessage({k:'move',action,uid:myUid()})},
   async listen(c,handlers){open(c);h=handlers;if(h.status)h.status('в сети')},
   refresh(){if(!code)return;if(ch)ch.close();ch=null;open(code);if(h&&h.status)h.status('в сети')},
@@ -59,7 +64,10 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
   async uid(){await client();return myUid},
   async create(room){const d=await client();const r=await d.from('rooms').insert(Object.assign({},room,{host_uid:myUid}));if(r.error){if(r.error.code==='23505')return false;throw new Error(r.error.message)}return true},
   async get(c){const d=await client();return netClean(must(await d.from('rooms').select('code,host_uid,state,seats,version').eq('code',c).maybeSingle()))},
-  async update(c,patch){const d=await client();must(await d.from('rooms').update(patch).eq('code',c))},
+  /* строка чужая (хост перехвачен): политика rooms_update не даёт обновить ни одной строки, count=0 -> notHost */
+  async update(c,patch){const d=await client();const r=await d.from('rooms').update(patch,{count:'exact'}).eq('code',c);must(r);if(r.count===0){const e=new Error('not host');e.notHost=true;throw e}},
+  /* Этап 24: перехват хоста через функцию базы (sql/claim_host.sql); true только если host_uid стал нашим */
+  async claimHost(c){const d=await client();const r=await d.rpc('claim_host',{p_code:c});if(r.error)throw new Error(r.error.message);return r.data===true},
   async findPublicRoom(){const d=await client();return must(await d.rpc('find_public_room'))||null},
   /* null, если функций ещё нет в базе (sql/lobby2.sql не применён): экран прячет блок */
   async listPublicRooms(){try{const d=await client();const r=await d.rpc('list_public_rooms');return r.error?null:r.data||[]}catch(e){return null}},
@@ -68,10 +76,11 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
   /* uid в строку хода ставит база из JWT (default auth.uid()); сами его не передаём */
   async send(c,seat,action){const d=await client();must(await d.from('moves').insert({room:c,seat,action}))},
   /* основной канал realtime; раз в 2,5 с подстраховка запросом, если realtime молчит */
-  async listen(c,h){const d=await client();const seen=new Set();let cursor=0,busy=false;
-   if(h.move){const top=must(await d.from('moves').select('id').eq('room',c).order('id',{ascending:false}).limit(1));cursor=top[0]?top[0].id:0}
+  async listen(c,h){const d=await client();clearInterval(timer);const seen=new Set();let cursor=0,busy=false;
+   if(h.move&&Number.isInteger(h.since))cursor=h.since;
+   else if(h.move){const top=must(await d.from('moves').select('id').eq('room',c).order('id',{ascending:false}).limit(1));cursor=top[0]?top[0].id:0}
    const base=cursor;
-   const move=(row,via)=>{if(row.id<=base||seen.has(row.id))return;seen.add(row.id);t.got[via]++;h.move(netClean(row.action),String(row.uid||''))};
+   const move=(row,via)=>{if(row.id<=base||seen.has(row.id))return;seen.add(row.id);t.got[via]++;h.move(netClean(row.action),String(row.uid||''),row.id)};
    let lastUpd=null;const beat=v=>{if(h.beat&&v!==lastUpd){lastUpd=v;h.beat()}};
    const room=(row,via)=>{if(row)beat(row.updated_at);if(row&&row.seats&&row.version>h.ver()){t.got[via]++;h.room(netClean(row))}};
    const subscribe=()=>{if(ch)d.removeChannel(ch);const mine=ch=d.channel('bm-'+c+'-'+netRandom(4));
@@ -81,7 +90,7 @@ export function SupabaseTransport(cfg,deps){deps=deps||{};let db=null,ch=null,ti
    const poll=async()=>{if(busy)return;busy=true;try{
      if(h.move){const rows=must(await d.from('moves').select('id,uid,action').eq('room',c).gt('id',cursor).order('id'));for(const r of rows){cursor=r.id;move(r,'poll')}}
      if(h.room){const hd=must(await d.from('rooms').select('version,updated_at').eq('code',c).maybeSingle());
-      if(hd){beat(hd.updated_at);if(hd.version>h.ver())room(must(await d.from('rooms').select('code,state,seats,version,updated_at').eq('code',c).gt('version',h.ver()).maybeSingle()),'poll')}}
+      if(hd){beat(hd.updated_at);if(hd.version>h.ver())room(must(await d.from('rooms').select('code,host_uid,state,seats,version,updated_at').eq('code',c).gt('version',h.ver()).maybeSingle()),'poll')}}
      h.status('в сети')}catch(e){h.status('переподключение')}busy=false};
    subscribe();timer=setInterval(poll,2500);again=()=>{subscribe();poll()}},
   refresh(){if(again)again()},
