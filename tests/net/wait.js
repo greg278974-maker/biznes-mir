@@ -32,10 +32,10 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
  {const {B}=await guestWorld();
   ok(await T(B,'netLostSec()')===150&&await T(B,'netStaleSec()')===120&&await T(B,'netWaitSec()')===15,'сроки: 150 с в партии, 120 с в ожидании, плашка с 15 с');
   await B.clock.fastForward(10000);ok(await note(B)==='','на 10 с молчания плашки нет',await note(B));
-  await B.clock.fastForward(6000);const n1=await note(B);ok(/^Нет связи с создателем комнаты\. Ждём\.\.\. \(ещё \d+ с\)$/.test(n1),'после 15 с молчания плашка с отсчётом: '+n1,n1);
+  await B.clock.fastForward(6000);const n1=await note(B);ok(/^Создатель комнаты не отвечает\. Передаём управление\.\.\. \(ещё \d+ с\)$/.test(n1)&&+n1.match(/ещё (\d+)/)[1]<=10,'после 15 с молчания «Передаём управление» с отсчётом до своей попытки (не больше 10 с): '+n1,n1);
   const box=await B.evaluate(()=>{const e=document.getElementById('netWait'),c=getComputedStyle(e);return{pe:c.pointerEvents,btn:e.querySelectorAll('button,a,input').length}});ok(box.pe==='none'&&box.btn===0,'плашка без кнопок, клики проходят сквозь неё',box);
   await B.screenshot({path:OUT+'/wait-guest.png'});
-  await B.clock.fastForward(84000);const n2=await note(B);ok(/ещё (4|5|6|7)\d с/.test(n2)||/ещё \d+ с/.test(n2)&&/\(ещё 5\d с\)/.test(n2),'на 100 с молчания: партия не закрыта, плашка идёт, осталось около 50 с: '+n2,n2);
+  await B.clock.fastForward(84000);await B.waitForTimeout(300);await B.clock.fastForward(1500);const n2=await note(B);ok(/^Создатель комнаты не отвечает\. Ждём\.\.\. \(ещё \d+ с\)$/.test(n2),'после неудачной попытки: «Ждём» с отсчётом до конца партии: '+n2,n2);ok(/ещё (4|5|6|7)\d с/.test(n2)||/ещё \d+ с/.test(n2)&&/\(ещё 5\d с\)/.test(n2),'на 100 с молчания: партия не закрыта, плашка идёт, осталось около 50 с: '+n2,n2);
   ok(!/Партия завершена/.test(await B.evaluate(()=>document.getElementById('netbody')?document.getElementById('netbody').innerText:'')),'на 100 с комната не закрыта');
   await T(B,'netBeatSeen()');await B.clock.fastForward(1500);ok(await note(B)==='','пришёл снимок: плашка пропала сама',await note(B));
   ok(await T(B,'!!S&&!S.over&&!NET.dead'),'партия продолжается');
