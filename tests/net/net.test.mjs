@@ -117,4 +117,24 @@ await t('быстрый поиск (Local): публичная, не начат�
  assert.equal(await x.findPublicRoom(),null,'хозяин молчит больше 45 секунд: комната не находится');
  await x.update('PR05',{free_seats:3});assert.equal(await x.findPublicRoom(),'PR05','сигнал хозяина (update) возвращает комнату');x.close()});
 
+/* Этап 24: перехват хоста. Supabase-вариант: rpc claim_host возвращает boolean, чужая запись (0 строк) даёт notHost; мок: те же правила */
+await t('Supabase: claimHost вызывает rpc claim_host(p_code) и возвращает boolean; update без строк = notHost',async()=>{
+ const st={};const f=fakeLib(st);const calls=[];
+ const lib=async()=>{const L=await f.lib();return{createClient:(...a)=>{const c=L.createClient(...a);c.rpc=async(n,p)=>{calls.push([n,p]);return{data:st.claim,error:null}};const from=c.from;c.from=tb=>{const o=from(tb);if(tb==='rooms'){o.update=pt=>({eq:async()=>({error:null,count:st.count})})}return o};return c}}};
+ const s=SupabaseTransport({SUPABASE_URL:'u',SUPABASE_ANON_KEY:'k'},{lib});
+ st.claim=true;assert.equal(await s.claimHost('ABCD'),true);st.claim=false;assert.equal(await s.claimHost('ABCD'),false);st.claim=null;assert.equal(await s.claimHost('ABCD'),false);
+ assert.deepEqual(calls[0],['claim_host',{p_code:'ABCD'}]);
+ st.count=1;await s.update('ABCD',{seats:{}});st.count=0;await assert.rejects(()=>s.update('ABCD',{seats:{}}),e=>e.notHost===true)});
+await t('Local: claimHost - молчание хоста, участник, один победитель; update чужого хоста отклоняется',async()=>{
+ globalThis.window=globalThis.window||{};const H=LocalTransport({uid:'H'}),A=LocalTransport({uid:'A'}),B=LocalTransport({uid:'B'}),X=LocalTransport({uid:'X'});
+ const seats={list:[{uid:'H',name:'Хост'},{uid:'A',name:'А'},{uid:'B',name:'Б'}]};
+ assert.equal(await H.create({code:'CL01',host_uid:'H',state:{},seats,version:1}),true);
+ assert.equal(await A.claimHost('CL01'),false,'хост только что обновлял строку: перехвата нет');
+ assert.equal(await H.claimHost('CL01'),true,'хост уже ведущий');
+ const age=ms=>localStorage.setItem('bm-room-CL01',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('bm-room-CL01')),{t:Date.now()-ms})));
+ age(30000);assert.equal(await X.claimHost('CL01'),false,'не участник: отказ');assert.equal(await X.claimHost('NOPE'),false,'нет комнаты: отказ');
+ const r=await Promise.all([A.claimHost('CL01'),B.claimHost('CL01')]);assert.equal(r.filter(Boolean).length,1,'гонка: ровно один победитель');
+ await assert.rejects(()=>H.update('CL01',{version:2}),e=>e.notHost===true,'старый хост больше писать не может');
+ const win=r[0]?A:B;await win.update('CL01',{version:2});assert.equal((await win.get('CL01')).version,2);H.close();A.close();B.close();X.close()});
+
 console.log('всего проверок',n);process.exit(0);

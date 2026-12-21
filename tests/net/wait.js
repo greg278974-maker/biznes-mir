@@ -26,6 +26,7 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
   await A.click('#netBtn');await A.fill('#netName','Хост');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
   await B.click('#netBtn');await B.fill('#netName','Гость');await B.fill('#netCode',code);await B.click('#netFind');await B.waitForSelector('[data-seat]');await B.fill('#netSeatName','Гость');await B.click('[data-seat="1"]');
   await A.waitForFunction(()=>window.__t('!!NET.seats.list[1]'));await A.click('#netStart');await A.waitForFunction(()=>window.__t('!!S'));await B.waitForFunction(()=>window.__t('!!S&&NET.me!==null'));
+  await B.evaluate(()=>window.__t('NET.t.claimHost=async()=>false;0'));/* этап 24: перехват отклонён базой, остаётся ожидание и конец по сроку */
   await A.close();return{B,w}};
  const note=B=>B.evaluate(()=>{const e=document.getElementById('netWait');return e&&e.classList.contains('on')?e.textContent:''});
  {const {B}=await guestWorld();

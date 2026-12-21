@@ -4,6 +4,11 @@ export const netFill=()=>num('BM_FILL_SECONDS',35);   /* сколько хозя
 export const netBeatSec=()=>num('BM_BEAT_SECONDS',15);  /* как часто хозяин обновляет комнату (признак, что он жив) */
 export const netStaleSec=()=>num('BM_STALE_SECONDS',120); /* гость в ожидании: хозяин молчит дольше, комната закрыта (этап 23: было 45) */
 export const netLostSec=()=>num('BM_LOST_SECONDS',150);   /* гость в партии: ни снимков, ни сигналов дольше, партия завершена (этап 23: было 60) */
+/* Этап 24: перехват хоста. Гость в партии, не слыша хоста 25 с, пробует стать ведущим; очередь по месту: первый человек ждёт 25 с, второй 30 с, третий 35 с */
+export const netClaimSec=()=>num('BM_CLAIM_SECONDS',25);
+export const netClaimStep=()=>{const v=typeof window!=='undefined'&&window.BM_CLAIM_STEP!==undefined?+window.BM_CLAIM_STEP:NaN;return v>=0?v:5};
+export const netClaimRetrySec=()=>num('BM_CLAIM_RETRY_SECONDS',10); /* после отказа (false) следующая попытка не раньше чем через столько секунд */
+export const netHostSilentSec=()=>num('BM_HOSTSILENT_SECONDS',20); /* хост считается молчащим, если строка комнаты не обновлялась дольше (то же число в sql/claim_host.sql, проверяет база; здесь для мока) */
 export const netWaitSec=()=>num('BM_WAIT_SECONDS',15);   /* этап 23: с какого молчания хозяина гость видит плашку «Нет связи» */
 /* Этап 17: таймер хода и замена ушедшего. В тестах: BM_TURN_SECONDS, BM_TURN_EXTRA, BM_ABSENT_SECONDS, BM_PING_SECONDS. */
 export const netTurnSec=()=>num('BM_TURN_SECONDS',40);      /* время на ход живого игрока */
