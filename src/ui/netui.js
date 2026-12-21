@@ -267,14 +267,15 @@ export const netPubPatch=state=>Object.assign(NET.pub?{free_seats:netFree(),star
 export function netBeatStart(){clearInterval(netBeatT);if(!NET.host)return;
  netBeatT=setInterval(()=>{if(!NET.on||NET.gone||!NET.host||!NET.seats)return;NET.t.update(NET.code,Object.assign({seats:NET.seats},netPubPatch(S)))
   .catch(e=>{if(e&&e.notHost)netDisplaced()})},netBeatSec()*1000)}
-export const netBeatSeen=()=>{NET.beatAt=Date.now()};
+export const netBeatSeen=()=>{NET.beatAt=Date.now();NET.claimNext=0};
 /* гость: хозяин молчит слишком долго */
 export function netWatchStart(){clearInterval(netWatchT);if(NET.host)return;NET.beatAt=Date.now();
  netWatchT=setInterval(()=>{if(!NET.on||NET.gone||NET.host||NET.dead)return;const age=(Date.now()-NET.beatAt)/1000;
   const lim=!S?netStaleSec():netLostSec();
   if(!S&&age>netStaleSec())netDead('Комната закрыта','Создатель комнаты не отвечает.');
   else if(S&&!S.over&&age>netLostSec())netDead('Партия завершена','Создатель партии не отвечает. Партия завершена.');
-  else{netWaitNote(!(S&&S.over)&&age>netWaitSec()?Math.max(1,Math.ceil(lim-age)):0);
+  else{const k=S&&!S.over?netClaimRank():-1,tried=(NET.claimNext||0)>0;
+   netWaitNote(!(S&&S.over)&&age>netWaitSec()?(k>=0&&!tried?{kind:'pass',n:Math.max(0,Math.ceil(netClaimSec()+k*netClaimStep()-age))}:{kind:k>=0?'wait':'none',n:Math.max(1,Math.ceil(lim-age))}):0);
    if(S&&!S.over){const k=netClaimRank();if(k>=0&&age>netClaimSec()+k*netClaimStep()&&Date.now()>=(NET.claimNext||0))netClaim()}}},1000)}
 /* Этап 24: перехват хоста. Очередь: первый человек по порядку мест ждёт netClaimSec, следующие на netClaimStep дольше. Заменённые ботом и сам хост в очереди не стоят. */
 let netClaiming=false;
@@ -304,9 +305,11 @@ async function netBecomeHost(){const t=NET.t,room=await t.get(NET.code);if(!room
 /* прежний ведущий вернулся после перехвата: запись отклонена, больше не публикуем, показываем «Вас заменил бот» */
 export function netDisplaced(){if(!NET.host||NET.rep)return;NET.host=false;clearInterval(netBeatT);clearTimeout(netTimer);netTimer=null;NET.hostUid='';netReplacedNote()}
 /* Этап 23: неблокирующая плашка у гостя, пока ведущий молчит дольше 15 с; пропадает сама, когда снимок пришёл. Без кнопок, клики проходят сквозь неё. */
+/* тексты плашки в одном месте: pass - гость сам попытается стать ведущим, wait - попытка сделана, ждём, none - перехват невозможен; n - секунды */
+export const netWaitText=(kind,n)=>(kind==='pass'?'Создатель комнаты не отвечает. Передаём управление... (ещё '+n+' с)':kind==='wait'?'Создатель комнаты не отвечает. Ждём... (ещё '+n+' с)':'Нет связи с создателем комнаты. Ждём... (ещё '+n+' с)');
 export function netWaitNote(left){let e=$('netWait');if(!left){if(e)e.classList.remove('on');return}
  if(!e){e=document.createElement('div');e.id='netWait';e.setAttribute('role','status');document.body.appendChild(e)}
- e.textContent='Нет связи с создателем комнаты. Ждём... (ещё '+left+' с)';e.classList.add('on')}
+ e.textContent=netWaitText(left.kind,left.n);e.classList.add('on')}
 /* Этап 23: подсказка ведущему, один раз за партию, не модальная */
 export function netHostHint(){if(!NET.host||!S||!(MQ.matches||TL.matches)||NET.hintGid===(S.gid||0)+':'+NET.code)return;NET.hintGid=(S.gid||0)+':'+NET.code;
  let e=$('netHostHint');if(!e){e=document.createElement('div');e.id='netHostHint';e.setAttribute('role','status');document.body.appendChild(e)}
