@@ -1056,6 +1056,9 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
  .home .hgrid>.hmid{padding:clamp(12px,2.2vh,24px) clamp(6px,.8vw,14px);border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.03)}
  .home .shead{margin-top:24px}
  .home>p{margin:14px 0 0!important}
+ /* Этап 19: боковые колонки одинаковой ширины, центральная карточка и нижний ряд на оси страницы */
+ .home .hgrid{grid-template-columns:minmax(280px,1fr) minmax(0,1.5fr) minmax(280px,1fr)}
+ .home .shead{margin-left:auto;margin-right:auto}
  /* «Ещё» раскрывается в потоке: содержимое блока остаётся по центру и ничего не перекрывает */
  .home .hmore[open]{position:static;left:auto;right:auto;margin-top:8px;box-shadow:none}
 }
@@ -1188,4 +1191,10 @@ body.paused{overflow:hidden}
 @media(max-width:600px),(orientation:portrait) and (max-width:700px),(orientation:landscape) and (max-height:520px){
  .board .mid{position:relative}
  #sdir{display:block;position:absolute;right:7%;bottom:3.5%;width:7.5%;aspect-ratio:1;pointer-events:none;opacity:.85;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2c27a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11 5l-7 7 7 7'/%3E%3C/svg%3E")}
+}
+/* Этап 19: «Стол» целиком без прокрутки на низких окнах (1280x720, 1024x768): меньше отступы, шрифт не трогаем */
+@media(min-width:769px) and (max-height:780px){
+ .home .htbl{padding:10px 12px}
+ .home .htbl .hrules{margin:6px 0 0;padding:7px 10px;gap:2px}
+ .home .htbl #slots .row{margin:2px 0}
 }
