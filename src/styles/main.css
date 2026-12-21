@@ -1198,3 +1198,7 @@ body.paused{overflow:hidden}
  .home .htbl .hrules{margin:6px 0 0;padding:7px 10px;gap:2px}
  .home .htbl #slots .row{margin:2px 0}
 }
+/* Этап 22: сборка площадки: без выделения и всплывающего меню долгого нажатия на игровом экране; поля ввода, «Скопировать текст» и картинка итога остаются */
+html.plat{-webkit-touch-callout:none}
+html.plat body,html.plat button,html.plat .board,html.plat .panel{-webkit-user-select:none;user-select:none}
+html.plat input,html.plat textarea,html.plat select,html.plat #shCp,html.plat #shImg{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

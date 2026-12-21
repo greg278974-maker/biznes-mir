@@ -19,7 +19,8 @@ function makeGp(o){
   payments:{get isAvailable(){return cfg.payments},has(t){return cfg.hasBroken?false:bought.has(t)},get purchases(){return [...bought].map(tag=>({tag}))},async purchase(x){log.push('payments.purchase:'+(x&&x.tag));bought.add(x.tag);return{product:{tag:x.tag},purchase:{tag:x.tag}}},async consume(x){log.push('payments.consume:'+(x&&x.tag));return{}}},
   sounds:{isMuted:false,isSFXMuted:false,isMusicMuted:false,_n:'sounds',on(e,f){(H['sounds:'+e]=H['sounds:'+e]||[]).push(f)},
    mute(){log.push('sounds.mute');gp.sounds.isMuted=true;gp.sounds.isSFXMuted=true;emit('sounds','mute')},unmute(){log.push('sounds.unmute');gp.sounds.isMuted=false;gp.sounds.isSFXMuted=false;emit('sounds','unmute')}},
-  socials:{get isSupportsShare(){return cfg.share},isSupportsNativeShare:false,async share(x){log.push('socials.share');return true}}};
+  analytics:{goal(n,v){log.push('analytics.goal:'+n+(v===undefined?'':':'+v))},hit(u){log.push('analytics.hit')}},
+ socials:{get isSupportsShare(){return cfg.share},isSupportsNativeShare:false,async share(x){log.push('socials.share');return true}}};
  gp.player.ready=new Promise(r=>setTimeout(()=>{log.push('player.ready');r()},cfg.readyMs));
  return gp}
 function sdkScript(o){return '(function(){var gp=('+makeGp.toString()+')('+JSON.stringify(o||{})+');window.__gp=gp;window.__gplog=gp.log;gp.log.push("init");setTimeout(function(){if(window.onGPInit)window.onGPInit(gp)},0)})();'}
