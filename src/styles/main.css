@@ -1202,3 +1202,7 @@ body.paused{overflow:hidden}
 html.plat{-webkit-touch-callout:none}
 html.plat body,html.plat button,html.plat .board,html.plat .panel{-webkit-user-select:none;user-select:none}
 html.plat input,html.plat textarea,html.plat select,html.plat #shCp,html.plat #shImg{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* Этап 23: плашка гостя «Нет связи с создателем комнаты» и подсказка ведущему; клики проходят сквозь них, кнопок нет */
+#netWait,#netHostHint{position:fixed;left:50%;bottom:14px;transform:translate(-50%,10px);max-width:min(92vw,520px);padding:8px 16px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--gold);font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:12}
+#netWait.on,#netHostHint.on{opacity:.96;transform:translate(-50%,0)}
+@media(max-width:600px),(orientation:portrait) and (max-width:900px){#netWait,#netHostHint{bottom:68px}}
