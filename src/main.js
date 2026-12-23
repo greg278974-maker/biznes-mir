@@ -22,6 +22,8 @@ import {openRules,openHow} from './ui/rules.js';
 import {tutSeen,tutEnabled} from './state/tutorial.js';
 import './ui/tips.js';
 import {tutStart} from './ui/tutorial.js';
+import './ui/blitz.js';
+import {BLITZ_MODE} from './data/rules.js';
 import {crisisPref,crisisSet,gameExtras,newSeed} from './state/options.js';
 import {PACE,PACE_N,paceSet,paceWait} from './ui/pace.js';
 import {plaqueLog} from './ui/plaque.js';
@@ -85,6 +87,8 @@ $('slots').addEventListener('change',drawSlots);$('slots').addEventListener('inp
 /* главный экран: профиль и лиги следят за первой строкой стола; на телефоне стол открывается кнопкой */
 document.addEventListener('bm-slots',drawHome);$('tblBtn').onclick=()=>$('setup').querySelector('.sdlg').classList.add('showt');$('tblOk').onclick=()=>$('setup').querySelector('.sdlg').classList.remove('showt');
 $('quick').onclick=()=>{['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='8';$('crisisOn').checked=true;drawSlots();$('go').click()};
+/* с сетью кнопку уже занял ui/netui.js (поиск комнаты Блица), без сети: партия с двумя ботами */
+if(!$('blitz').onclick)$('blitz').onclick=()=>{['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value=String(BLITZ_MODE);$('crisisOn').checked=true;drawSlots();$('go').click()};
 $('setOptBtn').onclick=()=>{drawOpts();$('optov').hidden=false};
 $('cardQ').onclick=e=>{e.stopPropagation();infoBox('<h2>Приёмы</h2><p>Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p>'+Object.values(CARDS).map(([n,d])=>'<p><b>'+n+'.</b> '+d+'</p>').join(''))};
 $('optBtn').onclick=e=>{e.stopPropagation();drawOpts();$('optov').hidden=false};$('optov').onclick=e=>{if(e.target.id==='optov'||e.target.id==='optX')$('optov').hidden=true};

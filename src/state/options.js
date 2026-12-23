@@ -7,4 +7,4 @@ export const extrasOn=()=>!navigator.webdriver||/[?&]events=1/.test(location.sea
 /* зерно партии на одном устройстве; crypto, чтобы не сдвигать общий генератор */
 export const newSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 /* опции startGame */
-export const gameExtras=(crisis,seed)=>extrasOn()?{crisis,goals:true,seed}:undefined;
+export const gameExtras=(crisis,seed)=>extrasOn()?{crisis,goals:true,seed}:{seed};

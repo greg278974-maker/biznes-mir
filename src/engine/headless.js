@@ -16,6 +16,7 @@ import {goalsFinish} from '../rules/goals.js';
 import {tradeAnswer} from '../rules/trade.js';
 import {auNextStep,auRaise,auPass} from '../rules/auction.js';
 import {installBots} from '../bots/install.js';
+import {isBlitz} from '../data/rules.js';
 import {botStep,botRoll,botJudge} from '../bots/bot.js';
 
 /* генератор случайности: тот же mulberry32, что в tests/golden/run.js */
@@ -68,7 +69,7 @@ export function runGame({seed=1,players=4,mode='bankrupt',maxRounds=300,hooks:ex
     const names=botNames(players);
     const ps=names.map((n,k)=>newPlayer(k,n,true,PC[k]));
     proxy.forEach(k=>{ps[k].proxy=true});
-    startGame(ps,mode==='bankrupt'?0:mode,true,opts);
+    startGame(ps,mode==='bankrupt'?0:mode,true,opts||(isBlitz(mode)?{seed}:undefined));
     const rounds=[];let last=-1,seen=0;
     /* снимок раз в pollMs, как опрос в браузере; запись, когда круг сменился или партия кончилась */
     for(;;){runTo(now+pollMs);

@@ -2,6 +2,7 @@
    Карточка лиги (клик по лиге) и пояснение «Что такое лиги?» открываются поверх центральной панели и не меняют размеры экрана.
    Условия лиг читаются из TITLES (накопленное в зале славы), правил игры не меняет. */
 import {$,esc} from './dom.js';
+import {isBlitz} from '../data/rules.js';
 import {PC,TITLES} from '../data/game.js';
 import {fameOf} from '../state/fame.js';
 import {tokLoad} from '../state/tokens.js';
@@ -39,6 +40,7 @@ export function drawHome(){const pr=$('hprof'),lg=$('hlg');if(!pr||!lg||!$('nm0'
  first=false;lg.querySelectorAll('.hl').forEach((b,i)=>{b.onclick=()=>cardSet(i)});
  const w=$('hwhat');if(w){w.onclick=()=>cardSet(-1);w.setAttribute('aria-expanded',String(view===-1))}
  drawCard(f.total);
+ const ch=$('crisisHint');if(ch&&$('rounds'))ch.textContent=isBlitz($('rounds').value)?'один кризис за партию':'раз в 8-10 кругов';
  const hr=$('hrules');if(hr){const ty=[0,1,2,3].map(k=>$('ty'+k)?$('ty'+k).value:'x'),r=$('rounds');hr.innerHTML=tableRules(ty,r&&r.selectedOptions[0]?r.selectedOptions[0].text:'',$('crisisOn')?$('crisisOn').checked:undefined)}}
 /* Esc закрывает карточку; смена длины партии обновляет правила стола */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view!==-2&&$('hcard')&&!$('hcard').hidden){view=-2;drawHome()}});

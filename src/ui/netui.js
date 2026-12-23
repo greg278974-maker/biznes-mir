@@ -13,6 +13,7 @@ import {canBuild} from '../rules/actions.js';
 import {buyCost} from '../rules/crisis.js';
 import {seedOf} from '../rules/rng.js';
 import {gameExtras,crisisPref} from '../state/options.js';
+import {BLITZ_MODE,isBlitz} from '../data/rules.js';
 import {tradable} from '../rules/trade.js';
 import {isFace,avatarNo,isTok,tokenOf,facePic,COS,pickFace,cosSave,drawSlots,tokPic,pickToken,giveTokens,giveAvatars} from './cosmetics.js';
 import {render} from './render.js';
@@ -350,22 +351,28 @@ async function netTryJoin(code,name,q){const t=netTransport();
   for(let i=0;i<40;i++){if(q!==netQId)return false;if(NET.seats&&seatOf(NET.seats.list,uid)>=0){netTickStart();evRoom('quick_search');return true}await netSleep(100)}}catch(e){}
  clearInterval(netWatchT);try{t.close()}catch(e){}Object.assign(NET,{on:false,code:'',seats:null,ver:0,pub:false});return false}
 /* создать свою публичную комнату: обычная на 4 места; стол новичков на 2 человека и 2 ботов, 8 кругов */
-async function netPublicCreate(name,newbie){const t=netTransport(),uid=await t.uid();
- const n=newbie?2:4,seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:newbie?NEWBIE_ROUNDS:+$('rounds').value||12,bots:true,crisis:true,real:$('names').value==='real',deadline:Date.now()+netFill()*1000,...(newbie?{newbie:true,extra:2}:{})};
+async function netPublicCreate(name,newbie,blitz){const t=netTransport(),uid=await t.uid();
+ const n=newbie?2:4,seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:newbie?NEWBIE_ROUNDS:blitz?BLITZ_MODE:+$('rounds').value||12,bots:true,crisis:true,real:$('names').value==='real',deadline:Date.now()+netFill()*1000,...(newbie?{newbie:true,extra:2}:{})};
  for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1,is_public:true,free_seats:n-1,started:false,...(NET.hum?{humans:1}:{})}))continue;
   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:true,gone:false,dead:false});
   await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();wakeOn();netLobby();netTickStart();evRoom('quick_search');return}
  throw new Error('не удалось подобрать свободный код')}
 /* новичку подходит только стол новичков: в чужую большую и долгую партию его не сажаем */
 async function netNewbieRoom(code){try{const r=await netTransport().get(code);return!!(r&&r.seats&&r.seats.newbie)}catch(e){return false}}
-export async function netQuick(){const name=(netName()||netSavedName()||'Игрок').slice(0,18),q=++netQId,newbie=isNewbie();netQuickScreen('Ищем открытую комнату…');
+export async function netQuick(wantBlitz){const name=(netName()||netSavedName()||'Игрок').slice(0,18),q=++netQId,blitz=wantBlitz===true||!isNewbie()&&isBlitz($('rounds').value),newbie=!blitz&&isNewbie();netQuickScreen('Ищем открытую комнату…');
  /* на площадке счётчик при запуске не спрашивается: проверяем функции базы здесь, чтобы комната писала число людей */
  if(PLATFORM&&!NET.hum){try{const t=netTransport();await t.uid();if(await t.onlinePlayers()!==null)NET.hum=true}catch(e){}if(q!==netQId)return}
- for(let a=0;a<3;a++){let code=null;try{code=await netTransport().findPublicRoom();if(code&&newbie&&!await netNewbieRoom(code))code=null}catch(e){}if(q!==netQId)return;
+ for(let a=0;a<3;a++){let code=null;try{code=await netFindRoom(netTransport(),blitz);if(code&&newbie&&!await netNewbieRoom(code))code=null}catch(e){}if(q!==netQId)return;
   if(code){if(await netTryJoin(code,name,q))return;if(q!==netQId)return;netQuickScreen('Место уже занято, ищем заново…')}
   if(a<2)await netSleep(500);if(q!==netQId)return}
  netQuickScreen('Подходящих комнат нет, создаём свою…');
- try{await netPublicCreate(name,newbie)}catch(e){if(q===netQId){netOpen('<h2>Не получилось</h2><p class="hint">'+esc(netErrMsg(e))+'</p><button class="alt" id="netBack">В меню</button>');$('netBack').onclick=netLeave}}}
+ try{await netPublicCreate(name,newbie,blitz)}catch(e){if(q===netQId){netOpen('<h2>Не получилось</h2><p class="hint">'+esc(netErrMsg(e))+'</p><button class="alt" id="netBack">В меню</button>');$('netBack').onclick=netLeave}}}
+/* режим комнаты читается из её seats (без изменения базы); Блиц и обычные партии быстрый поиск не смешивает */
+const roomModes=new Map();
+async function netRoomBlitz(t,code){const r=await t.get(code);if(!r||!r.seats)return null;const b=isBlitz(r.seats.rounds);roomModes.set(code,b);return b}
+async function netFindRoom(t,blitz){const best=await t.findPublicRoom();if(!best||await netRoomBlitz(t,best)===blitz)return best;
+ for(const r of await t.listPublicRooms()||[])if(r.code!==best&&await netRoomBlitz(t,r.code)===blitz)return r.code;
+ return null}
 /* правила новичку: один раз на устройстве, в начале первой партии из быстрого старта (текст из data/howto.js) */
 export function netNewbieHint(){if(!NET.pub||!isNewbie()||rawGet('bm-howto')==='1')return;rawSet('bm-howto','1');
  infoBox('<h2>Коротко о правилах</h2><div class="rl how">'+HOWTO_TEXT.split(/ (?=\d\) )/).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')}
@@ -438,18 +445,19 @@ export function netQuickStop(){clearInterval(netQListT);netQListT=null}
 const secText=n=>n>0?'до старта '+n+' с':'скоро старт';
 export async function netListDraw(){const box=$('netRooms');if(!box)return;let rooms=null,n=null,off=false;
  try{const t=netTransport();if(PLATFORM)await t.uid();rooms=await t.listPublicRooms();n=await t.onlinePlayers()}catch(e){off=PLATFORM}
+ if(rooms){const t=netTransport();for(const r of rooms)if(!roomModes.has(r.code))try{await netRoomBlitz(t,r.code)}catch(e){}}
  const b=$('netRooms');if(!b)return;const onl=$('onl');
  if(off){b.hidden=true;if(onl)onl.hidden=true;netError(NET_OFF);return}
  if(rooms===null){b.hidden=true;if(onl)onl.hidden=true;return}NET.hum=true;
  if(PLATFORM&&onl&&n!==null){onl.hidden=false;onl.textContent='Сейчас играют: '+n}
- b.hidden=false;b.innerHTML='<h3>Открытые комнаты</h3>'+(n===null?'':'<p class="hint">Сейчас играют: <b>'+n+'</b></p>')+(rooms.length?rooms.map(r=>'<div class="nr"><span>Комната '+esc(r.code)+': людей '+(r.humans|0)+', свободно '+(r.free_seats|0)+'</span><span class="nt">'+secText(r.seconds_left|0)+'</span><button class="alt" data-room="'+esc(r.code)+'">Войти</button></div>').join(''):'<p class="hint">Открытых комнат пока нет: нажмите «Искать игроков», мы создадим свою.</p>');
+ b.hidden=false;b.innerHTML='<h3>Открытые комнаты</h3>'+(n===null?'':'<p class="hint">Сейчас играют: <b>'+n+'</b></p>')+(rooms.length?rooms.map(r=>'<div class="nr"><span>'+(roomModes.get(r.code)?'<b class="bz">Блиц</b> ':'')+'Комната '+esc(r.code)+': людей '+(r.humans|0)+', свободно '+(r.free_seats|0)+'</span><span class="nt">'+secText(r.seconds_left|0)+'</span><button class="alt" data-room="'+esc(r.code)+'">Войти</button></div>').join(''):'<p class="hint">Открытых комнат пока нет: нажмите «Искать игроков», мы создадим свою.</p>');
  b.querySelectorAll('[data-room]').forEach(x=>x.onclick=()=>netJoinListed(x.dataset.room))}
 async function netJoinListed(code){const name=(netName()||'Игрок').slice(0,18),q=++netQId;netQuickStop();netQuickScreen('Входим в комнату '+code+'…');
  if(await netTryJoin(code,name,q))return;if(q!==netQId)return;netQuickMenu();netError('Не получилось войти: место уже занято.')}
 /* строка «Сейчас играют: N» в меню; нет функций в базе: строка прячется */
 export async function netCounter(){const e=$('onl');if(!e)return;if(PLATFORM)return;/* Этап 20: на площадке вход в Supabase откладывается до первого сетевого действия, строка в меню появляется после открытия окна поиска (netListDraw) *//* автотесты не ходят в настоящий Supabase: библиотека берёт Math.random и сбила бы эталонный генератор */if(navigator.webdriver&&!netIsLocal())return;if(!$('setup')||$('setup').hidden)return;let n=null;try{n=await netTransport().onlinePlayers()}catch(e2){}
  if(n===null){e.hidden=true;return}NET.hum=true;e.hidden=false;e.textContent='Сейчас играют: '+n}
-if(NETWORK_ENABLED){$('netBtn').hidden=false;$('netBtn').onclick=()=>netMenu();$('netQuick').hidden=false;$('netQuick').onclick=()=>platBeforeGame(netQuick);$('setup').querySelector('.sdlg').classList.add('qs');$('go').className='alt';
+if(NETWORK_ENABLED){$('netBtn').hidden=false;$('netBtn').onclick=()=>netMenu();$('netQuick').hidden=false;$('netQuick').onclick=()=>platBeforeGame(netQuick);$('blitz').onclick=()=>platBeforeGame(()=>netQuick(true));$('setup').querySelector('.sdlg').classList.add('qs');$('go').className='alt';
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')netSync()});
  addEventListener('online',netSync);addEventListener('offline',()=>{if(NET.on)netSetStatus('переподключение')});
  addEventListener('pageshow',e=>{if(e.persisted)netSync()});netCounter();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')netCounter()});addEventListener('pagehide',()=>{netRemember();netLastWord()});

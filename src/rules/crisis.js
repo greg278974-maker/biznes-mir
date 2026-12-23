@@ -7,14 +7,18 @@ import {cells} from '../data/cells.js';
 import {CRISES,CRISIS_GAP_MIN,CRISIS_GAP_MAX,CRISIS_LEN,CRISIS_RENT,CRISIS_BUY,CRISIS_TAX,CRISIS_START_CUT} from '../data/crisis.js';
 import {money,value,alive} from './math.js';
 import {log,pay} from './actions.js';
+import {blitzCrisis} from './blitz.js';
+import {BLITZ} from '../data/rules.js';
 const SECTORS=Object.keys(G).filter(g=>/^g\d+$/.test(g));
 /* первые n событий партии с этим зерном: {k, start, g} */
 export function crisisPlan(seed,n){const r=seeded(seed),out=[];let start=0;for(let j=0;j<n;j++){start+=CRISIS_GAP_MIN+Math.floor(r()*(CRISIS_GAP_MAX-CRISIS_GAP_MIN+1));
   out.push({start,k:CRISES[Math.floor(r()*CRISES.length)].k,g:SECTORS[Math.floor(r()*SECTORS.length)]})}return out}
 /* что идёт на круге round: {k,g,start,left,name,text} или null */
 export function crisisAt(round){if(!S||!S.crisisOn)return null;
- const e=crisisPlan(S.seed,Math.floor(round/CRISIS_GAP_MIN)+1).find(x=>round>=x.start&&round<x.start+CRISIS_LEN);if(!e)return null;
- const c=CRISES.find(x=>x.k===e.k);return{k:e.k,g:e.g,start:e.start,left:e.start+CRISIS_LEN-round,name:c.name,text:c.text.replace('@G',G[e.g].n)}}
+ /* в Блице кризис ровно один и внутри партии */
+ const len=S.blitz?BLITZ.crisisLen:CRISIS_LEN,plan=S.blitz?[blitzCrisis(S.seed,CRISES.map(c=>c.k),SECTORS)]:crisisPlan(S.seed,Math.floor(round/CRISIS_GAP_MIN)+1);
+ const e=plan.find(x=>round>=x.start&&round<x.start+len);if(!e)return null;
+ const c=CRISES.find(x=>x.k===e.k);return{k:e.k,g:e.g,start:e.start,left:e.start+len-round,name:c.name,text:c.text.replace('@G',G[e.g].n)}}
 export const crisis=()=>S?crisisAt(S.round):null;
 const is=k=>{const c=crisis();return!!c&&c.k===k?c:null};
 export const sanctioned=i=>{const c=is('sanctions');return!!c&&cells[i].g===c.g};

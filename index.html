@@ -29,6 +29,7 @@
    <button type="button" class="hwhat" id="hwhat" aria-controls="hcard" aria-expanded="false">Что такое лиги?</button>
    <div class="hcard" id="hcard" hidden role="dialog" aria-label="Лига"></div>
    <button class="gold" id="netQuick" type="button" hidden>Быстрый старт</button>
+   <button class="alt" id="blitz" type="button">Блиц, около 5 минут</button>
    <button class="gold" id="go">Играть</button>
    <div class="hsec">
     <button class="alt" id="quick" type="button">Быстрая партия <small>1 + 2 бота, 8 кругов</small></button>
@@ -39,8 +40,8 @@
    <p class="hint" id="overwrite" hidden>Сохранённая партия будет заменена, если начать новую.</p>
    <details class="hmore" id="hmore"><summary>Ещё</summary>
     <div class="row"><span></span><span>Названия компаний</span><select id="names"><option value="real" selected>Настоящие</option><option value="parody">Пародийные</option></select></div>
-    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="8">Быстрая: 8 кругов, ~12 мин</option><option value="12" selected>Обычная: 12 кругов, ~20 мин</option><option value="18">Долгая: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
-    <div class="row"><span></span><span>Кризисы рынка</span><label class="crl"><input type="checkbox" id="crisisOn" checked> раз в 8-10 кругов</label></div>
+    <div class="row len"><span></span><span>Длина партии</span><select id="rounds"><option value="-1">Блиц: 6 кругов, ~5 мин</option><option value="8">Быстрая: 8 кругов, ~12 мин</option><option value="12" selected>Обычная: 12 кругов, ~20 мин</option><option value="18">Долгая: 18 кругов, ~30 мин</option><option value="0">До банкротства</option></select></div>
+    <div class="row"><span></span><span>Кризисы рынка</span><label class="crl"><input type="checkbox" id="crisisOn" checked> <span id="crisisHint">раз в 8-10 кругов</span></label></div>
     <div class="row"><span></span><span>Справка</span><button class="alt" id="howBtn" type="button">Как играть</button></div>
    </details>
   </div>

@@ -1025,6 +1025,7 @@ button.alt.rstyes{color:#ff9d92;border-color:#b3392e}button.alt.rstyes:hover{bac
 }
 /* Быстрый старт: самая крупная кнопка главного экрана, «Играть» при включённой сети уходит на второй план.
    Остальное в средней колонке (компьютер) ужато, чтобы она помещалась в свою рамку */
+.home #blitz{width:100%;margin:0 0 8px;min-height:44px;font-size:15px}
 .home #netQuick{width:100%;margin:0 0 8px;min-height:clamp(66px,10vh,96px);font-size:clamp(26px,4vh,36px);border-radius:16px}
 .home.qs #go{min-height:clamp(40px,5.2vh,54px);font-size:clamp(15px,2.2vh,19px)}
 @media(min-width:769px){
@@ -1220,6 +1221,7 @@ html.plat input,html.plat textarea,html.plat select,html.plat #shCp,html.plat #s
 #netWait,#netHostHint{position:fixed;left:50%;bottom:14px;transform:translate(-50%,10px);max-width:min(92vw,520px);padding:8px 16px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--gold);font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:12}
 #netWait.on,#netHostHint.on{opacity:.96;transform:translate(-50%,0)}
 @media(max-width:600px),(orientation:portrait) and (max-width:900px){#netWait,#netHostHint{bottom:68px}}
+.nr .bz{display:inline-block;padding:1px 6px;border:1px solid var(--gold);border-radius:6px;color:var(--gold);font-size:11px}
 /* Кризисы рынка и тайные цели */
 #crisis{display:flex;flex-direction:column;align-items:center;gap:1px;margin:4px auto;padding:5px 12px;max-width:92%;text-align:center;border:1px solid #c9694f;border-radius:10px;background:rgba(201,105,79,.16);line-height:1.2}
 #crisis b{font-size:13px;font-weight:800}#crisis span{font-size:12px}#crisis small{font-size:10.5px;color:var(--soft)}
