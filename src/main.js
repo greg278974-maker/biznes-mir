@@ -22,6 +22,7 @@ import {openRules,openHow} from './ui/rules.js';
 import {tutSeen,tutEnabled} from './state/tutorial.js';
 import './ui/tips.js';
 import {tutStart} from './ui/tutorial.js';
+import {crisisPref,crisisSet,gameExtras,newSeed} from './state/options.js';
 import {PACE,PACE_N,paceSet,paceWait} from './ui/pace.js';
 import {plaqueLog} from './ui/plaque.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
@@ -100,8 +101,9 @@ drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){UI.rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
 const goStart=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,((PLATFORM&&t==='h'?cleanName($('nm'+k).value.trim()):$('nm'+k).value.trim())||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
- giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real');S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
+ giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real',gameExtras($('crisisOn').checked,newSeed()));S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
 $('go').onclick=()=>platBeforeGame(goStart);
+$('crisisOn').checked=crisisPref();$('crisisOn').onchange=()=>crisisSet($('crisisOn').checked);drawHome();
 /* Этап 22: панель разработчика (F9, Alt+Shift+S, пять щелчков по заголовку, #dev и ?dev) только в обычной сборке; на площадке не регистрируется */
 if(!PLATFORM){
 document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&&e.code==='KeyS')){e.preventDefault();devPanel()}});

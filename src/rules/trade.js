@@ -6,6 +6,7 @@ import {cells} from '../data/cells.js';
 import {TRADE_LIMIT} from '../data/game.js';
 import {fmt,cur,coVal} from './math.js';
 import {log} from './actions.js';
+import {goalTrade} from './goals.js';
 export const tradable=(q,i)=>{const o=S.own[i];if(!o||o.o!==q.id)return false;const c=cells[i];return!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].br>0)};
 export const tradesLeft=()=>Math.max(0,TRADE_LIMIT-(S.trades||0));
 export const tradeNote=()=>'Предложений в этот ход: '+tradesLeft()+' из '+TRADE_LIMIT;
@@ -23,7 +24,7 @@ export function tradeAnswer(ok){const Q=S.trq;if(!Q)return;delete S.trq;const p=
  if(S.phase0){S.phase=S.phase0;delete S.phase0}
  hooks.render();if(Q.bot)hooks.botNext(700)}
 export function tradeDesc(T,from,to){const n=a=>a.map(i=>cells[i].n.replace('­','')).join(', ');const g=[],r=[];if(T.b.length)g.push(n(T.b));if(T.mb)g.push(fmt(T.mb));if(T.a.length)r.push(n(T.a));if(T.ma)r.push(fmt(T.ma));return{g:g.join(' и ')||'ничего',r:r.join(' и ')||'ничего'}}
-export function doTrade(p,q,T){T.a.forEach(i=>{S.own[i].o=p.id});T.b.forEach(i=>{S.own[i].o=q.id});p.cash+=T.ma-T.mb;q.cash+=T.mb-T.ma;const d=tradeDesc(T);log('Сделка: '+p.name+' отдаёт '+d.g+', '+q.name+' отдаёт '+d.r);
+export function doTrade(p,q,T){T.a.forEach(i=>{S.own[i].o=p.id});T.b.forEach(i=>{S.own[i].o=q.id});p.cash+=T.ma-T.mb;q.cash+=T.mb-T.ma;goalTrade(p,q);const d=tradeDesc(T);log('Сделка: '+p.name+' отдаёт '+d.g+', '+q.name+' отдаёт '+d.r);
  if(!p.bot||!q.bot)hooks.sfx('deal');const a=AN();if(a){a.st[p.id].trades=(a.st[p.id].trades||0)+1;a.st[q.id].trades=(a.st[q.id].trades||0)+1;a.tr=a.tr||[];a.tr.push([S.round,p.id,q.id,T.b,T.a,T.mb,T.ma])}}
 /* 9ш: встречное предложение человека на сделку бота (S.trq.bot): зеркальная сделка судится тем же botJudge; лимит сделок хода бота (S.trades) не тратится. Только локально. */
 export const COUNTER_TRADE_TRIES=3;

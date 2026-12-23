@@ -10,6 +10,9 @@ import {auStep} from '../rules/auction.js';
 import {value,titleIdx,stageOf,alive,cur} from '../rules/math.js';
 import {teleTargets,roll} from '../rules/land.js';
 import {canBuild} from '../rules/actions.js';
+import {buyCost} from '../rules/crisis.js';
+import {seedOf} from '../rules/rng.js';
+import {gameExtras,crisisPref} from '../state/options.js';
 import {tradable} from '../rules/trade.js';
 import {isFace,avatarNo,isTok,tokenOf,facePic,COS,pickFace,cosSave,drawSlots,tokPic,pickToken,giveTokens,giveAvatars} from './cosmetics.js';
 import {render} from './render.js';
@@ -84,7 +87,7 @@ export function can(a,from){if(!S||S.over||UI.rolling||!a)return false;const q=S
   case'roll':return ph==='roll'&&!(a.one&&q.jail);
   case'bail':return ph==='roll'&&!!q.jail;
   case'card':return ph==='roll'&&!!q.jail&&q.free>0;
-  case'buy':return ph==='buy'&&q.cash>=value(S.offer);
+  case'buy':return ph==='buy'&&q.cash>=buyCost(S.offer);
   case'skip':return ph==='buy';
   case'take':case'notake':return ph==='take';
   case'stay':return ph==='tele';
@@ -176,6 +179,7 @@ export function netMenu(code){netOpen(`<h2>Игра по сети</h2>
  <label class="nl">Мест за столом<select id="netN"><option>2</option><option>3</option><option selected>4</option></select></label>
  <label class="nl">Длина партии<select id="netRounds">${$('rounds').innerHTML}</select></label>
  <label class="nc"><input type="checkbox" id="netBots" checked> Свободные места займут боты</label>
+ <label class="nc"><input type="checkbox" id="netCrisis"${crisisPref()?' checked':''}> Кризисы рынка</label>
  <button class="gold" id="netCreate">Создать комнату</button>
  <h3>Войти по коду</h3>
  <label class="nl">Код комнаты<input id="netCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="4 символа" value="${esc(code||'')}"></label>
@@ -197,7 +201,7 @@ export function netName(){let v=($('netName')?$('netName').value:'').trim().slic
 export async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netName()||'Игрок 1',t=netTransport();
  btn.disabled=true;netError('Создаём комнату…');
  let uid;try{uid=await t.uid()}catch(e){btn.disabled=false;return netError(netFail(e))}
- const seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,real:$('names').value==='real'};
+ const seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:+$('netRounds').value,bots:$('netBots').checked,crisis:$('netCrisis').checked,real:$('names').value==='real'};
 
  try{for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1}))continue;
    Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();wakeOn();netLobby();evRoom('create');return}
@@ -253,7 +257,7 @@ export function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[]
  giveTokens(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].skin:bot[seatOf[p.id]]])));
  {const was=NET.seats.botFace||{};giveAvatars(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].avatar:was[seatOf[p.id]]])))}
  NET.seats.bot={};NET.seats.botFace={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k]){L[k].skin=p.token;L[k].avatar=p.avatar}else{NET.seats.bot[k]=p.token;NET.seats.botFace[k]=p.avatar}});
- NET.me=L.find(x=>x&&x.uid===NET.uid).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real);S.league=Math.max(0,titleNo(S.ps[NET.me]));
+ NET.me=L.find(x=>x&&x.uid===NET.uid).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real,gameExtras(NET.seats.crisis!==false,seedOf(NET.code+':'+(NET.seats.gid||0))));S.league=Math.max(0,titleNo(S.ps[NET.me]));
  /* номер партии в комнате: по нему гости понимают, что началась новая */
  S.gid=NET.seats.gid||0;NET.seats.tm=null;NET.miss={};NET.seen={};NET.tk='';NET.rep=false;netPublish();wakeOn();evStart('online_host');netHostHint();netNewbieHint()}
 /* убрать всё от прошлой партии перед новой */
@@ -345,7 +349,7 @@ async function netTryJoin(code,name,q){const t=netTransport();
  clearInterval(netWatchT);try{t.close()}catch(e){}Object.assign(NET,{on:false,code:'',seats:null,ver:0,pub:false});return false}
 /* создать свою публичную комнату: обычная на 4 места; стол новичков на 2 человека и 2 ботов, 8 кругов */
 async function netPublicCreate(name,newbie){const t=netTransport(),uid=await t.uid();
- const n=newbie?2:4,seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:newbie?NEWBIE_ROUNDS:+$('rounds').value||12,bots:true,real:$('names').value==='real',deadline:Date.now()+netFill()*1000,...(newbie?{newbie:true,extra:2}:{})};
+ const n=newbie?2:4,seats={list:Array.from({length:n},(_,k)=>k?null:{name,uid,skin:COS.slots[0],avatar:COS.faces[0],total:fameOf(name).total}),rounds:newbie?NEWBIE_ROUNDS:+$('rounds').value||12,bots:true,crisis:true,real:$('names').value==='real',deadline:Date.now()+netFill()*1000,...(newbie?{newbie:true,extra:2}:{})};
  for(let k=0;k<5;k++){const code=netRandom(4);if(!await t.create({code,host_uid:uid,state:null,seats,version:1,is_public:true,free_seats:n-1,started:false,...(NET.hum?{humans:1}:{})}))continue;
   Object.assign(NET,{on:true,host:true,code,uid,t,seats,ver:1,status:'подключение',pub:true,gone:false,dead:false});
   await t.listen(code,{move:netMove,status:netSetStatus,ver:()=>NET.ver});netBeatStart();wakeOn();netLobby();netTickStart();evRoom('quick_search');return}

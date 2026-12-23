@@ -12,6 +12,7 @@ import {worth,cur} from '../rules/math.js';
 import {anSnap} from '../rules/actions.js';
 import {startGame,newPlayer} from '../rules/start.js';
 import {nextTurn} from '../rules/turn.js';
+import {goalsFinish} from '../rules/goals.js';
 import {tradeAnswer} from '../rules/trade.js';
 import {auNextStep,auRaise,auPass} from '../rules/auction.js';
 import {installBots} from '../bots/install.js';
@@ -32,7 +33,7 @@ function snap(){return{round:S.round,over:!!S.over,
 
 function standings(){const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));return r}
 
-export function runGame({seed=1,players=4,mode='bankrupt',maxRounds=300,hooks:extra={},record=true,maxEvents=5e6,pollMs=500,proxy=[]}={}){
+export function runGame({seed=1,players=4,mode='bankrupt',maxRounds=300,hooks:extra={},record=true,maxEvents=5e6,pollMs=500,proxy=[],opts}={}){
   /* proxy: номера мест «игрока-человека». Он играет как бот, но боты предлагают ему сделки (botOffer), а отвечает он тем же botJudge через хук tradeAsk, как ответил бы человек. */
   const trades={asked:0,accepted:0,declined:0};
   const saved={},savedRandom=Math.random;
@@ -58,7 +59,7 @@ export function runGame({seed=1,players=4,mode='bankrupt',maxRounds=300,hooks:ex
     if(q.bot){const fast=!S.ps.some(x=>!x.bot&&!x.out);if(!fast)throw new Error('headless: в партии только боты');sched(120,()=>{if(!S||S.au!==A)return;(nb<=A.max[id])?auRaise(id,nb):auPass(id)})}
     else throw new Error('headless: в партии только боты')};
   const mine={tradeAsk(p,q,T){if(!q.proxy)return;const j=botJudge(q,p,T);trades.asked++;if(j.ok)trades.accepted++;else trades.declined++;tradeAnswer(j.ok)},sfx(name){if(name==='dice')draw(9);else if(name==='deal')draw(5)},sfxLater(name){if(name==='deal')draw(5)},
-    over(){S.over=true;anSnap()},auNext,botNext(ms){sched(ms,botTick)}};
+    over(){S.over=true;goalsFinish();anSnap()},auNext,botNext(ms){sched(ms,botTick)}};
   for(const k of Object.keys({...mine,...extra}))saved[k]=hooks[k];
   Object.assign(hooks,mine,extra);
   Math.random=mulberry32(seed);
@@ -67,7 +68,7 @@ export function runGame({seed=1,players=4,mode='bankrupt',maxRounds=300,hooks:ex
     const names=botNames(players);
     const ps=names.map((n,k)=>newPlayer(k,n,true,PC[k]));
     proxy.forEach(k=>{ps[k].proxy=true});
-    startGame(ps,mode==='bankrupt'?0:mode,true);
+    startGame(ps,mode==='bankrupt'?0:mode,true,opts);
     const rounds=[];let last=-1,seen=0;
     /* снимок раз в pollMs, как опрос в браузере; запись, когда круг сменился или партия кончилась */
     for(;;){runTo(now+pollMs);

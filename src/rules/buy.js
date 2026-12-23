@@ -8,7 +8,8 @@ import {fmt,value,cur,money} from './math.js';
 import {log,pay} from './actions.js';
 import {afterLand} from './turn.js';
 import {startAuction} from './auction.js';
-export function buy(yes){const p=cur(),i=S.offer;if(yes&&p.cash<value(i))return;if(yes){hooks.sfx('buy');const cost=value(i);p.cash-=cost;S.own[i]={o:p.id,br:0};{const a=AN();if(a){a.st[p.id].bought++;a.st[p.id].boughtSum+=cost;a.buys.push([S.round,p.id,i,cost,'b'])}}log(p.name+' покупает '+cells[i].n.replace('­','')+' за '+fmt(cost))}else{{const a=AN();if(a)a.st[p.id].refuse++}log(p.name+' отказывается от покупки');if(startAuction(i))return}afterLand()}
+import {buyCost} from './crisis.js';
+export function buy(yes){const p=cur(),i=S.offer;if(yes&&p.cash<buyCost(i))return;if(yes){hooks.sfx('buy');const cost=buyCost(i);p.cash-=cost;S.own[i]={o:p.id,br:0};{const a=AN();if(a){a.st[p.id].bought++;a.st[p.id].boughtSum+=cost;a.buys.push([S.round,p.id,i,cost,'b'])}}log(p.name+' покупает '+cells[i].n.replace('­','')+' за '+fmt(cost))}else{{const a=AN();if(a)a.st[p.id].refuse++}log(p.name+' отказывается от покупки');if(startAuction(i))return}afterLand()}
 export function take(yes){const p=cur(),i=S.offer;if(!yes)return afterLand();const ow=S.ps[S.own[i].o];log(p.name+' предлагает '+ow.name+' продать '+cells[i].n.replace('­','')+' за '+fmt(S.tk));
  if(ow.bot){answer(hooks.botTakeAnswer(ow,i))}
  else{S.phase='offer';hooks.render();hooks.askOwner()}}

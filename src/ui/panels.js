@@ -2,6 +2,7 @@
 import {S,NET} from '../state/store.js';
 import {hooks} from '../rules/hooks.js';
 import {fmt,value,stageOf,worth} from '../rules/math.js';
+import {buyCost} from '../rules/crisis.js';
 import {richest} from '../rules/land.js';
 import {TITLES} from '../data/game.js';
 import {NEWS_ROTATE_MS} from '../data/news.js';
@@ -17,9 +18,9 @@ import {peekClose} from './cards.js';
 export function playersBar(p){const ps=$('psum');if(ps){const now=Date.now();if(ps._S!==S){ps._S=S;ps._l={}}const L=ps._l||(ps._l={});
   const t=S.ps.map(q=>{const l=L[q.id]||(L[q.id]={c:q.cash,t:0,u:0});if(l.c!==q.cash){l.u=q.cash>l.c?1:-1;l.t=now;l.c=q.cash}
    const fl=now-l.t<1100?(l.u>0?' fu':' fd'):'';
-   const short=q===p&&!q.bot&&S.phase==='buy'&&typeof S.offer==='number'&&q.cash<value(S.offer);
+   const short=q===p&&!q.bot&&S.phase==='buy'&&typeof S.offer==='number'&&q.cash<buyCost(S.offer);
    const n=Object.values(S.own).filter(o=>o.o===q.id).length;
-   const sub=short?`<small><em>Не хватает</em><em>${hooks.cmoney(value(S.offer)-q.cash)}</em></small>`:q.bot?`<small><em>Капитал ${hooks.cmoney(worth(q))}</em><em>компаний ${n}</em></small>`:`<small><em class="ttl">${TITLES[titleNo(q)][1]}</em><em>${hooks.cmoney(worth(q))} · комп. ${n}</em></small>`;
+   const sub=short?`<small><em>Не хватает</em><em>${hooks.cmoney(buyCost(S.offer)-q.cash)}</em></small>`:q.bot?`<small><em>Капитал ${hooks.cmoney(worth(q))}</em><em>компаний ${n}</em></small>`:`<small><em class="ttl">${TITLES[titleNo(q)][1]}</em><em>${hooks.cmoney(worth(q))} · комп. ${n}</em></small>`;
    return `<div data-pid="${q.id}" role="button" tabindex="0" aria-label="Карточка игрока ${esc(q.name)}" class="pc${q===p?' cur':''}${q.out?' out':''}${short?' short':''}${fl}">${ava(q,titleNo(q),18)}<span>${esc(q.name)}${NET.on&&q.bot?'<i class="bb" title="Бот: за этого игрока играет компьютер">бот</i>':''}</span><b>${fmt(q.cash)}</b>${sub}</div>`}).join('');
   if(ps._h!==t){ps._h=t;ps.innerHTML=t}}}
 /* прогресс партии (без лимита: круга) и лидер по капиталу */

@@ -10,6 +10,7 @@ import {log,gain,pay,mvAdd,passStart,toJail,giveCard} from './actions.js';
 import {afterLand} from './turn.js';
 import {startAuction} from './auction.js';
 import {rotate,newsAdd} from './rotation.js';
+import {buyCost,sanctioned,startCut} from './crisis.js';
 export const EV=[[EV_TEXT[0],p=>rotate()],[EV_TEXT[1],p=>rotate()],[EV_TEXT[2],p=>alive().forEach(q=>gain(q,SUM.boom))],
 [EV_TEXT[3],p=>alive().forEach(q=>pay(q,Math.round(q.cash*.1)))],
 [EV_TEXT[4],p=>{S.surge=S.round}],
@@ -39,9 +40,9 @@ export function teleRandom(p){const mix=a=>{for(let k=a.length-1;k>0;k--){const 
 export function teleport(p,i){if(!teleTargets(p).includes(i))return false;if(i<p.pos)passStart(p);mvAdd(p,p.pos,i,'fly');p.pos=i;log(p.name+' перемещается на '+cells[i].n);S.phase='end';land(p);if(!['buy','take','tele','audit','auction'].includes(S.phase))afterLand()}
 export function moveTo(p,t){if(t<p.pos)passStart(p);mvAdd(p,p.pos,t,'fly');p.pos=t;land(p)}
 export function land(p){const i=p.pos,c=cells[i];{const a=AN();if(a)a.land[i]++}
- if(c.g){const o=S.own[i];const cost=value(i);
+ if(c.g){const o=S.own[i];const cost=buyCost(i);
   if(!o){if(p.cash>=cost||!p.bot){S.phase='buy';S.offer=i;log(p.name+' на клетке '+c.n.replace('­','')+'. Купить за '+fmt(cost)+'?')}else{log(p.name+': не хватает денег на '+c.n.replace('­',''));startAuction(i)}}
-  else if(o.o!==p.id){const ow=S.ps[o.o];let r=rentOf(i,S.dice[0]+S.dice[1]);if(ow.x2)r*=2;if(S.surge===S.round)r*=2;if(S.hot&&S.hot[i]===S.round)r*=3;if(S.blk&&S.blk[i]===S.round){r=0;log('Аренда за '+c.n+' не платится: скандал в компании')}if(r>RENT_CAP){r=RENT_CAP;log('Аренда ограничена '+fmt(RENT_CAP))}if(p.shield){p.shield=false;log(p.name+': юрист отбил аренду '+fmt(r)+' за '+c.n.replace('­',''))}else if(r>0){log(p.name+' платит '+ow.name+' аренду '+fmt(r)+' за '+c.n.replace('­','')+(ow.x2?' (двойная)':''));pay(p,r,ow);{const a=AN();if(a){a.st[p.id].rentPaid+=r;a.st[ow.id].rentGot+=r;a.rentCell[i]+=r}}}
+  else if(o.o!==p.id){const ow=S.ps[o.o];let r=rentOf(i,S.dice[0]+S.dice[1]);if(!r&&!o.m&&sanctioned(i))log('Аренда за '+c.n.replace('­','')+' не платится: санкции');if(ow.x2)r*=2;if(S.surge===S.round)r*=2;if(S.hot&&S.hot[i]===S.round)r*=3;if(S.blk&&S.blk[i]===S.round){r=0;log('Аренда за '+c.n+' не платится: скандал в компании')}if(r>RENT_CAP){r=RENT_CAP;log('Аренда ограничена '+fmt(RENT_CAP))}if(p.shield){p.shield=false;log(p.name+': юрист отбил аренду '+fmt(r)+' за '+c.n.replace('­',''))}else if(r>0){log(p.name+' платит '+ow.name+' аренду '+fmt(r)+' за '+c.n.replace('­','')+(ow.x2?' (двойная)':''));pay(p,r,ow);{const a=AN();if(a){a.st[p.id].rentPaid+=r;a.st[ow.id].rentGot+=r;a.rentCell[i]+=r}}}
    const tk=money(value(i)*1.5);if(!p.out&&S.own[i]&&S.own[i].br===0&&S.own[i].o!==p.id&&p.cash>=tk){S.phase='take';S.offer=i;S.tk=tk}}
   else log(p.name+' на своей клетке '+c.n.replace('­',''));return}
  if(c.t==='tax'){log(p.name+': '+c.n+' '+fmt(c.amt));{const a=AN();if(a)a.st[p.id].tax+=c.amt}pay(p,c.amt)}

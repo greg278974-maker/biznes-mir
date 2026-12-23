@@ -1220,3 +1220,15 @@ html.plat input,html.plat textarea,html.plat select,html.plat #shCp,html.plat #s
 #netWait,#netHostHint{position:fixed;left:50%;bottom:14px;transform:translate(-50%,10px);max-width:min(92vw,520px);padding:8px 16px;border-radius:10px;background:var(--card);color:var(--ink);border:1px solid var(--gold);font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:12}
 #netWait.on,#netHostHint.on{opacity:.96;transform:translate(-50%,0)}
 @media(max-width:600px),(orientation:portrait) and (max-width:900px){#netWait,#netHostHint{bottom:68px}}
+/* Кризисы рынка и тайные цели */
+#crisis{display:flex;flex-direction:column;align-items:center;gap:1px;margin:4px auto;padding:5px 12px;max-width:92%;text-align:center;border:1px solid #c9694f;border-radius:10px;background:rgba(201,105,79,.16);line-height:1.2}
+#crisis b{font-size:13px;font-weight:800}#crisis span{font-size:12px}#crisis small{font-size:10.5px;color:var(--soft)}
+#crisis.cr-boom{border-color:#3f9d6b;background:rgba(63,157,107,.16)}#crisis.cr-meme{border-color:var(--gold);background:rgba(226,194,122,.14)}
+#crisis.in{animation:crin .7s ease-out}
+@keyframes crin{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#crisis.in{animation:none}}
+#goal{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:7px 9px;border:1px dashed var(--line);border-radius:10px;font-size:12px;line-height:1.3}
+#goal>b{font-size:11px;color:var(--soft)}#goal small{color:var(--soft)}#goal small.ok{color:var(--gold);font-weight:700}#goal button{margin:0}
+.goals{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.goals>b{display:block;margin-bottom:2px;font-size:13px}.goals p{display:flex;align-items:center;gap:7px;margin:3px 0}.goals p>i{width:15px;flex:none}.goals p>span{flex:1;min-width:0}.goals em{font-style:normal;color:var(--soft);white-space:nowrap}
+.goals p.ok em,.goals .gstar{color:var(--gold);flex:none}
