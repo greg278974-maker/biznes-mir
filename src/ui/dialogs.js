@@ -5,6 +5,7 @@ import {cur,fmt,value,coVal} from '../rules/math.js';
 import {counterRange,COUNTER_TRIES} from '../rules/buy.js';
 import {parseMoney,plainMoney,step} from './trademoney.js';
 import {teleTargets} from '../rules/land.js';
+import {buyCost} from '../rules/crisis.js';
 import {cells} from '../data/cells.js';
 import {CORNER} from '../data/corner.js';
 import {G} from '../data/board.js';
@@ -49,7 +50,7 @@ export function teleClose(){const m=$('modal');if(m.dataset.kind&&m.dataset.kind
 export function teleUI(){const p=cur(),kinds={news:'событие рынка',case:'бизнес-карточка',tax:'платёж в казну'};
  const items=teleTargets(p).map(i=>{const c=cells[i],o=S.own[i],name=CORNER[c.t]?CORNER[c.t].n:c.t==='news'?'Новости':c.t==='case'?'Случай':c.n.replace(/\u00ad/g,'');
   let info=CORNER[c.t]?CORNER[c.t].s:kinds[c.t]||'',who='';
-  if(c.g){info=o?(o.o===p.id?'цена ':'аренда ')+fmt(o.o===p.id?value(i):o.m?0:rentOfSafe(i)):'цена '+fmt(value(i));
+  if(c.g){info=o?(o.o===p.id?'цена ':'аренда ')+fmt(o.o===p.id?value(i):o.m?0:rentOfSafe(i)):'цена '+fmt(buyCost(i));
    who=o?`<i style="background:${S.ps[o.o].col}"></i>${o.o===p.id?'ваша':esc(S.ps[o.o].name)}${o.m?' · залог':''}${o.br?' · '+(o.br===5?'штаб-квартира':'филиалов: '+o.br):''}`:'свободна'}
   return`<button class="tp" data-tp="${i}" style="--g:${c.g&&G[c.g]?G[c.g].c:'var(--gold)'}"><b>${esc(name)}</b><span>${esc(info)}</span>${who?`<span class="tw">${who}</span>`:''}${i<p.pos?'<em>через Старт: +$200 000</em>':''}</button>`}).join('');
  $('mbody').innerHTML=`<h2>Куда летим, ${esc(p.name)}?</h2><div class="tp-list">${items}</div><div class="acts tp-foot"><button class="gold" id="tpStay">Остаться на месте</button><button class="alt" id="tpField">Посмотреть поле</button></div>`;

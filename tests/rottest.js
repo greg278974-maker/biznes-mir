@@ -4,7 +4,7 @@ const ok=(c,t,extra)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||extra===undef
 const T=(p,c)=>p.evaluate(c=>window.__t(c),c);const wait=(p,ms)=>p.waitForTimeout(ms);
 async function newGame(p,rounds){await p.selectOption('#ty1','h');await p.fill('#nm0','Григорий');await p.fill('#nm1','Анна');if(rounds!==undefined)await p.evaluate(()=>{document.getElementById('hmore').open=true});await p.selectOption('#rounds',rounds);await p.click('#go');await wait(p,300)}
 /* довести партию до смены круга: ходит последний, нажимаем конец хода */
-const endRound=(p,r)=>T(p,`S.round=${r};S.turn=S.ps.length-1;S.phase="end";S.debts=[];S.ps.forEach(q=>{q.bot=false;q.frozen=false});nextTurn()`);
+const endRound=(p,r)=>T(p,`S.round=${r};S.first=0;S.turn=S.ps.length-1;S.phase="end";S.debts=[];S.ps.forEach(q=>{q.bot=false;q.frozen=false});nextTurn()`);
 (async()=>{const srv=await serve();const b=await chromium.launch({channel:'msedge'});const errs=[];
  const open=async(ctx,url)=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.goto(url);return p};
  if(!SUPA){

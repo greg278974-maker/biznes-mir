@@ -156,7 +156,9 @@ export function netActs(p){if(!NET.on||p.bot||p.id===NET.me)return;const a=$('ac
  $('hint').textContent='Сейчас ходит '+p.name+'. Ваши кнопки станут активны в ваш ход.'}
 
 /* меню и комната ожидания */
-export function netOpen(html){$('netbody').innerHTML=html;$('netov').hidden=false}
+export function netOpen(html){const b=$('netbody'),head=()=>(b.querySelector('h2')||{}).textContent,was=head();b.innerHTML=html;$('netov').hidden=false;
+ /* новый экран начинается сверху; перерисовка того же экрана прокрутку не сбивает */
+ if(head()!==was)for(let e=b;e&&e!==document.body;e=e.parentElement)e.scrollTop=0}
 /* выход в меню внутри страницы (без перезагрузки: страница может быть iframe площадки) */
 export function netLeave(){evExit();wakeOff();netWaitNote(0);NET.gone=true;netForget(NET.code);clearInterval(netBeatT);clearInterval(netWatchT);clearInterval(netTickT);netQId++;
  try{if(NET.t)NET.t.close()}catch(e){}
