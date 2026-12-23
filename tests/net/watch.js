@@ -9,7 +9,7 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
 (async()=>{const srv=await serve();const b=await chromium.launch({channel:'msedge'});const errs=[];
  const world=async(w=1300,h=950)=>{const ctx=await b.newContext({viewport:{width:w,height:h}});
   const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
-   await p.addInitScript(()=>{window.BM_TURN_SECONDS=3;window.BM_TURN_EXTRA=1;window.BM_ABSENT_SECONDS=4;window.BM_PING_SECONDS=1;window.BM_FILL_SECONDS=30;localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}))});
+   await p.addInitScript(()=>{window.BM_TURN_SECONDS=3;window.BM_TURN_EXTRA=1;window.BM_ABSENT_SECONDS=4;window.BM_PING_SECONDS=1;window.BM_FILL_SECONDS=30;localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));localStorage.setItem('bm-arch',JSON.stringify([{id:'old',fin:true,rounds:8}]))/* опытный игрок: обычный стол, не стол новичков */});
    await p.route(/(eponesh|gamepush).com/,r=>r.abort());await p.goto(srv.url+'?local');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});return p};
   return{ctx,open}};
  const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
@@ -52,16 +52,16 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
  /* 3. список открытых комнат и счётчик */
  {const w=await world();const A=await w.open(),B=await w.open(),C=await w.open();
   await A.waitForTimeout(1800);ok(await A.evaluate(()=>{const e=document.getElementById('onl');return !e.hidden&&/Сейчас играют: 0/.test(e.textContent)}),'в меню строка «Сейчас играют: 0»');
-  await A.click('#netQuick');await A.fill('#netName','Первый');await A.waitForSelector('#netRooms:not([hidden])');
+  await A.click('#netBtn');await A.click('#netOpenRooms');await A.fill('#netName','Первый');await A.waitForSelector('#netRooms:not([hidden])');
   ok(await A.evaluate(()=>/Открытых комнат пока нет/.test(document.getElementById('netRooms').innerText)),'пустой список: подсказка вместо комнат');
   await A.click('#netQGo');await A.waitForFunction(()=>window.__t('NET.on&&NET.host&&NET.pub'),null,{timeout:15000});await A.waitForTimeout(900);
-  await B.click('#netQuick');await B.fill('#netName','Второй');await B.waitForSelector('#netRooms .nr');await B.waitForTimeout(300);
+  await B.click('#netBtn');await B.click('#netOpenRooms');await B.fill('#netName','Второй');await B.waitForSelector('#netRooms .nr');await B.waitForTimeout(300);
   const row=await B.evaluate(()=>document.querySelector('#netRooms .nr').innerText);
   ok(/Комната [A-Z2-9]{4}: людей 1, свободно 3/.test(row)&&/до старта \d+ с/.test(row)&&/Сейчас играют: 1/.test(await B.evaluate(()=>document.getElementById('netRooms').innerText)),'список: код, людей 1, свободно 3, таймер до старта, счётчик 1',row);
   await B.screenshot({path:OUT+'/quick-search.png'});
   await B.click('#netRooms [data-room]');await B.waitForFunction(()=>window.__t('NET.on&&!NET.host&&NET.seats&&NET.seats.list.some(x=>x&&x.name==="Второй")'),null,{timeout:12000});
   ok(true,'кнопка «Войти» посадила второго игрока');await A.waitForTimeout(1200);
-  await C.click('#netQuick');await C.waitForSelector('#netRooms .nr');await C.waitForTimeout(300);
+  await C.click('#netBtn');await C.click('#netOpenRooms');await C.waitForSelector('#netRooms .nr');await C.waitForTimeout(300);
   const row2=await C.evaluate(()=>document.querySelector('#netRooms .nr').innerText),cnt=await C.evaluate(()=>document.getElementById('netRooms').innerText);
   ok(/людей 2, свободно 2/.test(row2)&&/Сейчас играют: 2/.test(cnt),'после входа второго: людей 2, свободно 2, счётчик 2',[row2,cnt]);
   /* обновление раз в 5 секунд */
@@ -75,12 +75,12 @@ let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSO
  /* 4. без функций в базе список прячется: транспорт отвечает null */
  {const w=await world();const A=await w.open();await A.evaluate(()=>{});
   await T(A,"(()=>{const t=netTransport();t.listPublicRooms=async()=>null;t.onlinePlayers=async()=>null;return 0})()");
-  await A.click('#netQuick');await A.waitForTimeout(600);ok(await A.evaluate(()=>document.getElementById('netRooms').hidden),'функций в базе нет: блок списка спрятан, ничего не сломано');
+  await A.click('#netBtn');await A.click('#netOpenRooms');await A.waitForTimeout(600);ok(await A.evaluate(()=>document.getElementById('netRooms').hidden),'функций в базе нет: блок списка спрятан, ничего не сломано');
   await A.waitForTimeout(1200);await T(A,'netCounter()');ok(await A.evaluate(()=>document.getElementById('onl').hidden),'строка «Сейчас играют» спрятана');await w.ctx.close()}
 
  /* 5. вёрстка: нет прокрутки на 1280x720, 390x844, 360x740 */
  for(const [W,H] of [[1280,720],[390,844],[360,740]]){const w=await world(W,H);const A=await w.open();
-  await A.click('#netQuick');await A.waitForTimeout(500);const sc=await A.evaluate(()=>{const d=document.getElementById('netbody');return{doc:document.documentElement.scrollHeight>innerHeight+1,box:d.scrollHeight>d.clientHeight+1&&getComputedStyle(d).overflowY==='visible'}});
+  await A.click('#netBtn');await A.click('#netOpenRooms');await A.waitForTimeout(500);const sc=await A.evaluate(()=>{const d=document.getElementById('netbody');return{doc:document.documentElement.scrollHeight>innerHeight+1,box:d.scrollHeight>d.clientHeight+1&&getComputedStyle(d).overflowY==='visible'}});
   ok(!sc.doc,W+'x'+H+': экран «Быстрый поиск» без прокрутки страницы',sc);await A.screenshot({path:OUT+'/quick-'+W+'x'+H+'.png'});await w.ctx.close()}
  ok(errs.length===0,'ошибок консоли нет',errs.slice(0,3));
  await b.close();srv.close();console.log(bad?'NET WATCH НЕ ПРОЙДЕН: '+bad:'net watch пройден');process.exit(bad?1:0)})();

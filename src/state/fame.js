@@ -1,5 +1,6 @@
 /* Зал славы (bm-fame): накопленные очки людей на этом устройстве. Правило начисления итогов вынесено из over(). */
 import {jsonGet,jsonSet,rawGet,rawSet,rawDel} from './storage.js';
+import {archRead} from './save.js';
 import {worth} from '../rules/math.js';
 import {FEAT_KEYS,zeroFeats,featsOf} from '../rules/feats.js';
 import {medalsOf} from '../rules/medals.js';
@@ -7,6 +8,8 @@ import {tokensFor,tokAdd} from './tokens.js';
 export const fameLoad=()=>jsonGet('bm-fame',{});
 export const fameSave=f=>{jsonSet('bm-fame',f)};
 export const fkey=n=>n.trim().toLowerCase();
+/* новичок: на устройстве нет ни одной доигранной партии. Архив bm-arch считает и партии только с ботами (в зале славы они в счётчик games не идут) */
+export const isNewbie=()=>!archRead().some(x=>x&&x.fin)&&!Object.values(fameLoad()).some(x=>x&&x.games>0);
 /* запись зала славы с подвигами (feats) и победой над ботом (botWin): у старых записей их нет, читаются как нули */
 export const fameNorm=x=>Object.assign({},x,{feats:Object.assign(zeroFeats(),x.feats&&typeof x.feats==='object'&&!Array.isArray(x.feats)?x.feats:{}),botWin:x.botWin?1:0});
 export const fameOf=n=>fameNorm(fameLoad()[fkey(n)]||{name:n,total:0,wins:0,games:0});
