@@ -19,6 +19,8 @@ export function bldPic(i,fid,nb){const o=S.own[i],id=fid||bldId(i),[w,h]=bSize(i
  return pic+(!nb&&o.br&&o.br<5?'<em>'+o.br+'</em>':'')}
 /* значок здания для боксов фиксированной высоты: высота растёт с числом домов */
 export function bldBox(i){const o=S.own[i];if(!o)return'';return'<u class="bd'+(o.m?' mg':'')+'" style="--pc:'+S.ps[o.o].col+';--bh:'+({b0:62,b1:66,b2:70,b3:80,b4:86,b5:100,f1:62,f4:86})[bldId(i)]+'%">'+bldPic(i)+'</u>'}
+/* в карточке: у свободной компании постройка, с которой она начнётся */
+export function bldCard(i){if(S.own[i])return bldBox(i);const id=cells[i].g==='ut'?'f4':cells[i].g==='tr'?'f1':'b0',[w,h]=bSize(id);return'<u class="bd fr" style="--bh:'+(id==='f4'?86:70)+'%">'+(BAD['buildings/'+id]?'':sprite('buildings',id,w,h))+'</u>'}
 /* на поле: один постоянный элемент на купленную клетку, основание на дорожке у клетки */
 export function bldDraw(){const l=$('bxl'),c1=$('c1');if(!l||!c1||!c1.offsetWidth)return;
  if(MQ.matches){l.textContent='';FX.bd={};FX.build={};return}

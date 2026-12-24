@@ -49,4 +49,14 @@ def corner():
     open(OUT + 'cell-corner.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g fill="none" stroke="#7a5520" stroke-width="1.300" stroke-linecap="round">' + c + turn + side + '</g></svg>\n')
 
 
-paper(); rosette(); corner()
+def cert():
+    """Кайма ценной бумаги: плетёная лента по краю, розетки в углах. Ребро повторяется каждые 60 точек."""
+    wave = ''.join('M30 {0} C40 {1} 50 {1} 60 {0} S80 {2} 90 {0}'.format(13, 13 + a, 13 - a) for a in (-16, -10, -4, 4, 10, 16))
+    edge = f'<g id="e"><path d="M30 3H90M30 6H90M30 20H90M30 23H90" stroke-width="1"/><path d="{wave}" stroke-width=".8"/></g>'
+    petals = ''.join(f'<ellipse cx="14" cy="14" rx="12" ry="4.500" transform="rotate({k * 22.5:g} 14 14)"/>' for k in range(8))
+    corner_ = f'<g id="k"><rect x="2" y="2" width="24" height="24" fill="#d8bd86"/>{petals}<circle cx="14" cy="14" r="2.500" fill="#6b4a1c"/><path d="M26 23H30M23 26V30"/></g>'
+    turns = lambda i: ''.join(f'<use href="#{i}" transform="rotate({a} 60 60)"/>' for a in (90, 180, 270))
+    open(OUT + 'cert.svg', 'w').write('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><g fill="none" stroke="#6b4a1c" stroke-width=".8">' + edge + turns('e') + corner_ + turns('k') + '</g></svg>\n')
+
+
+paper(); rosette(); corner(); cert()

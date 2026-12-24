@@ -11,8 +11,9 @@ import {UT_X} from '../data/game.js';
 import {$,esc} from './dom.js';
 import {MQ,myTurn,rentOfSafe} from './common.js';
 import {cmoney} from './labels.js';
-import {bldBox} from './buildings.js';
+import {bldCard} from './buildings.js';
 import {modalClose,waiting} from './dialogs.js';
+import {avatarNo,facePic} from './cosmetics.js';
 import {tradeUI} from './trade.js';
 /* подробности компании: кто владеет, таблица аренды, залог и дом, отрасль */
 export function cardInfo(i,p){const c=cells[i],o=S.own[i],ow=o?S.ps[o.o]:null,grp=cells.filter(x=>x.g===c.g),who=o?o.o:p.id,n=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===who).length,f=factor(i);
@@ -41,23 +42,28 @@ export function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  let h=view?`<div class="vw"><span class="vb">Просмотр</span><button class="alt" data-act="back">Вернуться к моей клетке</button></div>`:S.phase==='buy'&&S.offer===i?'':`<div class="k">${esc(p.name)} сейчас на клетке ${i+1}</div>`;
  const ev='';
  if(c.g){const ow=o?S.ps[o.o]:null,d=cardInfo(i,p);
-  h+=`<div class="hd"><div><div class="t">${esc(c.n.replace(/­/g,''))}</div>${d.own}${d.prog}</div><div class="cbd">${bldBox(i)}</div></div>${ev}${d.rest}`;
+  h+=`<div class="hd"><div><div class="t">${esc(c.n.replace(/­/g,''))}</div>${d.own}${d.prog}</div><div class="cbd">${bldCard(i)}</div></div>${ev}${d.rest}`;
   const bt=[];
   if(o&&myTurn()&&o.o!==p.id&&!ow.out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length))bt.push(`<button class="alt" data-act="trade" data-pl="${o.o}" title="Предложить обмен компаниями и деньгами. Не больше 2 предложений за ход, партнёр решает сам." ${tradesLeft()?'':'disabled'}>Предложить сделку</button>`);
   if(bt.length){const row=`<div class="vw">${bt.join('')}${view?'<button class="alt" data-act="back">К моей клетке</button>':''}</div>`;h=row+`<div class="trn">${tradeNote()}</div>`+h.slice(h.indexOf('<div class="hd">'))}}
  else{const l=CORNER[c.t]?[CORNER[c.t].n,CORNER[c.t].r]:LB[c.t]||[c.n,''];h+=`<div class="t">${l[0]}</div><div class="g"><span class="w3">${c.t==='tax'?'Сумма: '+fmt(c.amt):l[1]}</span></div>`}
  if(!c.g)h+=ev;
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));if(UI.mobSel!==null)$('c'+i).classList.add('sel');
- h=aheadRow(p)+h;
+ /* просматривает чужую клетку: место отдаём карточке */
+ h=(view?'':aheadRow(p))+h;
  if(el._h!==h){const top=el._i===i?el.scrollTop:0;el._h=h;el._i=i;el.innerHTML=h;el.scrollTop=top}
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
-export function cardBody(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
- if(c.g){const o=S.own[i],g=G[c.g];h+=`<div class="mbd">${bldBox(i)}</div><p>Отрасль: <b>${g.n}</b>.${c.rv?` В жизни: <b>${c.rv}</b>.`:''}${factor(i)!==1?` Курс из-за новостей: <b class="num" style="color:${factor(i)>1?'var(--up)':'var(--dn)'}">${factor(i)>1?'+':'−'}${Math.round(Math.abs(factor(i)-1)*100)}%</b>, это меняет цену и аренду.`:''}</p><p>Стоимость компании: <b class="num">${fmt(value(i))}</b>. Владелец: <b>${o?esc(S.ps[o.o].name):'никто'}</b>.${!o&&buyCost(i)!==value(i)?` Сейчас из банка: <b class="num">${fmt(buyCost(i))}</b>.`:''}</p>`;
-  if(c.t==='p')h+=`<table><tbody>${['Без домов','1 дом','2 дома','3 дома','4 дома','Отель'].map((l,k)=>`<tr><td>${l}</td><td class="r num">${fmt(money(c.rent[k]*factor(i)))}</td></tr>`).join('')}</tbody></table><p class="hint">Если у владельца вся отрасль, аренда без домов вдвое выше. Дом стоит ${fmt(g.b)}.</p>`;
-  if(c.t==='tr')h+='<p class="hint">Аренда $25 000, $50 000, $100 000 или $200 000 в зависимости от того, сколько у владельца транспортных компаний.</p>';
-  if(c.t==='ut')h+=`<p class="hint">Аренда: сумма кубиков ×4, если у владельца одна компания из ${cells[33].n}, ${cells[22].n} и ${cells[14].n}, ×7 за две и ×12 за все три. Умножается на курс.</p>`}
- else h+=`<p>${CORNER[c.t]?CORNER[c.t].r:{news:'Случайное событие: деньги, штрафы или новый приём.',case:'Случайное событие для вашего бизнеса.',tax:'Обязательный платёж '+(c.amt?fmt(c.amt):'')}[c.t]}</p>`;
- return h}
+/* карточка компании как старинная ценная бумага: лента отрасли, название, постройка, таблица аренды, печать владельца */
+export function cardBody(i){const c=cells[i];
+ if(!c.g)return`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2><p>${CORNER[c.t]?CORNER[c.t].r:{news:'Случайное событие: деньги, штрафы или новый приём.',case:'Случайное событие для вашего бизнеса.',tax:'Обязательный платёж '+(c.amt?fmt(c.amt):'')}[c.t]}</p>`;
+ const o=S.own[i],g=G[c.g],ow=o&&S.ps[o.o],f=factor(i),pc=(f>1?'+':'−')+Math.round(Math.abs(f-1)*100)+'%',n=ow?cells.filter(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].o===o.o).length:0,
+  row=(l,v,on)=>`<tr${on?' class="on"':''}><td>${l}</td><td class="r num">${v}</td></tr>`,
+  rows=c.t==='p'?['Без домов','1 дом','2 дома','3 дома','4 дома','Отель'].map((l,k)=>row(l,fmt(money(c.rent[k]*f)),o&&o.br===k)):cells.filter(x=>x.g===c.g).map((x,k)=>row((k+1)+(k?' компании':' компания'),c.t==='tr'?fmt(money(TR_RENT(k+1)*f)):'кубики × $'+Math.round(UT_X[k+1]*f*1000).toLocaleString('ru-RU'),n===k+1));
+ return`<div class="cert${o&&o.m?' mg':''}" style="--gc:${g.c}"><div class="crib">${esc(g.n)}</div><h2>${esc(c.n.replace('­',''))}</h2>${c.rv?`<p class="crv">в жизни ${esc(c.rv)}</p>`:''}
+ <div class="ctop"><div class="cpic">${bldCard(i)}</div><div class="cown">${ow?`<span class="seal" style="--oc:${ow.col}">${facePic(avatarNo(ow))}</span><b>${esc(ow.name)}</b><small>${o.m?'в залоге, аренды нет':'владелец'}</small>`:`<b class="cpr num">${fmt(buyCost(i))}</b><small>свободна, цена покупки</small>`}</div></div>
+ <table class="crt"><caption>Аренда</caption><tbody>${rows.join('')}</tbody></table>
+ <div class="cft"><span>Стоимость<b class="num">${fmt(value(i))}</b></span>${c.t==='p'?`<span>Дом<b class="num">${fmt(g.b)}</b></span>`:''}<span>Залог<b class="num">${fmt(mgVal(i))}</b></span></div>
+ ${f!==1?`<p class="cnt">Курс из-за новостей: <b class="num" style="color:${f>1?'#0f5a3c':'#8a1f2c'}">${pc}</b>, учтён в цене и аренде.</p>`:''}${c.t==='p'?'<p class="cnt">Если у владельца вся отрасль, аренда без домов вдвое выше.</p>':'<p class="cnt">Аренда зависит от того, сколько компаний этой отрасли у владельца.</p>'}</div>`}
 /* лёгкое окно поверх: содержимое #modal не трогает */
 export function peek(i){const e=$('peek');e.innerHTML='<div class="dlg" role="dialog">'+cardBody(i)+'<div class="dfoot"><button class="alt" id="peekX" style="width:100%;margin-top:8px">Закрыть</button></div></div>';e.hidden=false;$('peekX').onclick=peekClose}
 export function peekClose(){$('peek').hidden=true;const w=waiting();if(w){if(NET.on){NET.mkey='';hooks.netModal()}else if($('modal').hidden)w[1]()}}
