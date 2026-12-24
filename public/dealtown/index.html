@@ -2,8 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dealtown: экономическая игра со зверями-торговцами</title>
 <meta name="description" content="Браузерная экономическая настолка в духе викторианского клуба торговцев. Бесплатно, без регистрации, с друзьями или ботами.">
-<link rel="icon" type="image/png" href="img/dealtown/icon.png">
-<link rel="apple-touch-icon" href="img/dealtown/icon.png">
+<link rel="icon" type="image/png" href="img/dealtown/icon-48.png">
+<link rel="apple-touch-icon" href="img/dealtown/icon-180.png">
 <meta name="theme-color" content="#1c1008">
 <!-- превью ссылки в мессенджерах -->
 <meta property="og:type" content="website">
@@ -17,12 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-@font-face{font-family:"Great Vibes";font-weight:400;font-display:swap;src:url(fonts/great-vibes-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"Great Vibes";font-weight:400;font-display:swap;src:url(fonts/great-vibes-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(fonts/literata-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(fonts/literata-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* шрифты урезаны ради скорости: в Great Vibes только буквы слогана, поменяется слоган, нужен новый файл */
+@font-face{font-family:"Great Vibes";font-weight:400;font-display:swap;src:url(fonts/great-vibes-slogan-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Great Vibes";font-weight:400;font-display:swap;src:url(fonts/great-vibes-slogan-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(fonts/literata-cyrillic-700-s.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(fonts/literata-latin-700-s.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond-cyrillic-s.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond-latin-s.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--walnut:#3a2414;--walnut2:#4a2e1a;--brass:#c9a45c;--brass-l:#e8c77a;--brass-d:#8a6a2e;--emerald:#0f4a33;--emerald-d:#0b3324;--dark:#1c1008;--ivory:#f4ead2;--ivory-d:#e6dac0;--ink:#2a1f15;--disp:Literata,Georgia,serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -44,9 +45,9 @@ h2,h3,p,figcaption{text-wrap:balance}
 .gbtn{display:inline-block;vertical-align:top;line-height:0;text-decoration:none;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
 .gbtn img{width:240px;height:auto;filter:drop-shadow(0 6px 8px #000a)}
 .gbtn.sm img{width:128px}
-.gbtn .dn{display:none}
+/* для телефона картинки меньше: у каждой есть версия -m */picture:not(.frame){display:contents}
 .gbtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.gbtn:active{transform:none;filter:brightness(.94)}.gbtn:active .up{display:none}.gbtn:active .dn{display:block}
+.gbtn:active{transform:translateY(1px);filter:brightness(.88)}
 .gbtn:focus-visible{outline:3px solid var(--brass-l);outline-offset:4px;border-radius:12px}
 
 /* главный экран: на компьютере комната во всю ширину, логотип и кнопка лежат поверх неё */
@@ -165,17 +166,17 @@ footer{padding-bottom:110px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
-<header class="top off" id="top"><a href="#" aria-label="Dealtown, наверх"><img src="img/dealtown/logo-brass.webp" alt="Dealtown" width="160" height="44"></a><a class="gbtn sm" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть"><img src="img/dealtown/btn-small.webp" alt="Играть"></a></header>
+<header class="top off" id="top"><a href="#" aria-label="Dealtown, наверх"><img src="img/dealtown/logo-brass.webp" loading="lazy" alt="Dealtown" width="160" height="44"></a><a class="gbtn sm" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть"><img src="img/dealtown/btn-small.webp" loading="lazy" alt="Играть"></a></header>
 <main>
 <section class="scene">
-<img class="lg" src="img/dealtown/logo-victorian.webp" alt="Dealtown">
+<picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/logo-victorian-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/logo-victorian-m.webp"><source type="image/avif" srcset="img/dealtown/logo-victorian.avif"><img class="lg" width="1128" height="541" src="img/dealtown/logo-victorian.webp" alt="Dealtown"></picture>
 <h1 class="slogan"><span>Покупай.</span> <span>Торгуйся.</span> <span>Правь городом.</span></h1>
-<picture class="frame"><source media="(max-width:800px)" srcset="img/dealtown/hero-table-m.webp"><img src="img/dealtown/hero-room.webp" alt="Звери-торговцы играют за столом в Dealtown" fetchpriority="high"></picture>
-<div class="cta" id="cta"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть бесплатно"><img class="up" src="img/dealtown/btn-main-w.webp" alt="Играть бесплатно"><img class="dn" src="img/dealtown/btn-main-w-down.webp" alt="" aria-hidden="true"></a><p class="free">Без регистрации, с&nbsp;друзьями или ботами</p></div>
+<picture class="frame"><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/hero-table-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/hero-table-m.webp"><source type="image/avif" srcset="img/dealtown/hero-room.avif"><img src="img/dealtown/hero-room.webp" alt="Звери-торговцы играют за столом в Dealtown" fetchpriority="high"></picture>
+<div class="cta" id="cta"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть бесплатно"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/btn-main-w-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/btn-main-w-m.webp"><source type="image/avif" srcset="img/dealtown/btn-main-w.avif"><img class="up" src="img/dealtown/btn-main-w.webp" alt="Играть бесплатно"></picture></a><p class="free">Без регистрации, с&nbsp;друзьями или ботами</p></div>
 </section>
 
 <section class="sec felt" id="how"><div class="wrap"><h2>Как играть</h2><p class="sub">Найди номер на поле и посмотри, что там происходит.</p>
-<div class="how"><div class="boardpic"><img src="img/dealtown/board-top-v2.webp" alt="Игровое поле Dealtown: 48 клеток вокруг изумрудного сукна" loading="lazy"><img class="dice" src="img/dealtown/dice-pair.webp" alt="" loading="lazy"><i class="pin" style="left:22.5%;top:24%" aria-hidden="true">1</i><i class="pin" style="left:20.5%;top:68.4%" aria-hidden="true">2</i><i class="pin" style="left:74.6%;top:20.5%" aria-hidden="true">3</i><i class="pin" style="left:79.5%;top:56%" aria-hidden="true">4</i></div>
+<div class="how"><div class="boardpic"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/board-top-v2-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/board-top-v2-m.webp"><source type="image/avif" srcset="img/dealtown/board-top-v2.avif"><img src="img/dealtown/board-top-v2.webp" alt="Игровое поле Dealtown: 48 клеток вокруг изумрудного сукна" loading="lazy"></picture><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/dice-pair-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/dice-pair-m.webp"><source type="image/avif" srcset="img/dealtown/dice-pair.avif"><img class="dice" src="img/dealtown/dice-pair.webp" alt="" loading="lazy"></picture><i class="pin" style="left:22.5%;top:24%" aria-hidden="true">1</i><i class="pin" style="left:20.5%;top:68.4%" aria-hidden="true">2</i><i class="pin" style="left:74.6%;top:20.5%" aria-hidden="true">3</i><i class="pin" style="left:79.5%;top:56%" aria-hidden="true">4</i></div>
 <ol class="steps">
 <li class="panel"><h3>Брось кубики</h3><p>Сколько выпало, столько клеток пройдёшь. За каждый круг банк платит $200 000.</p></li>
 <li class="panel"><h3>Купи компанию</h3><p>Клетка с цветной полосой свободна? Купи её, и соперники будут платить аренду.</p></li>
@@ -184,9 +185,9 @@ footer{padding-bottom:110px}
 </ol></div>
 <div class="grow"><h3>Чем больше построишь, тем больше тебе платят</h3><p class="sub">Белкин Торговый Дом стоит&nbsp;$300&nbsp;000. Вот&nbsp;сколько&nbsp;платит соперник, который на него встал.</p>
 <ol class="stairs">
-<li><div class="im"><img class="shop" src="img/dealtown/company-shop.webp" alt="" loading="lazy"></div><b>Купил</b><span>Аренда</span><strong>$21 000</strong></li>
-<li><div class="im"><img src="img/dealtown/house2-small.webp" alt="" loading="lazy"></div><b>Построил дом</b><span>Аренда</span><strong>$105 000</strong></li>
-<li><div class="im"><img src="img/dealtown/hotel2-small.webp" alt="" loading="lazy"></div><b>Построил отель</b><span>Аренда</span><strong>$924 000</strong></li>
+<li><div class="im"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/company-shop-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/company-shop-m.webp"><source type="image/avif" srcset="img/dealtown/company-shop.avif"><img class="shop" src="img/dealtown/company-shop.webp" alt="" loading="lazy"></picture></div><b>Купил</b><span>Аренда</span><strong>$21 000</strong></li>
+<li><div class="im"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/house2-small-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/house2-small-m.webp"><source type="image/avif" srcset="img/dealtown/house2-small.avif"><img src="img/dealtown/house2-small.webp" alt="" loading="lazy"></picture></div><b>Построил дом</b><span>Аренда</span><strong>$105 000</strong></li>
+<li><div class="im"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/hotel2-small-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/hotel2-small-m.webp"><source type="image/avif" srcset="img/dealtown/hotel2-small.avif"><img src="img/dealtown/hotel2-small.webp" alt="" loading="lazy"></picture></div><b>Построил отель</b><span>Аренда</span><strong>$924 000</strong></li>
 </ol><p class="note">Отель ставится после четырёх домов.</p></div>
 </div></section>
 
@@ -194,27 +195,27 @@ footer{padding-bottom:110px}
 
 <section class="sec" id="club"><div class="wrap"><h2>Клуб торговцев Dealtown</h2><p class="sub">Выбери того, кто похож на тебя. Герой меняет только внешний вид, шансы у всех равные.</p>
 <div class="cast">
-<figure class="panel"><div class="ph"><img src="img/dealtown/rollo.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-rollo-gold.webp" alt="Ролло" loading="lazy"><figcaption><b>Енот-мэр</b>Всегда знает цену.</figcaption></figure>
-<figure class="panel"><div class="ph"><img src="img/dealtown/fox.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-reynard-gold.webp" alt="Рейнард" loading="lazy"><figcaption><b>Лис-аукционист</b>Торгуется до последней монеты.</figcaption></figure>
-<figure class="panel"><div class="ph"><img src="img/dealtown/beaver.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-benedict-gold.webp" alt="Бенедикт" loading="lazy"><figcaption><b>Бобёр-банкир</b>Считает каждую копейку.</figcaption></figure>
-<figure class="panel"><div class="ph"><img src="img/dealtown/raven.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-edgar-gold.webp" alt="Эдгар" loading="lazy"><figcaption><b>Ворон-инвестор</b>Видит выгоду издалека.</figcaption></figure>
-<figure class="panel"><div class="ph"><img src="img/dealtown/lamb.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-lambert-gold.webp" alt="Ламберт" loading="lazy"><figcaption><b>Ягнёнок-лавочник</b>С виду милый, продаёт дорого.</figcaption></figure>
-<figure class="panel"><div class="ph"><img src="img/dealtown/hamster.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-humphrey-gold.webp" alt="Хамфри" loading="lazy"><figcaption><b>Хомяк-кладовщик</b>Запасает на чёрный день.</figcaption></figure>
+<figure class="panel"><div class="ph"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/rollo-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/rollo-m.webp"><source type="image/avif" srcset="img/dealtown/rollo.avif"><img src="img/dealtown/rollo.webp" alt="" loading="lazy"></picture></div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/ln-rollo-gold-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/ln-rollo-gold-m.webp"><source type="image/avif" srcset="img/dealtown/ln-rollo-gold.avif"><img class="nm" src="img/dealtown/ln-rollo-gold.webp" alt="Ролло" loading="lazy"></picture><figcaption><b>Енот-мэр</b>Всегда знает цену.</figcaption></figure>
+<figure class="panel"><div class="ph"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/fox-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/fox-m.webp"><source type="image/avif" srcset="img/dealtown/fox.avif"><img src="img/dealtown/fox.webp" alt="" loading="lazy"></picture></div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/ln-reynard-gold-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/ln-reynard-gold-m.webp"><source type="image/avif" srcset="img/dealtown/ln-reynard-gold.avif"><img class="nm" src="img/dealtown/ln-reynard-gold.webp" alt="Рейнард" loading="lazy"></picture><figcaption><b>Лис-аукционист</b>Торгуется до последней монеты.</figcaption></figure>
+<figure class="panel"><div class="ph"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/beaver-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/beaver-m.webp"><source type="image/avif" srcset="img/dealtown/beaver.avif"><img src="img/dealtown/beaver.webp" alt="" loading="lazy"></picture></div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/ln-benedict-gold-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/ln-benedict-gold-m.webp"><source type="image/avif" srcset="img/dealtown/ln-benedict-gold.avif"><img class="nm" src="img/dealtown/ln-benedict-gold.webp" alt="Бенедикт" loading="lazy"></picture><figcaption><b>Бобёр-банкир</b>Считает каждую копейку.</figcaption></figure>
+<figure class="panel"><div class="ph"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/raven-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/raven-m.webp"><source type="image/avif" srcset="img/dealtown/raven.avif"><img src="img/dealtown/raven.webp" alt="" loading="lazy"></picture></div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/ln-edgar-gold-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/ln-edgar-gold-m.webp"><source type="image/avif" srcset="img/dealtown/ln-edgar-gold.avif"><img class="nm" src="img/dealtown/ln-edgar-gold.webp" alt="Эдгар" loading="lazy"></picture><figcaption><b>Ворон-инвестор</b>Видит выгоду издалека.</figcaption></figure>
+<figure class="panel"><div class="ph"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/lamb-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/lamb-m.webp"><source type="image/avif" srcset="img/dealtown/lamb.avif"><img src="img/dealtown/lamb.webp" alt="" loading="lazy"></picture></div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/ln-lambert-gold-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/ln-lambert-gold-m.webp"><source type="image/avif" srcset="img/dealtown/ln-lambert-gold.avif"><img class="nm" src="img/dealtown/ln-lambert-gold.webp" alt="Ламберт" loading="lazy"></picture><figcaption><b>Ягнёнок-лавочник</b>С виду милый, продаёт дорого.</figcaption></figure>
+<figure class="panel"><div class="ph"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/hamster-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/hamster-m.webp"><source type="image/avif" srcset="img/dealtown/hamster.avif"><img src="img/dealtown/hamster.webp" alt="" loading="lazy"></picture></div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/ln-humphrey-gold-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/ln-humphrey-gold-m.webp"><source type="image/avif" srcset="img/dealtown/ln-humphrey-gold.avif"><img class="nm" src="img/dealtown/ln-humphrey-gold.webp" alt="Хамфри" loading="lazy"></picture><figcaption><b>Хомяк-кладовщик</b>Запасает на чёрный день.</figcaption></figure>
 </div></div></section>
 
 <section class="sec wood" id="league"><div class="wrap"><h2>Репутация в Dealtown</h2><p class="sub">Копи капитал в партиях с живыми соперниками и расти в звании. Каждое новое меняет рамку поля и эмблему у твоего имени.</p>
 <div class="lg6">
-<div><img src="img/dealtown/league-1.webp?v=4" alt="" loading="lazy"><b>Ученик</b><span>Первые партии</span></div>
-<div><img src="img/dealtown/league-2.webp?v=4" alt="" loading="lazy"><b>Приказчик</b><span>Знает цену каждой клетки</span></div>
-<div><img src="img/dealtown/league-3.webp?v=4" alt="" loading="lazy"><b>Торговец</b><span>Держит свою улицу</span></div>
-<div><img src="img/dealtown/league-4.webp?v=4" alt="" loading="lazy"><b>Купец</b><span>Скупает целые кварталы</span></div>
-<div><img src="img/dealtown/league-5.webp?v=4" alt="" loading="lazy"><b>Старшина</b><span>Слово в совете гильдии</span></div>
-<div><img src="img/dealtown/league-6.webp?v=4" alt="" loading="lazy"><b>Магнат</b><span>Хозяин Dealtown</span></div>
+<div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/league-1-m.avif?v=4"><source media="(max-width:800px)" srcset="img/dealtown/league-1-m.webp?v=4"><source type="image/avif" srcset="img/dealtown/league-1.avif?v=4"><img src="img/dealtown/league-1.webp?v=4" alt="" loading="lazy"></picture><b>Ученик</b><span>Первые партии</span></div>
+<div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/league-2-m.avif?v=4"><source media="(max-width:800px)" srcset="img/dealtown/league-2-m.webp?v=4"><source type="image/avif" srcset="img/dealtown/league-2.avif?v=4"><img src="img/dealtown/league-2.webp?v=4" alt="" loading="lazy"></picture><b>Приказчик</b><span>Знает цену каждой клетки</span></div>
+<div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/league-3-m.avif?v=4"><source media="(max-width:800px)" srcset="img/dealtown/league-3-m.webp?v=4"><source type="image/avif" srcset="img/dealtown/league-3.avif?v=4"><img src="img/dealtown/league-3.webp?v=4" alt="" loading="lazy"></picture><b>Торговец</b><span>Держит свою улицу</span></div>
+<div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/league-4-m.avif?v=4"><source media="(max-width:800px)" srcset="img/dealtown/league-4-m.webp?v=4"><source type="image/avif" srcset="img/dealtown/league-4.avif?v=4"><img src="img/dealtown/league-4.webp?v=4" alt="" loading="lazy"></picture><b>Купец</b><span>Скупает целые кварталы</span></div>
+<div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/league-5-m.avif?v=4"><source media="(max-width:800px)" srcset="img/dealtown/league-5-m.webp?v=4"><source type="image/avif" srcset="img/dealtown/league-5.avif?v=4"><img src="img/dealtown/league-5.webp?v=4" alt="" loading="lazy"></picture><b>Старшина</b><span>Слово в совете гильдии</span></div>
+<div><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/league-6-m.avif?v=4"><source media="(max-width:800px)" srcset="img/dealtown/league-6-m.webp?v=4"><source type="image/avif" srcset="img/dealtown/league-6.avif?v=4"><img src="img/dealtown/league-6.webp?v=4" alt="" loading="lazy"></picture><b>Магнат</b><span>Хозяин Dealtown</span></div>
 </div></div></section>
 
-<section class="end"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Твой ход. Играть бесплатно"><img src="img/dealtown/btn-turn.webp" alt="Твой ход. Играть бесплатно" width="1584" height="686" loading="lazy"></a></section>
+<section class="end"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Твой ход. Играть бесплатно"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/btn-turn-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/btn-turn-m.webp"><source type="image/avif" srcset="img/dealtown/btn-turn.avif"><img src="img/dealtown/btn-turn.webp" alt="Твой ход. Играть бесплатно" width="1584" height="686" loading="lazy"></picture></a></section>
 </main>
-<div class="sticky off" id="sticky"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть бесплатно"><img class="up" src="img/dealtown/btn-main-w.webp" alt="Играть бесплатно"><img class="dn" src="img/dealtown/btn-main-w-down.webp" alt="" aria-hidden="true"></a></div>
+<div class="sticky off" id="sticky"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть бесплатно"><picture><source media="(max-width:800px)" type="image/avif" srcset="img/dealtown/btn-main-w-m.avif"><source media="(max-width:800px)" srcset="img/dealtown/btn-main-w-m.webp"><source type="image/avif" srcset="img/dealtown/btn-main-w.avif"><img class="up" loading="lazy" src="img/dealtown/btn-main-w.webp" alt="Играть бесплатно"></picture></a></div>
 <footer>Dealtown. Все компании и герои в игре вымышленные.</footer>
 <script>
 /* полоса сверху на компьютере и закреплённая кнопка на телефоне: видна, только когда на экране нет большой кнопки */
