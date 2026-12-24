@@ -312,3 +312,19 @@ body i.bb.bb.bb{display:inline-block;width:auto!important;height:auto!important;
  .home .hgrid button.alt.alt,.home.qs .hgrid #go#go,.home .shead button.alt.alt{border:1px solid #8a6a2e;box-shadow:inset 0 1px 0 rgba(255,226,170,.14),0 2px 5px #0007}
  .home .hgrid .htbl .hrules.hrules{border:0;box-shadow:0 3px 8px #0007}
 }
+/* чья клетка: у купленной компании бумага и рамка цвета владельца, в полоске его портрет (пока нет домов); цена аренды тёмная, чтобы читалась на любом цвете */
+@media(min-width:700.02px) and (min-height:500.02px){
+ :root body .board .c.owned.c.owned:not(.corner):not(.tgt):not(.sel){background:linear-gradient(color-mix(in srgb,var(--oc) 34%,transparent),color-mix(in srgb,var(--oc) 34%,transparent)),#ecdcb8!important;box-shadow:inset 0 0 0 3px var(--oc)!important}
+ :root body .board .lane.own.own{overflow:visible}
+ :root body .board .lane.own.own::after{content:none}
+ .board .lane .of{position:relative;z-index:1;display:block;width:auto;height:auto;aspect-ratio:1;border-radius:4px;overflow:hidden;border:2px solid var(--oc);background:#1a0d05;box-shadow:0 0 0 1px #fff3d6,0 1px 4px #000a;box-sizing:border-box}
+ .board .lane:not(.v) .of{height:calc(100% - 2px)}.board .lane.v .of{width:calc(100% - 2px)}
+ .board .lane .of img{display:block;width:100%;height:100%;object-fit:cover}
+ .board .lane.own.hs .of{display:none}
+ .board .lane.mg .of{filter:grayscale(1)}
+ :root body .board .c.owned small.pz.rnt.rnt{color:#24140a}
+}
+@media(max-width:700px),(max-height:500px){
+ :root body .board .c.owned.c.owned:not(.corner):not(.tgt):not(.sel){background:linear-gradient(color-mix(in srgb,var(--oc) 48%,transparent),color-mix(in srgb,var(--oc) 48%,transparent)),#ecdcb8!important;box-shadow:inset 0 0 0 2px var(--oc)!important}
+ :root body .board .c.owned .od{display:none}
+}
