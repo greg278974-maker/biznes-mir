@@ -46,7 +46,7 @@ input::placeholder{color:#a08d68}
 .coin{background:url(/assets/icons/coins.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
 
 /* главный экран: комната с лендинга, сверху орех */
-#setup{background:linear-gradient(#1c1008a6,#1c1008cc 60%,#1c1008f2),url(/assets/cover/home.webp) center top/cover no-repeat #1c1008}
+#setup{background:#1c1008}
 .home .hlogo{margin:0 auto;line-height:0;text-align:center;flex:none}.home .hlogo img{height:clamp(84px,15vh,150px);width:auto;filter:drop-shadow(0 5px 10px #000b)}
 .home .hban{background:none;border:0;box-shadow:none}
 .home .hl{background:linear-gradient(#432918,#2f1c0f);border:1px solid var(--brass-d);border-radius:8px;box-shadow:none;color:var(--soft)}
@@ -91,7 +91,6 @@ body[data-league="1"]{--lg-rim:#a8623e}body[data-league="2"]{--lg-rim:#8d9290}bo
 .home .hl{opacity:.85}.home .hl.on{opacity:1}
 @media(min-width:769px){
  .home .hmid{background:linear-gradient(var(--walnut2),var(--walnut))}
- #setup{background-image:linear-gradient(#1c100859,#1c100899 55%,#1c1008e6),url(/assets/cover/home.webp)}
  .home .hgrid .hbe .emb{width:clamp(70px,13vh,140px);height:clamp(70px,13vh,140px)}
 }
 @media(max-width:768px){
@@ -224,8 +223,7 @@ body[data-league="6"]{--fld:url(/assets/boards/lite6.svg);--fl1:#25221f;--fl2:#0
 @media(min-width:769px) and (max-width:1400px){.home .hgrid #hlg .hl,.home .hgrid #hlg .hl *{font-size:clamp(8.5px,.95vw,12.5px)!important;letter-spacing:-.01em}.home .hgrid #hlg{gap:4px}}
 @media(min-width:769px) and (max-height:1060px){:root body .home h1.hlogo img{height:100%!important;width:auto!important;max-width:none;object-fit:contain;display:block;margin:0 auto}}
 /* фон главного экрана (проба): plain чистый, vig с тихими вензелями */
-:root[data-bg] #setup{background:radial-gradient(ellipse 80% 70% at 50% 30%,#39230f 0,#26160b 55%,#170c05 100%)}
-:root[data-bg="vig"] #setup{background:url(/assets/cover/vig-tl.svg) 14px 14px/auto min(16vh,15vw) no-repeat,url(/assets/cover/vig-tr.svg) right 14px top 14px/auto min(16vh,15vw) no-repeat,url(/assets/cover/vig-bl.svg) left 14px bottom 14px/auto min(7.5vh,9vw) no-repeat,url(/assets/cover/vig-br.svg) right 14px bottom 14px/auto min(7.5vh,9vw) no-repeat,radial-gradient(ellipse 80% 70% at 50% 30%,#39230f 0,#26160b 55%,#170c05 100%)}
+:root #setup{background:url(/assets/cover/vig-tl.svg) 14px 14px/auto min(16vh,15vw) no-repeat,url(/assets/cover/vig-tr.svg) right 14px top 14px/auto min(16vh,15vw) no-repeat,url(/assets/cover/vig-bl.svg) left 14px bottom 14px/auto min(7.5vh,9vw) no-repeat,url(/assets/cover/vig-br.svg) right 14px bottom 14px/auto min(7.5vh,9vw) no-repeat,radial-gradient(ellipse 80% 70% at 50% 30%,#39230f 0,#26160b 55%,#170c05 100%)}
 /* ===== богатые панели главного экрана: орех, рамка с латунными уголками, таблички ===== */
 .home .hbn{display:none}
 .home .hprof.hprof,.home .hgrid>.htbl.htbl{position:relative;border:0;border-radius:6px;background:linear-gradient(rgba(255,214,150,.05),rgba(10,4,0,.34)),url(/assets/ui/walnut.webp) 0 0/384px;box-shadow:0 14px 30px #000a,inset 0 0 46px #0008}
@@ -276,3 +274,6 @@ body[data-league="6"]{--fld:url(/assets/boards/lite6.svg);--fl1:#25221f;--fl2:#0
 @media(min-width:769px) and (max-height:780px){.home .hgrid.hgrid>.hmid{padding:22px 24px 8px}.home .hgrid.hgrid>.htbl{padding:16px 20px 14px}.home .hgrid .htbl .hrules.hrules{padding:5px 11px;font-size:11.5px;line-height:1.15;margin-bottom:6px}.home .hgrid .htbl #slots{gap:4px}}
 @media(min-width:769px) and (min-height:781px) and (max-height:940px){.home .hprof .ava{--s:120px!important}.home .hbn .md{width:44px!important;height:58px!important}}
 @media(min-width:769px) and (min-height:1061px){.home .shead{margin-bottom:6px}.home>.hlogo{margin-top:-6px}.home .hprof .ava{margin-bottom:22px}.home .hbn{margin-top:12px}}
+/* нижние кнопки: каждая по центру под своей панелью, колонки те же, что у .hgrid */
+@media(min-width:769px){.home .shead.shead{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.5fr) minmax(280px,1fr);gap:clamp(16px,3vw,48px);width:100%;max-width:none;justify-items:center}
+ .home .shead.shead button{width:min(100%,280px);flex:none}}

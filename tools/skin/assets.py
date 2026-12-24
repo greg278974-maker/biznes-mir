@@ -176,5 +176,4 @@ for v in range(1,7):
     save(im.resize((256,256),Image.LANCZOS),f'dice/d{v}.webp',90)
 # ---------- логотип, комната, сукно, орех
 lg=logo.crop(logo.getbbox());lg.thumbnail((760,400),Image.LANCZOS);save(lg,'cover/logo.webp',90)
-save(op('hero-room.webp').convert('RGB'),'cover/home.webp',80)
 c=op('coins.webp').convert('RGBA');save(c,'icons/coins.webp')
