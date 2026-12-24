@@ -22,6 +22,9 @@ import {openRules,openHow} from './ui/rules.js';
 import {tutSeen,tutEnabled} from './state/tutorial.js';
 import './ui/tips.js';
 import {tutStart} from './ui/tutorial.js';
+import './ui/blitz.js';
+import {BLITZ_MODE} from './data/rules.js';
+import {crisisPref,crisisSet,gameExtras,newSeed} from './state/options.js';
 import {PACE,PACE_N,paceSet,paceWait} from './ui/pace.js';
 import {plaqueLog} from './ui/plaque.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
@@ -83,7 +86,9 @@ $('slots').innerHTML=defs.map((d,k)=>`<div class="row"><button type="button" cla
 $('slots').addEventListener('change',drawSlots);$('slots').addEventListener('input',drawSlots);
 /* главный экран: профиль и лиги следят за первой строкой стола; на телефоне стол открывается кнопкой */
 document.addEventListener('bm-slots',drawHome);$('tblBtn').onclick=()=>$('setup').querySelector('.sdlg').classList.add('showt');$('tblOk').onclick=()=>$('setup').querySelector('.sdlg').classList.remove('showt');
-$('quick').onclick=()=>{['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='8';drawSlots();$('go').click()};
+$('quick').onclick=()=>{['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='8';$('crisisOn').checked=true;drawSlots();$('go').click()};
+/* с сетью кнопку уже занял ui/netui.js (поиск комнаты Блица), без сети: партия с двумя ботами */
+if(!$('blitz').onclick)$('blitz').onclick=()=>{['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value=String(BLITZ_MODE);$('crisisOn').checked=true;drawSlots();$('go').click()};
 $('setOptBtn').onclick=()=>{drawOpts();$('optov').hidden=false};
 $('cardQ').onclick=e=>{e.stopPropagation();infoBox('<h2>Приёмы</h2><p>Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p>'+Object.values(CARDS).map(([n,d])=>'<p><b>'+n+'.</b> '+d+'</p>').join(''))};
 $('optBtn').onclick=e=>{e.stopPropagation();drawOpts();$('optov').hidden=false};$('optov').onclick=e=>{if(e.target.id==='optov'||e.target.id==='optX')$('optov').hidden=true};
@@ -100,8 +105,9 @@ drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){UI.rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
 const goStart=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,((PLATFORM&&t==='h'?cleanName($('nm'+k).value.trim()):$('nm'+k).value.trim())||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
- giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real');S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
+ giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real',gameExtras($('crisisOn').checked,newSeed()));S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
 $('go').onclick=()=>platBeforeGame(goStart);
+$('crisisOn').checked=crisisPref();$('crisisOn').onchange=()=>crisisSet($('crisisOn').checked);drawHome();
 /* Этап 22: панель разработчика (F9, Alt+Shift+S, пять щелчков по заголовку, #dev и ?dev) только в обычной сборке; на площадке не регистрируется */
 if(!PLATFORM){
 document.addEventListener('keydown',e=>{if(e.code==='F9'||(e.altKey&&e.shiftKey&&e.code==='KeyS')){e.preventDefault();devPanel()}});

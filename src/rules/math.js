@@ -3,6 +3,7 @@ import {S} from '../state/store.js';
 import {G} from '../data/board.js';
 import {cells} from '../data/cells.js';
 import {UT_X,TITLES} from '../data/game.js';
+import {crisisRent} from './crisis.js';
 export const money=v=>Math.round(v); /* единое округление денег до $1 000 (суммы в игре — в тысячах) */
 export const fmt=n=>(n<0?'−$':'$')+(Math.abs(money(n))*1000).toLocaleString('ru-RU');
 export function cellInfo(i){const c=cells[i],r=S&&S.rot&&S.rot[i],b=c.b||c;return{n:r?r.n:b.n,code:r?r.code:'',cost:r?r.cost:b.cost,rent:r?r.rent:b.rent,rv:r?'':b.rv}}
@@ -20,7 +21,7 @@ export function rentOf(i,roll){const c=cells[i],o=S.own[i],ow=S.ps[o.o];let r;if
  if(c.t==='p'){r=c.rent[o.br];if(o.br===0&&groupOwned(ow,c.g))r*=2}
  else if(c.t==='tr'){const n=cells.filter(x=>x.t==='tr'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=TR_RENT(n)}
  else{const n=cells.filter(x=>x.t==='ut'&&S.own[x.i]&&S.own[x.i].o===o.o).length;r=roll*UT_X[n]}
- return priced(i,r)}
+ return crisisRent(i,priced(i,r))}
 export const mgVal=i=>money(value(i)/2),umVal=i=>money(value(i)*.55);
 export function liquid(p){let v=shareVal(p);for(const[i,o]of Object.entries(S.own))if(o.o===p.id){v+=o.br*Math.floor(((G[cells[i].g]||{}).b||0)/2);if(!o.m)v+=mgVal(i)}return Math.floor(v)||0}
 export const clampPrice=(i,v)=>Math.min(S.ipo[i]*4,Math.max(S.ipo[i]*.25,v));

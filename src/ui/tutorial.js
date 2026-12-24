@@ -4,7 +4,8 @@
 import {S,NET,UI} from '../state/store.js';
 import {$} from './dom.js';
 import {myTurn} from './common.js';
-import {cur,value,groupOwned} from '../rules/math.js';
+import {cur,groupOwned} from '../rules/math.js';
+import {buyCost} from '../rules/crisis.js';
 import {G} from '../data/board.js';
 import {TUTOR,TUTOR_ORDER} from '../data/rules.js';
 import {tutSeen,tutMark,tutNext,tutMarkOf,tutEnabled} from '../state/tutorial.js';
@@ -31,7 +32,7 @@ function facts(){const me=S.ps.find(q=>!q.bot);if(!me)return{};const st=S.an&&S.
  const f={roll:S.phase==='roll',buy:S.phase==='buy',win:!!S.over,
   rent:(st.rentPaid||0)>0||(st.rentGot||0)>0,
   branch:Object.keys(G).some(g=>/^g\d+$/.test(g)&&groupOwned(me,g)),
-  debt:(S.phase==='buy'&&c.id===me.id&&value(S.offer)>me.cash)||!!(S.debts&&S.debts.includes(me.id)),
+  debt:(S.phase==='buy'&&c.id===me.id&&buyCost(S.offer)>me.cash)||!!(S.debts&&S.debts.includes(me.id)),
   trade:(S.phase==='take'&&c.id===me.id)||(S.phase==='offer'&&(S.trq?(S.trq.to===me.id||S.trq.from===me.id):!!S.own[S.offer]&&S.own[S.offer].o===me.id))};
  for(const k of['rent','branch','debt','trade'])if(f[k])latch[k]=true;
  return{...f,rent:!!latch.rent,branch:!!latch.branch,debt:!!latch.debt,trade:!!latch.trade}}

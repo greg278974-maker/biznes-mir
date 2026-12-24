@@ -12,16 +12,16 @@ const OUT=path.join(__dirname,'..','shots','after15');fs.mkdirSync(OUT,{recursiv
  /* новая «машина» (свой localStorage) со своими сроками; open() даёт вкладку этого браузера */
  const world=async(timing)=>{const ctx=await b.newContext({viewport:{width:1300,height:950}});
   const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
-   await p.addInitScript(t=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));Object.assign(window,t)},timing);await p.route(/(eponesh|gamepush).com/,r=>r.abort());await p.goto(srv.url+'?local');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});return p};
+   await p.addInitScript(t=>{localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'}));Object.assign(window,t);localStorage.setItem('bm-arch',JSON.stringify([{id:'old',fin:true,rounds:8}]))},timing);await p.route(/(eponesh|gamepush).com/,r=>r.abort());await p.goto(srv.url+'?local');await p.waitForFunction(()=>typeof window.__t==='function',null,{timeout:15000});return p};
   return{ctx,open}};
- const quick=async(p,name)=>{await p.waitForTimeout(700);/* окно «Вернуться в комнату?» от общей записи сеанса закрываем: тест хочет новый поиск */if(await p.evaluate(()=>!document.getElementById('netov').hidden&&!!document.getElementById('netYes')))await p.click('#netBack');await p.click('#netQuick');await p.fill('#netName',name);await p.click('#netQGo')};
+ const quick=async(p,name)=>{await p.waitForTimeout(700);/* окно «Вернуться в комнату?» от общей записи сеанса закрываем: тест хочет новый поиск */if(await p.evaluate(()=>!document.getElementById('netov').hidden&&!!document.getElementById('netYes')))await p.click('#netBack');await p.evaluate(n=>localStorage.setItem('bm-name',n),name);await p.click('#netQuick')};
  const stored=(p,code)=>p.evaluate(c=>JSON.parse(localStorage.getItem('bm-room-'+c)),code);
  const waitT=async(p,js,ms=15000)=>{try{await p.waitForFunction(x=>{try{return !!window.__t(x)}catch(e){return false}},js,{timeout:ms});return true}catch(e){return false}};
  const seated=p=>T(p,'NET.seats?NET.seats.list.filter(Boolean).length:0');
 
  /* (а) A создаёт публичную комнату быстрым поиском, B находит её и садится */
  {const w=await world({BM_FILL_SECONDS:30});const A=await w.open(),B=await w.open();
-  ok(await A.evaluate(()=>!document.getElementById('netQuick').hidden),'на главном экране есть кнопка «Быстрый поиск»');
+  ok(await A.evaluate(()=>!document.getElementById('netQuick').hidden),'на главном экране есть кнопка «Быстрый старт»');
   await quick(A,'Алиса');ok(await waitT(A,'NET.on&&NET.host&&NET.pub'),'поиск ничего не нашёл и создал свою публичную комнату');
   ok(await A.evaluate(()=>/Ищем игроков/.test(document.getElementById('netbody').innerText)&&!!document.getElementById('netCount')&&!!document.getElementById('netStart')),'экран ожидания: «Ищем игроков», таймер, «Начать сейчас» у хозяина');
   const code=await T(A,'NET.code');let st=await stored(A,code);ok(st.is_public===true&&st.started===false&&st.free_seats===3&&st.seats.list.length===4,'в комнате записано is_public, started=false, free_seats=3, 4 места',st&&[st.is_public,st.started,st.free_seats]);

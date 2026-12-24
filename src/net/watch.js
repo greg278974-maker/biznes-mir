@@ -1,9 +1,9 @@
 /* Таймер хода и замена ушедшего (этап 17). Чистые функции без DOM и сети: проверяются в Node.
    Решает ведущий; действия выполняются теми же путями, что ходы гостей (can() и apply), правила не меняются. */
-import {netTurnSec,netTurnExtra} from './timing.js';
+import {netTurnSec,netTurnExtra,netBlitzTurnSec,netBlitzAuSec} from './timing.js';
 const DECISION=['auction','offer','take','buy'];
 /* секунд на ход: базовые, плюс добавка, если открыто решение (аукцион, обмен, покупка, перекуп) или долг */
-export const turnLimit=S=>netTurnSec()+(S&&(DECISION.includes(S.phase)||S.debts&&S.debts.length)?netTurnExtra():0);
+export const turnLimit=S=>S&&S.blitz?(S.phase==='auction'&&!(S.debts&&S.debts.length)?netBlitzAuSec():netBlitzTurnSec()):netTurnSec()+(S&&(DECISION.includes(S.phase)||S.debts&&S.debts.length)?netTurnExtra():0);
 /* чьего решения ждёт партия сейчас: номер игрока-человека или -1 (ходит бот, партия окончена) */
 export function actorOf(S){if(!S||S.over||!S.ps)return -1;let pid=S.turn;
  if(S.debts&&S.debts.length)pid=S.debts[0];

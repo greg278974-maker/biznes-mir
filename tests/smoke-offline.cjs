@@ -36,9 +36,9 @@ const vis=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return !!e&&!e
  ok(cp.length>10&&!/https?:|www\.|\.io|\.com|\.ru|\.kz|github/i.test(cp),'«Скопировать результат» без адреса сайта: «'+cp.slice(0,60)+'…»');
  ok(!await p.evaluate(()=>[...document.querySelectorAll('a[href]')].some(a=>/^(https?:)?\/\//.test(a.getAttribute('href')))&&!document.querySelector('[target=_blank]')),'в итоге нет ссылок на внешние адреса');
  await p.evaluate(()=>document.getElementById('again').click());await p.waitForTimeout(500);
- /* быстрый поиск */
- await p.click('#netQuick');await p.waitForTimeout(2500);
- ok(await vis(p,'#netov')&&/Быстрый поиск/.test(await p.evaluate(()=>document.getElementById('netov').innerText)),'окно «Быстрый поиск» открывается');
+ /* открытые комнаты (из окна «С друзьями») */
+ await p.click('#netBtn');await p.click('#netOpenRooms');await p.waitForTimeout(2500);
+ ok(await vis(p,'#netov')&&/Открытые комнаты/.test(await p.evaluate(()=>document.getElementById('netov').innerText)),'окно «Открытые комнаты» открывается');
  ok(/Онлайн сейчас недоступен/.test(await p.evaluate(()=>document.getElementById('netErr').textContent)),'в окне поиска: «Онлайн сейчас недоступен»');
  ok(!await vis(p,'#onl'),'«Сейчас играют» в меню остаётся скрытой');
  await p.screenshot({path:OUT+'/offline-quick-1280x720.png'});
@@ -67,7 +67,7 @@ const vis=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);return !!e&&!e
  await p.evaluate(()=>document.getElementById('again').click());await p.waitForTimeout(300);
  ok(p.sup.length===0,'одиночная партия и возврат в меню тоже без запросов к серверу');
  await p.click('#netQuick');await p.waitForTimeout(2500);
- ok(p.sup.some(u=>/\/auth\/v1\//.test(u)),'анонимный вход случился только после открытия окна быстрого поиска: '+p.sup.slice(0,2).join(' '));
+ ok(p.sup.some(u=>/\/auth\/v1\//.test(u)),'анонимный вход случился только после нажатия «Быстрый старт»: '+p.sup.slice(0,2).join(' '));
  ok(p.sup.every(u=>u.startsWith('https://'+HOST)),'запросы идут на https-адрес проекта');
  ok(p.errs.length===0&&p.cerr.length===0,'ошибок нет: '+p.errs.concat(p.cerr).join(';'));await p.ctx.close()}
 await b.close();console.log(bad?'ПРОВАЛ: '+bad:'smoke-offline пройден');process.exit(bad?1:0)})();

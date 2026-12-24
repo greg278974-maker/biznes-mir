@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {S,set} from '../../src/state/store.js';
 import * as R from '../../src/rules/index.js';
 import {installBots} from '../../src/bots/install.js';installBots();
-import {RULES,TUTOR} from '../../src/data/rules.js';
+import {RULES,TUTOR,BLITZ,BLITZ_RULE} from '../../src/data/rules.js';
 import {HOWTO_TEXT} from '../../src/data/howto.js';
 import {G,D} from '../../src/data/board.js';
 import {cells,OWN} from '../../src/data/cells.js';
@@ -42,6 +42,10 @@ t('приёмы: три вида, цена 10% наличных не меньш�
 t('события рынка: каждые 6 кругов; режимы 8, 12, 18',()=>{fact('rotate_every','6');assert.equal(ROTATE_EVERY,6);has('каждые 6 кругов');
  const html=read('index.html');for(const v of ['8','12','18','0'])assert.match(html,new RegExp('<option value="'+v+'"'));fact('rounds_modes','8','12','18');has('Быстрая 8 кругов','Обычная 12','Долгая 18')});
 t('победа и банкротство описаны',()=>{fact('win_rounds','капитал');fact('win_bankrupt','последний');fact('bankrupt','кредитор');has('побеждает тот, у кого капитал больше','последний, кто остался','вы банкрот')});
+t('Блиц: числа факта, таблицы и текста совпадают с кодом',()=>{fact('blitz','6 кругов','25 с','12 с','$20 000','2 компании');
+ assert.deepEqual([BLITZ.rounds,BLITZ.turnSec,BLITZ.auctionSec,BLITZ.auctionStep,BLITZ.companies],[6,25,12,20,2]);
+ for(const x of ['около 5 минут','6 кругов','на ход 25 секунд','на ставку 12','2 недорогие компании','$20 000'])assert.ok(BLITZ_RULE.t.includes(x),x);assert.ok(BLITZ_RULE.t.length<=350,String(BLITZ_RULE.t.length));
+ mk([P(0),P(1)]);S.blitz=true;assert.equal(R.auStep(),BLITZ.auctionStep);assert.match(read('index.html'),/<option value="-1">Блиц: 6 кругов/)});
 t('длина текстов: раздел до 350 знаков, подсказка до 110, справка платформы до 1000, без эмодзи',()=>{
  assert.equal(RULES.length,7);for(const r of RULES){assert.ok((r.b+' '+r.t).length<=350,r.h+': '+(r.b+' '+r.t).length);assert.ok(r.b&&r.t&&r.s)}
  for(const [k,v] of Object.entries(TUTOR))assert.ok(v.t.length<=110,k+': '+v.t.length);assert.ok(HOWTO_TEXT.length<=1000);
