@@ -436,3 +436,7 @@ body i.bb.bb.bb{display:inline-block;width:auto!important;height:auto!important;
 }
 .cert .cpic .bd{border-radius:0}
 @media (max-width:700px),(max-height:520px){#ccard#ccard .trn{display:inline-block}}
+
+/* кубики из Blender (24.12): свет уже в рендере, поэтому блик поверх граней слабее */
+.cube.cube b{background:#dcc9a3}
+body.tex .cube .f::after{background:linear-gradient(145deg,rgba(255,255,255,.08),transparent 40%)}
