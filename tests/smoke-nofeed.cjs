@@ -33,10 +33,10 @@ s.listen(0,async()=>{const b=await chromium.launch({channel:'msedge'});
   const a2=await hasAhead();ok(moved&&a2&&a2.n===3&&a2.names.join('|')!==before,tag+'после хода строка «Впереди» обновилась',[before,a2&&a2.names]);
   const exp2=await T("JSON.stringify(S.ps.filter(q=>!q.bot).map(q=>[q.pos]))");
   /* ход бота */
-  for(let i=0;i<50;i++){const bt=await T("!!S&&cur().bot&&!S.over");if(bt)break;await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button.gold,button');k&&k.click()}});const e=await p.$('#acts [data-a="end"]:not([disabled])');if(e)await e.click().catch(()=>{});const sk=await p.$('#acts [data-a="skip"]:not([disabled])');if(sk)await sk.click().catch(()=>{});await p.waitForTimeout(400)}
+  for(let i=0;i<50;i++){const bt=await T("!!S&&S.ps[S.turn].bot&&!S.over");if(bt)break;await p.evaluate(()=>{const m=document.getElementById('modal');if(!m.hidden){const k=m.querySelector('button.gold,button');k&&k.click()}});const e=await p.$('#acts [data-a="end"]:not([disabled])');if(e)await e.click().catch(()=>{});const sk=await p.$('#acts [data-a="skip"]:not([disabled])');if(sk)await sk.click().catch(()=>{});await p.waitForTimeout(400)}
   await p.waitForTimeout(500);await noScroll(tag+'ход бота: ');
-  ok(await T("!!S&&cur().bot"),tag+'идёт ход бота',await T("JSON.stringify([S.turn,S.phase,S.msg,document.getElementById('acts').innerText])"));await p.screenshot({path:path.join(OUT,'bot-'+w+'x'+h+'.png')});
-  ok(await T("(()=>{const p=cur(),a=document.querySelector('#ccard .ahd');return !!a&&a.querySelectorAll('.ai').length===3})()"),tag+'у бота строка «Впереди» тоже показана');
+  ok(await T("!!S&&S.ps[S.turn].bot"),tag+'идёт ход бота',await T("JSON.stringify([S.turn,S.phase,S.msg,document.getElementById('acts').innerText])"));await p.screenshot({path:path.join(OUT,'bot-'+w+'x'+h+'.png')});
+  ok(await T("(()=>{const p=S.ps[S.turn],a=document.querySelector('#ccard .ahd');return !!a&&a.querySelectorAll('.ai').length===3})()"),tag+'у бота строка «Впереди» тоже показана');
   ok(await p.evaluate(()=>localStorage.getItem('bm-view')!==undefined),tag+'старая запись режима не мешает');
   ok(errs.length===0,tag+'консоль без ошибок',errs.slice(0,3));await ctx.close()}
  await b.close();s.close();console.log(bad?'ПРОВАЛ: '+bad:'smoke-nofeed пройден');process.exit(bad?1:0)});

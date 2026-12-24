@@ -1,4 +1,4 @@
-/* Экономика: N партий ботов, считает сделки, аукционы, филиалы, налоги, неравенство, банкротства. node tools/sim-econ.mjs [партий] [игроков] [режим bankrupt|12|18] [зерно] [места игрока-человека через запятую или none, по умолчанию 0] */
+/* Экономика: N партий ботов, считает сделки, аукционы, дома, налоги, неравенство, банкротства. node tools/sim-econ.mjs [партий] [игроков] [режим bankrupt|12|18] [зерно] [места игрока-человека через запятую или none, по умолчанию 0] */
 import {runGame} from '../src/engine/headless.js';
 import {S as getS} from '../src/state/store.js';
 import * as store from '../src/state/store.js';
@@ -21,7 +21,7 @@ for(let s=S0;s<S0+N;s++){
   const perTurn={};
   for(const l of L){const t=l.split('|')[1]||'';
     if(/предлагает/.test(t))ask++;if(/^Сделка:/.test(t))done++;if(/отказывается|отклоня/.test(t))no++;
-    const m=t.match(/^(.+?) открывает филиал/);if(m){const k=l.split('|')[0]+'|'+m[1];perTurn[k]=(perTurn[k]||0)+1}}
+    const m=t.match(/^(.+?) ставит дом:/);if(m){const k=l.split('|')[0]+'|'+m[1];perTurn[k]=(perTurn[k]||0)+1}}
   A.tradesAsk.push(ask);A.trades.push(done);A.tradesNo.push(no);
   const byTurn={};for(const k of Object.keys(perTurn)){const g=k;byTurn[g]=perTurn[k]}
   A.branches.push(R.players.reduce((x,p)=>x+p.branches,0));
@@ -37,5 +37,5 @@ console.log('первое банкротство, круг: ср',avg(A.firstOut
 console.log('победы по местам:',A.wins.map((x,i)=>`#${i} ${(100*x/N).toFixed(1)}%`).join(' '));
 console.log('капитал победителя, тыс.: ср',Math.round(avg(A.winCap)),'мед',Math.round(pct(A.winCap,.5)),'| доля победителя в общем капитале',(100*avg(A.winShare)).toFixed(0)+'%','| Джини',avg(A.gini).toFixed(2));
 console.log('сделок предложено на партию',avg(A.tradesAsk).toFixed(1),'заключено',avg(A.trades).toFixed(1),'отказов',avg(A.tradesNo).toFixed(1),'| аукционов',avg(A.auc).toFixed(1),'продано на аукционе',avg(A.aucSold).toFixed(1),'цена/стоимость',avg(A.aucRatio).toFixed(2),'(p10',pct(A.aucRatio,.1).toFixed(2)+', p90',pct(A.aucRatio,.9).toFixed(2)+')');
-console.log('филиалов у всех в конце',avg(A.branches).toFixed(1),'| налогов/штрафов на партию, тыс.',Math.round(avg(A.tax)),'| выплачено аренды на партию, тыс.',Math.round(avg(A.rentPaid)));
+console.log('домов у всех в конце',avg(A.branches).toFixed(1),'| налогов/штрафов на партию, тыс.',Math.round(avg(A.tax)),'| выплачено аренды на партию, тыс.',Math.round(avg(A.rentPaid)));
 console.log('игрок-человек (прокси) на местах',PX.join(',')||'нет','| сделки бот->игрок: предложено',(A.px.asked/N).toFixed(2),'на партию, принято',(A.px.asked?100*A.px.accepted/A.px.asked:0).toFixed(0)+'%','отклонено',(A.px.asked?100*A.px.declined/A.px.asked:0).toFixed(0)+'%');

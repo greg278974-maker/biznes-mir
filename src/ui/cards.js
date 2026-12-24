@@ -14,14 +14,14 @@ import {cmoney} from './labels.js';
 import {bldBox} from './buildings.js';
 import {modalClose,waiting} from './dialogs.js';
 import {tradeUI} from './trade.js';
-/* подробности компании: кто владеет, таблица аренды, залог и филиал, отрасль */
+/* подробности компании: кто владеет, таблица аренды, залог и дом, отрасль */
 export function cardInfo(i,p){const c=cells[i],o=S.own[i],ow=o?S.ps[o.o]:null,grp=cells.filter(x=>x.g===c.g),who=o?o.o:p.id,n=grp.filter(x=>S.own[x.i]&&S.own[x.i].o===who).length,f=factor(i);
  const own='<div class="ow">'+(ow?'<i style="background:'+ow.col+'"></i><b>'+esc(ow.name)+'</b><span>'+(o.m?'в залоге, аренды нет':c.t==='ut'?'аренда по кубикам':'аренда '+fmt(rentOfSafe(i)))+'</span>':'<b>Свободна</b><span>цена покупки '+fmt(buyCost(i))+'</span>')+'</div>';
  const prog='<div class="pg">'+(ow?'У владельца '+n+' из '+grp.length+' компаний этой отрасли':(myTurn()?'У вас ':esc(p.name)+': ')+n+' из '+grp.length+' компаний этой отрасли')+'</div>';
- const full=!!ow&&c.t==='p'&&groupOwned(ow,c.g),rows=c.t==='p'?['Без филиалов','1 филиал','2 филиала','3 филиала','4 филиала','Штаб-квартира'].map((l,k)=>[k||!full?l:l+' (вся отрасль, ×2)',fmt(priced(i,!k&&full?c.rent[0]*2:c.rent[k])),!!o&&o.br===k])
+ const full=!!ow&&c.t==='p'&&groupOwned(ow,c.g),rows=c.t==='p'?['Без домов','1 дом','2 дома','3 дома','4 дома','Отель'].map((l,k)=>[k||!full?l:l+' (вся отрасль, ×2)',fmt(priced(i,!k&&full?c.rent[0]*2:c.rent[k])),!!o&&o.br===k])
   :grp.map((x,k)=>[(k+1)+(k?' компании':' компания'),c.t==='tr'?fmt(priced(i,TR_RENT(k+1))):'кубики × $'+Math.round(UT_X[k+1]*f*1000).toLocaleString('ru-RU'),!!o&&n===k+1]);
  const table='<table class="rt"><caption>Аренда'+(f!==1?' с учётом курса '+(f>1?'+':'−')+Math.round(Math.abs(f-1)*100)+'%':'')+'</caption><tbody>'+rows.map(([l,v,on])=>'<tr'+(on?' class="on"':'')+'><td>'+l+'</td><td class="r num">'+v+'</td></tr>').join('')+'</tbody></table>';
- const money_='<div class="g"><span>Цена<b>'+fmt(o?value(i):buyCost(i))+'</b></span>'+(c.t==='p'?'<span>Филиал<b>'+fmt(G[c.g].b)+'</b></span>':'')+'<span>Залог<b>'+fmt(mgVal(i))+'</b></span></div>';
+ const money_='<div class="g"><span>Цена<b>'+fmt(o?value(i):buyCost(i))+'</b></span>'+(c.t==='p'?'<span>Дом<b>'+fmt(G[c.g].b)+'</b></span>':'')+'<span>Залог<b>'+fmt(mgVal(i))+'</b></span></div>';
  return{own,prog,rest:table+money_+(c.rv?'<div class="rv">'+esc(G[c.g].n)+' · в жизни '+esc(c.rv)+'</div>':'<div class="rv">Отрасль: '+esc(G[c.g].n)+'</div>')}}
 /* строка «Впереди»: три следующие клетки по ходу фишки, одна строка без прокрутки */
 export function aheadRow(p){let h='';for(let k=1;k<=3;k++){const c=cells[(p.pos+k)%48];let n,s,col='';
@@ -53,7 +53,7 @@ export function mobCard(p){const el=$('ccard');if(!el||!MQ.matches)return;
  document.querySelectorAll('.c.curc').forEach(x=>x.classList.remove('curc'));$('c'+p.pos).classList.add('curc')}
 export function cardBody(i){const c=cells[i];let h=`<h2>${CORNER[c.t]?CORNER[c.t].n:esc(c.n.replace('­',''))}</h2>`;
  if(c.g){const o=S.own[i],g=G[c.g];h+=`<div class="mbd">${bldBox(i)}</div><p>Отрасль: <b>${g.n}</b>.${c.rv?` В жизни: <b>${c.rv}</b>.`:''}${factor(i)!==1?` Курс из-за новостей: <b class="num" style="color:${factor(i)>1?'var(--up)':'var(--dn)'}">${factor(i)>1?'+':'−'}${Math.round(Math.abs(factor(i)-1)*100)}%</b>, это меняет цену и аренду.`:''}</p><p>Стоимость компании: <b class="num">${fmt(value(i))}</b>. Владелец: <b>${o?esc(S.ps[o.o].name):'никто'}</b>.${!o&&buyCost(i)!==value(i)?` Сейчас из банка: <b class="num">${fmt(buyCost(i))}</b>.`:''}</p>`;
-  if(c.t==='p')h+=`<table><tbody>${['Без филиалов','1 филиал','2 филиала','3 филиала','4 филиала','Штаб-квартира'].map((l,k)=>`<tr><td>${l}</td><td class="r num">${fmt(money(c.rent[k]*factor(i)))}</td></tr>`).join('')}</tbody></table><p class="hint">Если у владельца вся отрасль, аренда без филиалов вдвое выше. Филиал стоит ${fmt(g.b)}.</p>`;
+  if(c.t==='p')h+=`<table><tbody>${['Без домов','1 дом','2 дома','3 дома','4 дома','Отель'].map((l,k)=>`<tr><td>${l}</td><td class="r num">${fmt(money(c.rent[k]*factor(i)))}</td></tr>`).join('')}</tbody></table><p class="hint">Если у владельца вся отрасль, аренда без домов вдвое выше. Дом стоит ${fmt(g.b)}.</p>`;
   if(c.t==='tr')h+='<p class="hint">Аренда $25 000, $50 000, $100 000 или $200 000 в зависимости от того, сколько у владельца транспортных компаний.</p>';
   if(c.t==='ut')h+=`<p class="hint">Аренда: сумма кубиков ×4, если у владельца одна компания из ${cells[33].n}, ${cells[22].n} и ${cells[14].n}, ×7 за две и ×12 за все три. Умножается на курс.</p>`}
  else h+=`<p>${CORNER[c.t]?CORNER[c.t].r:{news:'Случайное событие: деньги, штрафы или новый приём.',case:'Случайное событие для вашего бизнеса.',tax:'Обязательный платёж '+(c.amt?fmt(c.amt):'')}[c.t]}</p>`;
@@ -63,5 +63,5 @@ export function peek(i){const e=$('peek');e.innerHTML='<div class="dlg" role="di
 export function peekClose(){$('peek').hidden=true;const w=waiting();if(w){if(NET.on){NET.mkey='';hooks.netModal()}else if($('modal').hidden)w[1]()}}
 export function card(i){if(waiting())return peek(i);const h=cardBody(i);
  const canBuyHere=S&&S.phase==='buy'&&S.offer===i&&myTurn();$('modal').dataset.kind='';$('mbody').innerHTML=h+'<div class="dfoot">'+(canBuyHere?`<button class="gold" style="width:100%;margin-top:10px" id="mbuy">Купить за ${fmt(buyCost(i))}</button>`:'')+'<button class="alt" style="width:100%;margin-top:8px" id="mclose">Закрыть</button></div>';$('modal').hidden=false;$('mclose').onclick=modalClose;if(canBuyHere)$('mbuy').onclick=()=>{$('modal').hidden=true;hooks.dispatch({t:'buy'})};
- {const me=S&&cur();const o=S&&S.own[i];if(me&&myTurn()&&o&&o.o!==me.id&&!S.ps[o.o].out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)){const ow=S.ps[o.o];const bt=document.createElement('button');bt.className='gold';bt.style.cssText='width:100%;margin-top:10px';bt.textContent=tradable(ow,i)?'Предложить сделку: '+ow.name:'У '+ow.name+' здесь филиалы, сделка невозможна';bt.disabled=!tradable(ow,i)||!tradesLeft();bt.onclick=()=>tradeUI(me,ow,{a:[i],b:[],ma:0,mb:Math.round(coVal(i)*1.2/10)*10});$('mclose').before(bt);
+ {const me=S&&cur();const o=S&&S.own[i];if(me&&myTurn()&&o&&o.o!==me.id&&!S.ps[o.o].out&&(S.phase==='roll'||S.phase==='end')&&!(S.debts&&S.debts.length)){const ow=S.ps[o.o];const bt=document.createElement('button');bt.className='gold';bt.style.cssText='width:100%;margin-top:10px';bt.textContent=tradable(ow,i)?'Предложить сделку: '+ow.name:'У '+ow.name+' здесь дома, сделка невозможна';bt.disabled=!tradable(ow,i)||!tradesLeft();bt.onclick=()=>tradeUI(me,ow,{a:[i],b:[],ma:0,mb:Math.round(coVal(i)*1.2/10)*10});$('mclose').before(bt);
   const nt=document.createElement('div');nt.className='trn';nt.textContent=tradeNote();$('mclose').before(nt)}}}

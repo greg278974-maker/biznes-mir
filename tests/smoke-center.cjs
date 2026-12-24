@@ -15,7 +15,7 @@ for(const [w,h] of [[1300,950],[1600,900],[1920,1080]]){const p=await start(w,h)
    const names=['#rnd','.cinfo','#dice','#msg','#turnT','#acts','#hint'],rects=names.map(n=>[n,R(n)]).filter(x=>x[1]),pairs=[];
    for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)if(hit(rects[i][1],rects[j][1]))pairs.push(rects[i][0]+' x '+rects[j][0]);
    const btns=[...document.querySelectorAll('#acts button')].map(e=>e.getBoundingClientRect());const bhit=btns.some(q=>['#dice','#msg','.cinfo','#turnT'].some(n=>hit({l:q.left,t:q.top,r:q.right,b:q.bottom},R(n))));
-   const mid=document.querySelector('.mid'),turns=[...mid.querySelectorAll('*')].filter(e=>e.children.length===0&&/Ходит/.test(e.textContent)&&e.getClientRects().length).length;
+   const mid=document.querySelector('.mid'),turns=[...mid.querySelectorAll('*')].filter(e=>e.id!=='annc'&&e.children.length===0&&/Ходит|Ваш ход/.test(e.textContent)&&e.getClientRects().length).length;
    const msg=document.getElementById('msg'),cs=getComputedStyle(msg),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3;
    const lg=document.getElementById('log'),left=document.querySelector('.pl-left').getBoundingClientRect(),lr=lg.getBoundingClientRect();
    return{pairs,bhit,turns,turnT:document.getElementById('turnT').textContent,msgH:msg.getBoundingClientRect().height,lh,msgOver:msg.scrollHeight>msg.clientHeight+1,logIn:!!lg.closest('.pl-left')&&lr.left>=left.left-1&&lr.right<=left.right+1&&lr.bottom<=left.bottom+1,logOv:getComputedStyle(lg).overflow,logInMid:!!document.querySelector('.mid #log')}})()`);

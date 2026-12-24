@@ -4,7 +4,7 @@ const OUT='E:/Мои игры/Бизнес мир 2.0/screenshots/ccard';require
 const ok=(c,t,x)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||x===undefined?'':' -> '+JSON.stringify(x)));if(!c)fails++};
 const T=(p,c)=>p.evaluate(c=>window.__t(c),c);
 const BASE='S.turn=0;S.phase="roll";S.debts=[];S.offer=null;S.msg="Ходит "+cur().name;S.ps.forEach(q=>q.bot=q.id>1);S.own={};UI.mobSel=null;';
-const CASES={'свободная':['','cur().pos=47'],'чужая':['S.own={39:{o:1,br:0}};','cur().pos=39'],'своя с филиалами':['S.own={1:{o:0,br:2},3:{o:0,br:2}};','cur().pos=3'],'заложенная':['S.own={9:{o:1,br:0,m:1}};','cur().pos=9'],'чужая после хода':['S.own={9:{o:2,br:0}};S.phase="end";','cur().pos=9'],'просмотр чужой':['S.own={39:{o:1,br:0}};','cur().pos=3;render();UI.mobSel=39'],
+const CASES={'свободная':['','cur().pos=47'],'чужая':['S.own={39:{o:1,br:0}};','cur().pos=39'],'своя с домами':['S.own={1:{o:0,br:2},3:{o:0,br:2}};','cur().pos=3'],'заложенная':['S.own={9:{o:1,br:0,m:1}};','cur().pos=9'],'чужая после хода':['S.own={9:{o:2,br:0}};S.phase="end";','cur().pos=9'],'просмотр чужой':['S.own={39:{o:1,br:0}};','cur().pos=3;render();UI.mobSel=39'],
  'сервис':['S.own={5:{o:1,br:0},17:{o:1,br:0}};','cur().pos=5'],'инфраструктура':['S.own={14:{o:2,br:0},22:{o:2,br:0}};','cur().pos=14'],'старт':['','cur().pos=0'],'проверка':['','cur().pos=12'],'мальдивы':['','cur().pos=24'],'донос':['','cur().pos=36'],'новости':['','cur().pos=2'],'случай':['','cur().pos=7'],'налог':['','cur().pos=4']};
 const look=p=>p.evaluate(()=>{const e=document.getElementById('ccard'),R=x=>x.getBoundingClientRect(),r=R(e),first=[...e.querySelectorAll('.vw,.k,.t')].find(x=>x.getClientRects().length);
  const pos=s=>{const x=document.querySelector(s);if(!x||!x.getClientRects().length)return null;const q=R(x);return[Math.round(q.left),Math.round(q.top+(x.closest('.dock,#mnav')?0:scrollY)),Math.round(q.width),Math.round(q.height)].join('/')};
@@ -32,14 +32,14 @@ const look=p=>p.evaluate(()=>{const e=document.getElementById('ccard'),R=x=>x.ge
    /* высота карточки зависит только от экрана, кнопки и вкладки на местах */
    for(const[n,v]of Object.entries(r.fixed)){if(!v)continue;const key=n==='roll'?'roll'+(await T(p,'S.phase')):n;if(!seen[key])seen[key]=v;else if(seen[key]!==v&&!(n==='card'&&view==='field'&&false))(bad[k]=bad[k]||{})[n]=[seen[key],v]}
    const t=r.text;
-   if(k==='свободная')ok(/Свободна/.test(t)&&/цена покупки \$/.test(t)&&r.rows===6&&!r.on.length&&/Филиал/.test(t)&&/Залог/.test(t),name+' свободная: «Свободна», цена, шесть ступеней, филиал и залог',t);
-   if(k==='чужая')ok(/Бот Алия/.test(t)&&/из 3 компаний/.test(t)&&r.on[0].startsWith('Без филиалов'),name+' чужая: владелец, прогресс отрасли, ступень подсвечена',[r.on,t]);
-   if(k==='своя с филиалами')ok(r.on[0]==='2 филиала'&&r.on[1]===await T(p,'fmt(rentOf(3,0))')&&/2 из 2/.test(t)&&/вся отрасль, ×2/.test(t),name+' своя с филиалами: подсвечено «2 филиала» '+r.on[1]+', равно списанию',[r.on,t]);
+   if(k==='свободная')ok(/Свободна/.test(t)&&/цена покупки \$/.test(t)&&r.rows===6&&!r.on.length&&/Дом/.test(t)&&/Залог/.test(t),name+' свободная: «Свободна», цена, шесть ступеней, дом и залог',t);
+   if(k==='чужая')ok(/Бот Алия/.test(t)&&/из 3 компаний/.test(t)&&r.on[0].startsWith('Без домов'),name+' чужая: владелец, прогресс отрасли, ступень подсвечена',[r.on,t]);
+   if(k==='своя с домами')ok(r.on[0]==='2 дома'&&r.on[1]===await T(p,'fmt(rentOf(3,0))')&&/2 из 2/.test(t)&&/вся отрасль, ×2/.test(t),name+' своя с домами: подсвечено «2 дома» '+r.on[1]+', равно списанию',[r.on,t]);
    if(k==='заложенная')ok(/в залоге/.test(t),name+' заложенная: пометка «в залоге»',t);
    if(k==='сервис')ok(r.rows===4&&r.on[0]==='2 компании'&&r.on[1]===await T(p,'fmt(rentOf(5,0))')&&/У владельца 2 из 4/.test(t),name+' сервис: 4 ступени, подсвечено 2 компании '+r.on[1],[r.on,t]);
    if(k==='инфраструктура')ok(r.rows===3&&r.on[0]==='2 компании'&&/кубики × \$/.test(r.on[1])&&await T(p,`money(7*${r.on[1].replace(/\D/g,'')}/1000)===rentOf(14,7)`)&&/У владельца 2 из 3/.test(t),name+' инфраструктура: множитель '+r.on[1]+' совпадает со списанием',[r.on,t]);
    if(['старт','проверка','мальдивы','донос','новости','случай','налог'].includes(k))if(r.rows||t.length<10)ok(false,name+' '+k+': описание клетки',t);
-   if(['своя с филиалами','чужая','сервис'].includes(k)&&['360x640','390x844','844x390'].includes(size))await p.screenshot({path:`${OUT}/${size}-${view}-${k}.png`})}
+   if(['своя с домами','чужая','сервис'].includes(k)&&['360x640','390x844','844x390'].includes(size))await p.screenshot({path:`${OUT}/${size}-${view}-${k}.png`})}
   ok(!Object.keys(bad).length,name+': 13 клеток, карточка не обрезана и не накрыта, кнопки и вкладки на местах',bad);
   ok(!low.length,name+': строка владельца видна без прокрутки (высота карточки '+(await look(p)).h+' px)',low);
   /* прокрутка: перерисовка той же клетки сохраняет, другая клетка начинает сверху */

@@ -9,7 +9,7 @@ for(const [w,h] of [[1300,950],[360,640]]){const p=await b.newPage({viewport:{wi
  await p.goto('http://localhost:'+srv.address().port+P);await p.waitForSelector('#nm0',{state:'attached'});await p.waitForTimeout(600);
  const ls=k=>p.evaluate(k=>localStorage.getItem(k),k),fame=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bm-fame')||'{}'));
  await p.evaluate(()=>{const e=document.getElementById('nm0');e.value='Тест';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
- ok(/Магнат/.test(await p.textContent('#hprof')),w+' до сброса на главном экране лига Магнат');
+ ok(/Торговец/.test(await p.textContent('#hprof')),w+' до сброса на главном экране лига Торговец');
  await p.click('#setOptBtn');await p.waitForTimeout(200);
  ok(await p.isVisible('#resetBtn')&&(await p.textContent('#resetBtn')).trim()==='Сбросить мой результат',w+' в настройках есть блок Данные и кнопка');
  ok(await p.evaluate(()=>{const b=document.getElementById('resetBtn');return b.classList.contains('alt')&&!b.classList.contains('gold')}),w+' кнопка вторичная');
@@ -26,7 +26,7 @@ for(const [w,h] of [[1300,950],[360,640]]){const p=await b.newPage({viewport:{wi
  await p.click('#resetBtn');await p.click('#rstYes');await p.waitForTimeout(300);
  const f=await fame();ok(!f['тест']&&f['другой']&&f['другой'].total===500,w+' Да, сбросить: запись имени стёрта, чужая цела');
  ok((await ls('bm-tokens'))===null&&(await ls('bm-name'))==='Тест'&&(await ls('bm-snd'))==='1',w+' жетоны стёрты, имя и настройки целы');
- ok(/Стартапер/.test(await p.textContent('#hprof')),w+' главный экран: Стартапер');
+ ok(/Ученик/.test(await p.textContent('#hprof')),w+' главный экран: Ученик');
  ok(/Результат сброшен/.test(await p.textContent('#rsttoast')),w+' сообщение «Результат сброшен»');
  await p.screenshot({path:OUT+'/'+w+'-after.png'});
  ok(!errs.length,w+' ошибок консоли нет '+errs.join('; '));await p.close()}

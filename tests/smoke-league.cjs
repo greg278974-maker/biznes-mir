@@ -17,7 +17,7 @@ const s=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/')u='/index
   /* закрытая лига: карточка с замком и условием */
   await p.click('#hlg .hl:nth-child(2)');await p.waitForTimeout(350);
   const card=await p.evaluate(()=>{const e=document.getElementById('hcard');return{vis:!e.hidden&&e.getBoundingClientRect().height>0,t:e.innerText,lock:!!e.querySelector('.lk'),exp:document.querySelector('#hlg .hl:nth-child(2)').getAttribute('aria-expanded')}});
-  ok(card.vis&&/Лига 2 · Бизнесмен/.test(card.t)&&/не хватает\s+\$15\s000\s000/.test(card.t)&&/Что даёт/.test(card.t)&&card.lock&&card.exp==='true',tag+': карточка закрытой лиги с замком и условием',card.t);
+  ok(card.vis&&/Лига 2 · Приказчик/.test(card.t)&&/не хватает\s+\$15\s000\s000/.test(card.t)&&/Что даёт/.test(card.t)&&card.lock&&card.exp==='true',tag+': карточка закрытой лиги с замком и условием',card.t);
   const s1=await scroll(p);ok(!s1.dlg&&!s1.doc,tag+': с карточкой нет прокрутки',s1);
   const inside=await p.evaluate(()=>{const a=document.getElementById('hcard').getBoundingClientRect(),m=document.querySelector('.hmid').getBoundingClientRect();return a.left>=m.left-1&&a.right<=m.right+1&&a.top>=m.top-1&&a.bottom<=m.bottom+1});ok(inside,tag+': карточка внутри центральной панели');
   await p.screenshot({path:OUT+'/'+tag+'-card.png'});

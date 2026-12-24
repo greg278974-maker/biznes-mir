@@ -25,14 +25,14 @@ const ok=(c,t,extra)=>{console.log((c?'ОК   ':'СБОЙ ')+t+(c||extra===undef
   ok(await clip()===link&&await label('netShare')==='Ссылка скопирована',name+': без navigator.share «Поделиться» копирует ссылку');await p.waitForTimeout(2100);
   /* с navigator.share */
   await p.evaluate(()=>{window.__sh=[];navigator.share=async d=>{window.__sh.push(d)};return navigator.clipboard.writeText('пусто')});await p.click('#netShare');await p.waitForTimeout(200);
-  const sh=await p.evaluate(()=>window.__sh);ok(sh.length===1&&sh[0].text==='Играем в Бизнес Мир. Код комнаты: '+code&&sh[0].url===link,name+': navigator.share получил text и url',sh);ok(await clip()==='пусто','и буфер не тронут');
+  const sh=await p.evaluate(()=>window.__sh);ok(sh.length===1&&sh[0].text==='Играем в Dealtown. Код комнаты: '+code&&sh[0].url===link,name+': navigator.share получил text и url',sh);ok(await clip()==='пусто','и буфер не тронут');
   await p.evaluate(()=>{navigator.share=async()=>{throw new DOMException('closed','AbortError')}});await p.click('#netShare');await p.waitForTimeout(300);
   ok(await clip()==='пусто'&&await label('netShare')==='Поделиться'&&(await p.textContent('#netErr'))==='',name+': закрытое окно отправки не считается ошибкой');
   /* запасной путь копирования */
   await p.evaluate(()=>{window.__w=navigator.clipboard.writeText.bind(navigator.clipboard);return window.__w('пусто').then(()=>{Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:()=>Promise.reject(new Error('no'))})})});
   await p.click('#netCopy');await p.waitForTimeout(300);ok(await clip()===link&&await label('netCopy')==='Ссылка скопирована',name+': запасной путь через execCommand работает');
   /* Telegram и WhatsApp */
-  const text='Играем в Бизнес Мир. Код комнаты: '+code;
+  const text='Играем в Dealtown. Код комнаты: '+code;
   for(const[id,want]of[['netTg','https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text)],['netWa','https://wa.me/?text='+encodeURIComponent(text+' '+link)]]){
    const a=await p.$eval('#'+id,e=>({href:e.getAttribute('href'),t:e.target,rel:e.rel}));ok(a.href===want&&a.t==='_blank'&&a.rel==='noopener',name+': '+id+' адрес и rel верны',a);
    const[pop]=await Promise.all([ctx.waitForEvent('page',{timeout:8000}),p.click('#'+id)]).catch(()=>[null]);ok(!!pop&&pop.url().startsWith(want.split('?')[0]),name+': '+id+' открывается в новой вкладке');if(pop)await pop.close()}

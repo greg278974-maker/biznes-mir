@@ -49,10 +49,10 @@ const fame=total=>JSON.stringify({'игрок':{name:'Игрок',total,wins:1,g
  if(UPTO>=3){
   const p=await open('1440x800',16000);await p.click('#go');await p.waitForTimeout(700);await p.click('#me');await p.waitForTimeout(700);
   let e=await p.evaluate(()=>{const i=document.querySelector('#mbody img.emb');return[i&&i.getAttribute('src'),i&&i.naturalWidth,document.getElementById('mbody').innerText]});
-  ok(e[0]==='assets/emblems/e3.webp'&&e[1]===512&&/Лига 3 · Магнат/.test(e[2]),'профиль: эмблема e3 рядом с «Лига 3 · Магнат»',e);await p.screenshot({path:OUT+'/профиль-эмблема.png'});
+  ok(e[0]==='assets/emblems/e3.webp'&&e[1]===512&&/Лига 3 · Торговец/.test(e[2]),'профиль: эмблема e3 рядом с «Лига 3 · Торговец»',e);await p.screenshot({path:OUT+'/профиль-эмблема.png'});
   await T(p,'document.getElementById("modal").hidden=true;S.ps[0].cash=30000;S.own={};endGame()');await p.waitForTimeout(900);
   e=await p.evaluate(()=>[[...document.querySelectorAll('#mbody .tres img.emb')].map(i=>i.getAttribute('src')+':'+i.naturalWidth),document.getElementById('mbody').innerText,[...document.querySelectorAll('.ovg,#mbody')].some(x=>x.scrollHeight>x.clientHeight+1)]);
-  ok(e[0][0]==='assets/emblems/e4.webp:512'&&/Лига 4 · Олигарх/.test(e[1])&&!e[2],'итоги: эмблема новой лиги e4, окно без прокрутки',e);await p.screenshot({path:OUT+'/итоги-эмблема.png'});await p.context().close()}
+  ok(e[0][0]==='assets/emblems/e4.webp:512'&&/Лига 4 · Купец/.test(e[1])&&!e[2],'итоги: эмблема новой лиги e4, окно без прокрутки',e);await p.screenshot({path:OUT+'/итоги-эмблема.png'});await p.context().close()}
  if(UPTO>=4){
   const p=await open('1440x800',0);await p.evaluate(()=>localStorage.setItem('bm-cos',JSON.stringify({slots:['p3','t2','t3','t4'],dice:'classic'})));await p.reload();
   ok(await p.evaluate(()=>document.querySelector('#tk0 img').getAttribute('src')==='assets/avatars/a1.webp'),'старая запись выбора без аватаров: берётся аватар по порядку');await four(p);

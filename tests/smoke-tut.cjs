@@ -23,11 +23,11 @@ const act=async p=>{for(const s of ['#offNo','#tpStay','#acts [data-aud]','#acts
 for(const [w,h] of [[1300,950],[390,844]].filter(x=>!process.env.ONLY||x[0]==process.env.ONLY)){const p=await fresh(w,h);await p.click('#go');await p.waitForTimeout(400);await T(p,'S.ps.forEach(q=>{q.cash=60000})');
  const seen=[];let lastKey='';
  /* одна итерация: подсказка есть - записать и закрыть, иначе сделать ход */
- const record=async()=>{if(await vis(p,'#tut')){const t=await p.evaluate(()=>{const bx=document.getElementById('tut'),r=bx.getBoundingClientRect(),hl=document.querySelector('.tut-hl'),mine=window.__t('(S.over||!cur().bot)'),hold=window.__t('autoHold()');
+ const record=async()=>{if(await vis(p,'#tut')){const t=await p.evaluate(()=>{const bx=document.getElementById('tut'),r=bx.getBoundingClientRect(),hl=document.querySelector('.tut-hl'),mine=window.__t('(S.over||!S.ps[S.turn].bot)'),hold=window.__t('autoHold()');
    return{h:bx.querySelector('.tn').textContent,p:bx.querySelector('p').textContent,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,hl:!!hl&&hl.getBoundingClientRect().width>0,mine,hold,mark:window.__t('S.round*100+S.turn'),phase:window.__t('S.phase')}});
    seen.push(t);await p.screenshot({path:OUT+'/'+w+'-tip-'+seen.length+'.png'});await p.click('#tut [data-t=ok]');await p.waitForTimeout(150);return true}return false};
  const pump=async()=>{if(await record())return true;if(!(await act(p)))await p.waitForTimeout(120);else await p.waitForTimeout(120);return false};
- const humanRoll=()=>T(p,'S.phase==="roll"&&!cur().bot&&!S.over');
+ const humanRoll=()=>T(p,'S.phase==="roll"&&!S.ps[S.turn].bot&&!S.over');
  const mark=()=>T(p,'S.round*100+S.turn');
  /* ждать нового хода человека на броске (метка хода отличается) и без открытой подсказки */
  const newTurn=async prev=>{for(let i=0;i<500;i++){await pump();if(await humanRoll()&&await mark()!==prev&&!(await vis(p,'#tut')))return true}return false};
@@ -40,8 +40,8 @@ for(const [w,h] of [[1300,950],[390,844]].filter(x=>!process.env.ONLY||x[0]==pro
  ok(await until('Покупка',20),w+' подсказка «Покупка» при окне покупки');await T(p,'(()=>{S.phase="roll";S.offer=null;hooks.render()})()');
  /* аренда: после первой уплаты или получения, в новый ход */
  ok(await newTurn(m0),w+' новый ход человека');m0=await mark();await T(p,'S.an.st[0].rentGot=10');await T(p,'hooks.render()');ok(await until('Аренда',20),w+' подсказка «Аренда» после первой аренды');
- /* филиалы: вся отрасль у игрока */
- await newTurn(m0);m0=await mark();await T(p,'(()=>{for(const i of OWN)if(cells[i].g==="g1")S.own[i]={o:0,br:0};hooks.render()})()');ok(await until('Филиалы',20),w+' подсказка «Филиалы», когда собрана отрасль');
+ /* дома: вся отрасль у игрока */
+ await newTurn(m0);m0=await mark();await T(p,'(()=>{for(const i of OWN)if(cells[i].g==="g1")S.own[i]={o:0,br:0};hooks.render()})()');ok(await until('Дома',20),w+' подсказка «Дома», когда собрана отрасль');
  /* залог: не хватило денег при покупке */
  await newTurn(m0);m0=await mark();await T(p,'(()=>{const i=OWN.find(x=>!S.own[x]);S.ps[0].cash=1;S.phase="buy";S.offer=i;hooks.render()})()');ok(await until('Залог',20),w+' подсказка «Залог», когда не хватило денег');
  await T(p,'(()=>{S.ps[0].cash=60000;S.phase="roll";S.offer=null;hooks.render()})()');

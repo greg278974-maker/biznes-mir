@@ -8,24 +8,15 @@ export const RING_IN={x:.167,y:.167,w:.666,h:.666};
 export const CENTER={x:.177,y:.177,w:.646,h:.646};
 export const GAP=.0035;
 export const BOARDS=[
- {file:'league1.webp',card:'card1.webp',cell:'#d8c3aa',edge:'#8f5a35',rim:'#b0623f'},
- {file:'league2.webp',card:'card2.webp',cell:'#cfceca',edge:'#7f8c93',rim:'#9aa3a8'},
- {file:'league3.webp',card:'card3.webp',cell:'#e4dbdc',edge:'#d0a15e',rim:'#d9946f'},
- {file:'league4.webp',card:'card4.webp',cell:'#dee0e2',edge:'#c5a96a',rim:'#c9a45c'},
- {file:'league5.webp',card:'card5.webp',cell:'#dddade',edge:'#b9a0cc',rim:'#aeb3bd'},
- {file:'league6.webp',card:'card6.webp',cell:'#ece6d6',edge:'#a8895a',rim:'#c9a86a'}
+ {file:'league1.webp',card:'card1.webp',cell:'#e4cfa5',edge:'#8a6a2e',rim:'#a8623e'},
+ {file:'league2.webp',card:'card2.webp',cell:'#e4cfa5',edge:'#8a6a2e',rim:'#8d9290'},
+ {file:'league3.webp',card:'card3.webp',cell:'#e4cfa5',edge:'#8a6a2e',rim:'#9c6c38'},
+ {file:'league4.webp',card:'card4.webp',cell:'#e4cfa5',edge:'#8a6a2e',rim:'#b2b6b6'},
+ {file:'league5.webp',card:'card5.webp',cell:'#e4cfa5',edge:'#8a6a2e',rim:'#c9a45c'},
+ {file:'league6.webp',card:'card6.webp',cell:'#e4cfa5',edge:'#8a6a2e',rim:'#e4b854'}
 ];
-/* Этап 9н: контур угловой клетки по лигам. Точки для нижнего левого угла (клетка Проверка) в долях стороны клетки, x вправо, y вниз.
-   Сняты с картинок рамок: силуэт медной фаски и отступ около 3 px (8 px картинки 1600) от неё, поэтому зазор до фаски по всей диагонали постоянный.
-   Остальные три угла получаются зеркалом (см. cornerPts в ui/layout.js). */
-export const CORNER_BL=[
- [[0,0],[0,.307],[.032,.36],[.034,.822],[.164,.955],[.624,.958],[.683,.995],[1,.995],[1,0]],
- [[0,0],[0,.31],[.032,.355],[.032,.79],[.037,.825],[.169,.958],[.6,.96],[.683,.995],[1,.995],[1,0]],
- [[0,0],[0,.84],[.146,.982],[1,.99],[1,0]],
- [[0,0],[0,.84],[.146,.982],[1,.99],[1,0]],
- [[0,0],[0,.84],[.146,.982],[1,.99],[1,0]],
- [[.042,0],[.037,.27],[.074,.381],[.079,.725],[.106,.788],[.159,.815],[.169,.868],[.212,.91],[.64,.918],[.751,.947],[1,.968],[1,.995],[1,0]]
-];
+/* Угловая клетка: рамка поля Dealtown прямоугольная у всех званий, поэтому клетка заполняет угол целиком. Точки в долях стороны клетки. */
+export const CORNER_BL=Array.from({length:6},()=>[[0,0],[0,1],[1,1],[1,0]]);
 
 /* контур видимой карточки угла (доли стороны клетки): id 12 - нижний левый, остальные зеркалом. Нужен и раскладке (clip-path), и привязке фишек */
 export const cornerPts=(id,lg)=>{const P=CORNER_BL[(lg||1)-1]||CORNER_BL[2];return P.map(([x,y])=>id===12?[x,y]:id===24?[x,1-y]:id===36?[1-x,1-y]:[1-x,y])};

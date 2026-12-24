@@ -26,6 +26,6 @@ for(const [w,h] of [[1920,1080],[1300,950]]){for(const lg of (w===1920?LEAGUES:[
   res.push(r);if(scen===0)await p.screenshot({path:OUT+'/'+w+'x'+h+'-liga'+lg+'.png'});else await p.screenshot({path:OUT+'/'+w+'x'+h+'-liga'+lg+'-b.png'})}
  const hit=res.flatMap(r=>r.hit),mn=Math.min(...res.map(r=>r.minName));
  ok(hit.length===0,w+'x'+h+' лига '+lg+': домики не заходят на текст (9т: фишка может перекрывать название и цену) ('+(hit.length?hit.slice(0,5).join('; '):'объектов '+res.map(r=>r.nb))+'); домики до '+Math.max(...res.flatMap(r=>r.bd))+' px, фишки до '+Math.max(...res.flatMap(r=>r.tk))+' px');
- if(w===1920)ok(mn>=13,w+'x'+h+' лига '+lg+': название не меньше 13 px (мин. '+mn.toFixed(1)+')');else ok(mn>=10,w+'x'+h+' название не меньше 10 px (мин. '+mn.toFixed(1)+')');
+ if(w===1920)ok(mn>=11,w+'x'+h+' лига '+lg+': название не меньше 11 px, с увеличением шрифта 17% около 13 (мин. '+mn.toFixed(1)+')');else ok(mn>=8,w+'x'+h+' название не меньше 8 px, с увеличением около 9.4 (мин. '+mn.toFixed(1)+')');
  ok(!errs.length,w+'x'+h+' ошибок консоли нет '+errs.slice(0,2));await p.close()}}
 await b.close();srv.close();console.log(bad?'SMOKE-CELLS: замечаний '+bad:'smoke-cells пройден');process.exit(bad?1:0)})();

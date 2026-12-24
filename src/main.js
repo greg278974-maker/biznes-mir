@@ -93,9 +93,7 @@ $('setOptBtn').onclick=()=>{drawOpts();$('optov').hidden=false};
 $('cardQ').onclick=e=>{e.stopPropagation();infoBox('<h2>Приёмы</h2><p>Приём можно сыграть в свой ход, он стоит 10% ваших наличных (минимум $20 000). Новый выдаётся на каждом Старте, держать можно до трёх.</p>'+Object.values(CARDS).map(([n,d])=>'<p><b>'+n+'.</b> '+d+'</p>').join(''))};
 $('optBtn').onclick=e=>{e.stopPropagation();drawOpts();$('optov').hidden=false};$('optov').onclick=e=>{if(e.target.id==='optov'||e.target.id==='optX')$('optov').hidden=true};
 $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b)return;const k=+b.id.slice(2);
- if(!MQ.matches)return pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()});
- const taken=[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.slots[j]);
- pickToken(COS.slots[k],taken,t=>{COS.slots[k]=t;cosSave();drawSlots()})});
+ pickFace(COS.faces[k],[0,1,2,3].filter(j=>j!==k&&$('ty'+j).value==='h').map(j=>COS.faces[j]),n=>{COS.faces[k]=n;cosSave();drawSlots()})});
 /* новичку (флага bm-tut ещё нет) по умолчанию «Быстрая»: 8 кругов, человек и 2 бота; под автоматизацией не трогаем, чтобы не менять старые тесты */
 if(!tutSeen()&&tutEnabled(navigator.webdriver,location.search)){['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='8'}
 drawSlots();drawHome();drawOpts();
@@ -143,7 +141,7 @@ $('modal').onclick=e=>{if(e.target.id!=='modal'||!S)return;if(modalInfo())return
 $('peek').onclick=e=>{if(e.target.id==='peek')peekClose()};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('rstov').hidden)$('rstov').hidden=true;else if(!$('askov').hidden)$('askov').hidden=true;else if(!$('pickov').hidden)$('pickov').hidden=true;else if(!$('optov').hidden)$('optov').hidden=true;else if(!$('peek').hidden)peekClose();else if(!$('modal').hidden&&modalInfo())modalClose()});
 $('gameActs').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S||S.over)return;
- if(b.dataset.end)return ask('Завершить партию сейчас? Победит самый богатый','Капитал: деньги, компании, филиалы и акции.','Завершить',endGame);
+ if(b.dataset.end)return ask('Завершить партию сейчас? Победит самый богатый','Капитал: деньги, компании, дома и акции.','Завершить',endGame);
  const q=S.ps[+b.dataset.resign];ask('Сдаться, '+q.name+'?','Вы выбываете из партии, ваши компании возвращаются банку. Остальные продолжают.','Сдаться',()=>{if(S&&!S.over)dispatch({t:'resign',id:q.id})})};
 /* human input */
 document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))return;const b=e.target.closest('button');if(!b||!S||b.disabled||UI.rolling)return;if(b.dataset.a==='auback'){const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}return}if(S.debts&&S.debts.length){if(!NET.on)return debtUI();NET.mkey='';return netModal()}const p=cur();

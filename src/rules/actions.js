@@ -1,4 +1,4 @@
-/* Простые изменения состояния: журнал, деньги, долг и банкротство, залог, филиалы, приёмы. Без DOM: звук и окна через hooks. */
+/* Простые изменения состояния: журнал, деньги, долг и банкротство, залог, дома, приёмы. Без DOM: звук и окна через hooks. */
 import {S} from '../state/store.js';
 import {hooks} from './hooks.js';
 import {AN} from './stats.js';
@@ -26,8 +26,8 @@ export function giveCard(p){if(p.cards.length>=3)return;const k=Object.keys(CARD
 export function cardCost(p){return Math.max(20,Math.round(p.cash*.1))}
 export function useCard(p,k,target){const j=p.cards.indexOf(k);if(j<0)return;const cc=cardCost(p);if(p.cash<cc){log(p.name+': не хватает денег на приём');return}p.cash-=cc;{const a=AN();if(a)a.st[p.id].cards++}hooks.sfx('card');log(p.name+' платит '+fmt(cc)+' за приём');p.cards.splice(j,1);if(k==='x2'){p.x2=true;log(p.name+' включает «Двойную аренду»')}if(k==='law'){p.shield=true;log(p.name+' нанимает юриста: следующая аренда бесплатно')}if(k==='frz'){const t=S.ps[target];t.frozen=true;log(p.name+' замораживает '+t.name+': тот пропустит ход')}hooks.clearPick()}
 export function canBuild(p,i){const o=S.own[i],c=cells[i];return o&&o.o===p.id&&c.t==='p'&&o.br<5&&groupOwned(p,c.g)&&!cells.some(x=>x.g===c.g&&S.own[x.i]&&S.own[x.i].m)&&!(S.built&&cells.some(x=>x.g===c.g&&S.built[x.i]))&&p.cash>=G[c.g].b}
-export function build(p,i){const c=cells[i];S.built=S.built||{};if(cells.some(x=>x.g===c.g&&S.built[x.i]))return;S.built[i]=1;p.cash-=G[c.g].b;S.own[i].br++;log(p.name+(S.own[i].br===5?' строит штаб-квартиру ':' открывает филиал ')+c.n.replace('­',''))}
-export function sellBr(p,i){const c=cells[i];if(!S.own[i]||!S.own[i].br)return;S.own[i].br--;p.cash+=Math.floor(G[c.g].b/2);log(p.name+' закрывает филиал '+c.n.replace('­',''))}
+export function build(p,i){const c=cells[i];S.built=S.built||{};if(cells.some(x=>x.g===c.g&&S.built[x.i]))return;S.built[i]=1;p.cash-=G[c.g].b;S.own[i].br++;log(p.name+(S.own[i].br===5?' строит отель: ':' ставит дом: ')+c.n.replace('­',''))}
+export function sellBr(p,i){const c=cells[i];if(!S.own[i]||!S.own[i].br)return;S.own[i].br--;p.cash+=Math.floor(G[c.g].b/2);log(p.name+(S.own[i].br===4?' продаёт отель: ':' продаёт дом: ')+c.n.replace('­',''))}
 export function sellCo(p,i){p.cash+=money(value(i)/2);delete S.own[i];log(p.name+' продаёт '+cells[i].n.replace('­','')+' банку')}
 export function anSnap(){const a=AN();if(!a)return;a.wr.push(S.ps.map(q=>q.out?0:worth(q)))}
 export function trade(p,i,n){const pr=S.price[i];if(n>0){n=Math.min(n,Math.floor(money(p.cash)/pr));if(n<=0)return;p.cash-=money(n*pr);p.sh[i]=(p.sh[i]||0)+n}else{n=Math.min(-n,p.sh[i]||0);if(!n)return;p.cash+=money(n*pr);p.sh[i]-=n;if(!p.sh[i])delete p.sh[i]}}

@@ -11,7 +11,7 @@ import {tokLoad} from '../state/tokens.js';
 import {medalRows} from './medals.js';
 import {$,esc} from './dom.js';
 import {MQ,viewer} from './common.js';
-import {COS,avatarNo,drawSlots,pickFace,pickToken,tokenOf,cosSave} from './cosmetics.js';
+import {COS,avatarNo,drawSlots,pickFace,cosSave} from './cosmetics.js';
 import {ava,leagueLine,titleNo,titleBar} from './fame.js';
 import {modalClose,waiting} from './dialogs.js';
 import {peekClose} from './cards.js';
@@ -42,11 +42,10 @@ export function meDraw(){const q=viewer();ME.hidden=!q;if(!q)return;const f=fame
  if(ME._h!==h){ME._h=h;ME.innerHTML=h;ME.setAttribute('aria-label','Профиль: '+q.name+', '+TITLES[t.n][1])}}
 /* окно профиля: информационное, поверх окна с ожидаемым ответом оно открывается отдельным слоем */
 export function profile(){if(!S)return;const q=viewer();if(!q)return;const f=fameOf(q.name),t=titleBar(f.total),over_=!!waiting()||S.over,box=over_?$('peek'):$('mbody');
- const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p><p class="tok"><i class="coin"></i><b class="num">'+tokLoad().n+'</b> жетонов</p></div></div><div class="pcd">'+medalRows(f,MQ.matches||innerHeight<760?6:0)+'</div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+(MQ.matches?'Выбрать фишку':'Выбрать аватар')+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
+ const h='<h2>'+esc(q.name)+'</h2><div class="prof">'+ava(q,titleNo(q),120,stageOf(f.total))+'<div><p class="lg"><b>'+leagueLine(t.n)+'</b></p><p>Всего: <b class="num">'+fmt(f.total)+'</b></p><p>Партий: '+f.games+', побед: '+f.wins+'</p>'+t.bar+'<p class="hint">'+t.to+'</p><p class="tok"><i class="coin"></i><b class="num">'+tokLoad().n+'</b> жетонов</p></div></div><div class="pcd">'+medalRows(f,MQ.matches||innerHeight<760?6:0)+'</div><div class="dfoot"><button class="gold" id="profTk" style="width:100%;margin-top:10px">'+'Выбрать героя'+'</button><button class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button></div>';
  if(over_){box.innerHTML='<div class="dlg" role="dialog">'+h+'</div>';box.hidden=false;$('peekX').onclick=peekClose}else{$('modal').dataset.kind='';box.innerHTML=h;$('modal').hidden=false;$('mclose').onclick=modalClose}
- $('profTk').onclick=()=>!MQ.matches?pickFace(avatarNo(q),S.ps.filter(x=>x!==q).map(avatarNo),n=>{COS.faces[NET.on?0:q.id%4]=n;cosSave();drawSlots();over_?peekClose():modalClose();
-  if(NET.on&&!NET.host)return hooks.netSend({t:'face',avatar:n});q.avatar=n;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.avatar=n}hooks.render()}):pickToken(tokenOf(q),S.ps.filter(x=>x!==q).map(tokenOf),skin=>{COS.slots[NET.on?0:q.id%4]=skin;cosSave();drawSlots();over_?peekClose():modalClose();
-  if(NET.on&&!NET.host)return hooks.netSend({t:'skin',skin});q.token=skin;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.skin=skin}hooks.render()})}
+ $('profTk').onclick=()=>pickFace(avatarNo(q),S.ps.filter(x=>x!==q).map(avatarNo),n=>{COS.faces[NET.on?0:q.id%4]=n;cosSave();drawSlots();over_?peekClose():modalClose();
+  if(NET.on&&!NET.host)return hooks.netSend({t:'face',avatar:n});q.avatar=n;if(NET.on){const s=NET.seats.list.find(x=>x&&x.pid===q.id);if(s)s.avatar=n}hooks.render()})}
 /* весь журнал без прокрутки: страницами по высоте экрана. Информационное окно */
 export function logWindow(page){if(!S)return;const per=Math.max(6,Math.floor((innerHeight*.9-190)/40)),pages=Math.max(1,Math.ceil(S.log.length/per));page=Math.max(0,Math.min(pages-1,page));
  const over_=!!waiting()||S.over,h='<h2>Журнал</h2><div class="lw">'+S.log.slice(page*per,page*per+per).map(t=>'<div>'+esc(t)+'</div>').join('')+'</div><div class="acts lwn"><button type="button" class="alt" id="lwNew"'+(page?'':' disabled')+'>Новее</button><span>'+(page+1)+' из '+pages+'</span><button type="button" class="alt" id="lwOld"'+(page<pages-1?'':' disabled')+'>Раньше</button></div><button type="button" class="alt" id="'+(over_?'peekX':'mclose')+'" style="width:100%;margin-top:8px">Закрыть</button>';

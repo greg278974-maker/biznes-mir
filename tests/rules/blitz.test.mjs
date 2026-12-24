@@ -35,7 +35,7 @@ t('пороги целей в Блице ниже, в обычной парти�
     assert.ok(!done('trades',q=>{q.trades=trades-1}));assert.ok(done('trades',q=>{q.trades=trades}));
     assert.ok(!done('houses',()=>{S.own[g2[0]]={o:0,br:houses-1}}));assert.ok(done('houses',()=>{S.own[g2[0]]={o:0,br:houses}}));
     assert.ok(goalText('group',!!S.blitz).includes(String(group)));assert.ok(goalText('trades',!!S.blitz).includes(String(trades)));assert.ok(goalText('houses',!!S.blitz).includes(String(houses)))}
-  assert.equal(goalText('trades',true),'Проведите 1 обмен с соперниками');assert.equal(goalText('houses',true),'Постройте 2 филиала');assert.equal(goalText('nomort',true),goalText('nomort',false))});
+  assert.equal(goalText('trades',true),'Проведите 1 обмен с соперниками');assert.equal(goalText('houses',true),'Постройте 2 дома');assert.equal(goalText('nomort',true),goalText('nomort',false))});
 t('цель есть у каждого',()=>{start(4);assert.equal(S.goals.length,4);assert.ok(S.goals.every(g=>g.k&&g.k!=='rich20'))});
 t('аукцион: старт 70% цены, шаг Блица; в обычной партии прежний',()=>{start(2);assert.equal(R.auStep(),BLITZ.auctionStep);S.phase='roll';const i=39;R.startAuction(i);assert.equal(S.au.bid+R.auStep(),Math.max(10,Math.round(R.value(i)*.7/10)*10));start(2,4,8);assert.equal(R.auStep(),10)});
 t('срок: ход без добавки, ставка короче',()=>{start(2);S.phase='roll';assert.equal(turnLimit(S),BLITZ.turnSec);S.phase='buy';assert.equal(turnLimit(S),BLITZ.turnSec);S.phase='auction';assert.equal(turnLimit(S),BLITZ.auctionSec);assert.ok(BLITZ.auctionSec<BLITZ.turnSec)});

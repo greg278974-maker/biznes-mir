@@ -9,6 +9,8 @@ for(const [w,h,tag] of [[1300,950,'1300'],[360,640,'360']]){const p=await b.newP
  await p.goto('http://localhost:'+srv.address().port+P);await p.click('#quick');await p.waitForSelector('.c',{state:'attached'});await p.waitForTimeout(900);
  await p.evaluate(()=>{__t('S.own[1]={o:1,br:2,m:0};S.own[3]={o:1,br:0,m:1};S.ps[1].sh[6]=3;S.ps[2].name="Гость";S.ps[2].bot=false;S.turn=0;S.phase="roll";render()')});
  await p.waitForTimeout(400);
+ /* на телефоне карточки игроков живут на вкладке «Игроки» */
+ if(w<600)await p.click('[data-tab=players]');
  const vis=await p.evaluate(()=>[...document.querySelectorAll('#psum [data-pid],#players [data-pid]')].filter(e=>e.getClientRects().length).map(e=>[e.closest('#psum')?'psum':'players',+e.dataset.pid]));
  ok(vis.length>=3,w+' видимых карточек игроков: '+vis.length);
  const me=await p.evaluate(()=>__t('viewer().id')),sel=(pid)=>(vis.find(x=>x[1]===pid)||[])[0]==='psum'?'#psum [data-pid="'+pid+'"]':'#players [data-pid="'+pid+'"]';

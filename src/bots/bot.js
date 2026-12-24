@@ -56,13 +56,13 @@ export function botJudge(b,from,T){let get=T.mb,give=T.ma;T.b.forEach(i=>{get+=b
 export function auMax(q,i){const c=cells[i],v=value(i);const others=cells.filter(x=>x.g===c.g&&x.i!==i);const mine=others.filter(x=>S.own[x.i]&&S.own[x.i].o===q.id).length;const blocks=others.some(x=>S.own[x.i]&&S.own[x.i].o!==q.id);
  let k=.8+rand01()*.35;if(mine)k+=mine===others.length?.7:.3;if(blocks&&!mine)k-=.15;if(S.price[i]<S.ipo[i]*.8)k+=.15;return Math.min(money(v*k),q.cash-(q.cash>400?120:40))}
 
-/* бот сам добирает деньги, когда нечем платить: акции, залог дешёвых компаний, филиалы за полцены, остальной залог */
+/* бот сам добирает деньги, когда нечем платить: акции, залог дешёвых компаний, дома за полцены, остальной залог */
 export function raise(p,amt){
  for(const i of Object.keys(p.sh)){if(p.cash>=amt)return;p.cash+=money(p.sh[i]*S.price[i]);log(p.name+' продаёт акции '+cells[i].n.replace('­','')+' для оплаты');delete p.sh[i]}
  const mine=()=>Object.entries(S.own).filter(([,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
  const full=i=>{const c=cells[i];return c.t==='p'&&groupOwned(p,c.g)};
  for(const[i,o]of mine().filter(([i,o])=>!o.m&&!o.br&&!full(i)).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}
- for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=Math.floor(G[cells[i].g].b/2);log(p.name+' закрывает филиал '+cells[i].n.replace('­','')+' для оплаты')}}
+ for(const[i,o]of mine().sort((x,y)=>y[1].br-x[1].br)){while(o.br>0&&p.cash<amt){o.br--;p.cash+=Math.floor(G[cells[i].g].b/2);log(p.name+(o.br===4?' продаёт отель: ':' продаёт дом: ')+cells[i].n.replace('­','')+', чтобы расплатиться')}}
  for(const[i,o]of mine().filter(([i,o])=>!o.m).sort((x,y)=>value(x[0])-value(y[0]))){if(p.cash>=amt)return;mortgage(p,i)}}
 
 /* владелец-бот отвечает на перекупку: не отдаёт, если без этой компании не собрать отрасль, иначе чаще соглашается */

@@ -9,7 +9,7 @@ import {tokLoad} from '../state/tokens.js';
 import {stageOf,fmt} from '../rules/math.js';
 import {COS} from './cosmetics.js';
 import {titleBar} from './titlebar.js';
-import {ava,emblem,leagueLine} from './fame.js';
+import {ava,crest,emblem,leagueLine} from './fame.js';
 import {animMode} from './anim.js';
 /* что лига даёт: то, что в игре связано с лигой (рамка поля партии, эмблема и рамка аватара, медаль в зале славы) */
 export const LEAGUE_GIVES='Рамка поля этой лиги в ваших партиях, эмблема и рамка аватара, медаль «Лига N» в зале славы.';
@@ -35,8 +35,8 @@ export function drawHome(){const pr=$('hprof'),lg=$('hlg');if(!pr||!lg||!$('nm0'
  const name=$('nm0').value.trim()||'Игрок',f=fameOf(name),t=titleBar(f.total),st=stageOf(f.total),q={id:0,name,col:PC[0],avatar:COS.faces[0],token:COS.slots[0],bot:false};
  pr.innerHTML=ava(q,t.n,120,st)+'<b class="hn">'+esc(name)+'</b><p class="lg">'+leagueLine(t.n)+'</p><div class="hpb">'+t.bar+'</div><small>'+t.to+'</small><p class="tok"><i class="coin"></i><b class="num">'+tokLoad().n+'</b> жетонов</p>';
  const dlg=pr.closest('.home');if(dlg)dlg.classList.toggle('live',animMode('move')!=='o');
- const ban=$('hban');if(ban)ban.innerHTML='<div class="hbe">'+emblem(t.n)+'</div><div class="hbt"><b>Лига '+(t.n+1)+' · '+esc(TITLES[t.n][1])+'</b>'+t.bar+'<small>'+t.to+'</small></div>';
- lg.innerHTML=TITLES.map((x,i)=>'<button type="button" class="hl'+(i===t.n?' on':'')+(i>t.n?' lock':'')+(first?' in':'')+(i===view?' sel':'')+'"'+(i===t.n?' aria-current="true"':'')+' aria-expanded="'+(i===view)+'" aria-controls="hcard" title="'+x[1]+'">'+emblem(i)+'<span>'+(i>t.n?LOCK+' ':'')+(i===t.n?x[1]:'Лига '+(i+1))+'</span></button>').join('');
+ const ban=$('hban');if(ban)ban.innerHTML='<div class="hbe">'+crest(t.n)+'</div><div class="hbt"><b>Лига '+(t.n+1)+' · '+esc(TITLES[t.n][1])+'</b>'+t.bar+'<small>'+t.to+'</small></div>';
+ lg.innerHTML=TITLES.map((x,i)=>'<button type="button" class="hl'+(i===t.n?' on':'')+(i>t.n?' lock':'')+(first?' in':'')+(i===view?' sel':'')+'"'+(i===t.n?' aria-current="true"':'')+' aria-expanded="'+(i===view)+'" aria-controls="hcard" title="'+x[1]+'">'+emblem(i)+'<span>'+(i>t.n?LOCK+' ':'')+x[1]+'</span></button>').join('');
  first=false;lg.querySelectorAll('.hl').forEach((b,i)=>{b.onclick=()=>cardSet(i)});
  const w=$('hwhat');if(w){w.onclick=()=>cardSet(-1);w.setAttribute('aria-expanded',String(view===-1))}
  drawCard(f.total);

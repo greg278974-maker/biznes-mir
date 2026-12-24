@@ -15,7 +15,7 @@ import {seedOf} from '../rules/rng.js';
 import {gameExtras,crisisPref} from '../state/options.js';
 import {BLITZ_MODE,isBlitz} from '../data/rules.js';
 import {tradable} from '../rules/trade.js';
-import {isFace,avatarNo,isTok,tokenOf,facePic,COS,pickFace,cosSave,drawSlots,tokPic,pickToken,giveTokens,giveAvatars} from './cosmetics.js';
+import {isFace,avatarNo,isTok,tokenOf,facePic,COS,pickFace,cosSave,drawSlots,giveTokens,giveAvatars} from './cosmetics.js';
 import {render} from './render.js';
 import {resign,over} from './end.js';
 import {throwDice} from './dice.js';
@@ -194,12 +194,9 @@ export function netMenu(code){netOpen(`<h2>Игра по сети</h2>
  $('netRounds').value=$('rounds').value;netTkDraw();
  $('netBack').onclick=()=>{$('netov').hidden=true};$('netCreate').onclick=netCreate;$('netFind').onclick=netJoin}
 export function netTkDraw(){const b=$('netTk');if(!b)return;
- if(!MQ.matches){b.innerHTML=facePic(COS.faces[0]);b.setAttribute('aria-label','Выбрать аватар');b.parentNode.firstChild.textContent='Ваш аватар';
+ b.innerHTML=facePic(COS.faces[0]);b.setAttribute('aria-label','Выбрать героя');b.parentNode.firstChild.textContent='Ваш герой';
   b.onclick=()=>pickFace(COS.faces[0],[],n=>{COS.faces[0]=n;cosSave();netTkDraw();drawSlots();const L=NET.on&&NET.seats&&NET.seats.list,k=L?seatOf(L,NET.uid):-1;if(k<0)return;
-   if(NET.host){L[k].avatar=n;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,skin:COS.slots[0],avatar:n,total:L[k].total}).catch(()=>{})});return}
-b.innerHTML=tokPic(COS.slots[0],PC[0]);b.setAttribute('aria-label','Выбрать фишку');b.onclick=()=>pickToken(COS.slots[0],[],t=>{COS.slots[0]=t;cosSave();netTkDraw();drawSlots();
- /* уже сидим за столом: сообщаем новый выбор ведущему */
- const L=NET.on&&NET.seats&&NET.seats.list,k=L?seatOf(L,NET.uid):-1;if(k<0)return;if(NET.host){L[k].skin=t;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,skin:t,avatar:COS.faces[0],total:L[k].total}).catch(()=>{})})}
+   if(NET.host){L[k].avatar=n;netPublish()}else NET.t.send(NET.code,k,{t:'join',seat:k,name:L[k].name,skin:COS.slots[0],avatar:n,total:L[k].total}).catch(()=>{})})}
 export function netName(){let v=($('netName')?$('netName').value:'').trim().slice(0,18);if(PLATFORM)v=cleanName(v);if(v)netKeepName(v);return v}
 export async function netCreate(){const btn=$('netCreate'),n=+$('netN').value,name=netName()||'Игрок 1',t=netTransport();
  btn.disabled=true;netError('Создаём комнату…');
@@ -217,7 +214,7 @@ export async function netJoin(){const btn=$('netFind'),code=$('netCode').value.t
   Object.assign(NET,{on:true,host:false,code,uid,t,me:null,ver:0,status:'подключение',pub:false,gone:false,dead:false});await t.listen(code,{room:netRoom,status:netSetStatus,ver:()=>NET.ver,beat:netBeatSeen});netWatchStart();netRoom(room);evRoom('join_code')}
  catch(e){btn.disabled=false;netError(netFail(e))}}
 export const netLink=()=>location.href.split(/[?#]/)[0]+'?room='+NET.code+(netIsLocal()?'&local':'');
-export const netInvite=()=>'Играем в Бизнес Мир. Код комнаты: '+NET.code;
+export const netInvite=()=>'Играем в Dealtown. Код комнаты: '+NET.code;
 /* копирование: буфер обмена, а где его нет, временное поле и execCommand */
 export async function netCopyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){}
  const i=document.createElement('input');i.value=text;i.readOnly=true;i.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(i);i.select();i.setSelectionRange(0,text.length);

@@ -3,10 +3,13 @@
 import {medalsOf} from '../rules/medals.js';
 import {esc} from './dom.js';
 import {emblem} from './fame.js';
+import {BAD,sprite} from './cosmetics.js';
 const TN={bronze:'бронза',silver:'серебро',gold:'золото'};
-export function medalHtml(m,nw){const inner=m.kind==='league'?(emblem(m.n)||'<i>'+(m.n+1)+'</i>'):m.kind==='bot'?'<i>Б</i>':m.kind==='feat'?'<i>'+m.n+'</i>':'<i>'+m.n+'</i>';
+/* знамя за подвиг: картинка banners/{ключ}-{степень}; у победы над ботом одна степень. Не загрузилась - прежний кружок с цифрой */
+const banner=m=>{const id=m.kind==='bot'?'bot-gold':m.kind==='feat'?m.fk+'-'+m.tier:'';return id&&!BAD['banners/'+id]?sprite('banners',id,236,320):''};
+export function medalHtml(m,nw){const bn=banner(m);const inner=m.kind==='league'?(emblem(m.n)||'<i>'+(m.n+1)+'</i>'):m.kind==='bot'?'<i>Б</i>':m.kind==='feat'?'<i>'+m.n+'</i>':'<i>'+m.n+'</i>';
  const tip=m.got?m.label+(m.kind==='feat'?' ('+TN[m.tier]+')':''):m.hint;
- return'<span class="mdl'+(m.got?' got':'')+(nw?' new':'')+'" data-tier="'+m.tier+'" title="'+esc(tip)+'" aria-label="'+esc((m.got?'Медаль: ':'Закрыта: ')+tip)+'"><span class="md">'+inner+'</span><small>'+esc(m.label)+'</small></span>'}
+ return'<span class="mdl'+(m.got?' got':'')+(nw?' new':'')+'" data-tier="'+m.tier+'" title="'+esc(tip)+'" aria-label="'+esc((m.got?'Медаль: ':'Закрыта: ')+tip)+'"><span class="md'+(bn?' bnr':'')+'">'+(bn||inner)+'</span><small>'+esc(m.label)+'</small></span>'}
 /* один значок на подвиг: высший полученный тир, а если нет - бронза закрытой; победа над ботом отдельным значком */
 export function featBadges(ms){const by={},out=[];for(const m of ms.filter(x=>x.kind==='feat')){const b=by[m.fk];if(!b||m.got)by[m.fk]=m}
  for(const k in by)out.push(by[k]);const bot=ms.find(x=>x.kind==='bot');if(bot)out.push(bot);

@@ -24,7 +24,7 @@ export const hooks = {
   botTakeLimit(b, i) { throw new Error('боты не подключены: installBots()'); }, // потолок цены, которую бот-покупатель даст владельцу-человеку (bots/, 9ш)
   botJudge(b, from, T) { throw new Error('боты не подключены: installBots()'); }, // ответ бота на сделку (bots/)
   botTakeAnswer(ow, i) { throw new Error('боты не подключены: installBots()'); }, // ответ бота-владельца на перекупку (bots/)
-  botRaise(p, amt) { throw new Error('боты не подключены: installBots()'); },     // бот сам добирает деньги: акции, залог, филиалы (bots/)
+  botRaise(p, amt) { throw new Error('боты не подключены: installBots()'); },     // бот сам добирает деньги: акции, залог, дома (bots/)
   netPublish() {},               // отправить снимок гостям (ведущий, интерфейс)
   modalClose() {},               // закрыть окно с учётом ожидающих окон (интерфейс)
   dispatch() {},                 // выполнить действие игрока (интерфейс)

@@ -31,7 +31,7 @@ console.log('длина партии, круги: средняя',avg(rounds).to
 console.log('первое банкротство, круг: среднее',avg(firstOut).toFixed(1),'медиана',pct(firstOut,.5),'(партий с банкротством',firstOut.length,')');
 console.log('победы по месту за столом (0 ходит первым):',win.map((x,i)=>`#${i} ${(100*x/N).toFixed(1)}%`).join('  '),' ожидалось',(100/P).toFixed(1)+'% каждому');
 console.log('капитал победителя, тыс.: средний',Math.round(avg(winCap)),'медиана',Math.round(pct(winCap,.5)),'| проигравших средний',Math.round(avg(loseCap)));
-console.log('у победителя компаний',avg(winCo).toFixed(1),'филиалов',avg(winBr).toFixed(1));
+console.log('у победителя компаний',avg(winCo).toFixed(1),'домов',avg(winBr).toFixed(1));
 console.log('лидер/средний капитал на круге 20:',avg(lead20).toFixed(2),'на круге 40:',avg(lead40).toFixed(2),'| лидер круга 20 побеждает в',(100*avg(leadHeld)).toFixed(0)+'% партий');
 console.log('средний итоговый капитал по месту за столом, тыс.:',seatCap.map((a,i)=>`#${i} ${Math.round(avg(a))}`).join('  '));
 if(CSV)fs.writeFileSync(CSV,rows.join('\n'));

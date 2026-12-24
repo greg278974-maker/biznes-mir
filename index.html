@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Бизнес Мир</title>
-<script>try{document.documentElement.dataset.bm=localStorage.getItem('bm-theme')||'night'}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<html lang="ru" data-lite="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dealtown</title>
+<link rel="icon" type="image/png" href="/assets/cover/icon-48.png">
+<link rel="apple-touch-icon" href="/assets/cover/icon-180.png">
+<script>document.documentElement.dataset.bm='night'</script>
 <link rel="stylesheet" href="/src/styles/main.css">
+<link rel="stylesheet" href="/src/styles/dealtown.css">
 </head><body data-tab="field">
 
 <div class="wrap">
@@ -20,7 +22,7 @@
 </div>
 
 <div class="ov" id="setup"><div class="dlg sdlg home">
- <h2>Бизнес Мир</h2>
+ <h1 class="hlogo"><img src="assets/cover/logo.webp" width="760" height="365" alt="Dealtown"></h1>
  <div class="hgrid">
   <aside class="hprof" id="hprof" aria-label="Профиль игрока"></aside>
   <div class="hmid">
@@ -61,7 +63,7 @@
 <div class="ov" id="peek" hidden></div>
 <div class="ov" id="netov" hidden><div class="dlg" id="netbody"></div></div>
 <div class="ov" id="askov" hidden><div class="dlg" role="alertdialog" aria-labelledby="askText"><h2 id="askText"></h2><p class="hint" id="askHint"></p><div class="acts"><button class="gold" id="askYes"></button><button class="alt" id="askNo">Продолжить</button></div></div></div>
-<div class="ov" id="rstov" hidden><div class="dlg" role="alertdialog" aria-labelledby="rstText"><h2 id="rstText"></h2><p class="hint">Исчезнут лига и титул (вернётся «Стартапер»), медали, накопленное, партии и победы, жетоны. Имя, настройки, аватар, фишка и косметика останутся.</p><div class="acts"><button class="gold" id="rstNo">Отмена</button><button class="alt rstyes" id="rstYes">Да, сбросить</button></div></div></div>
+<div class="ov" id="rstov" hidden><div class="dlg" role="alertdialog" aria-labelledby="rstText"><h2 id="rstText"></h2><p class="hint">Исчезнут лига и титул (вернётся «Ученик»), медали, накопленное, партии и победы, жетоны. Имя, настройки, аватар, фишка и косметика останутся.</p><div class="acts"><button class="gold" id="rstNo">Отмена</button><button class="alt rstyes" id="rstYes">Да, сбросить</button></div></div></div>
 
 <script src="config.js"></script>
 <script>/* ?sb=test: тестовый проект Supabase из config.test.js (в git не входит, лежит в public/) */if(/[?&]sb=test(&|$)/.test(location.search))document.write('<script src="config.test.js"><\/script>')</script>

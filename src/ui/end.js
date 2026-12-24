@@ -24,16 +24,16 @@ import {drawHome} from './home.js';
 /* на площадке ссылок на сторонние сайты нет */
 export const GAME_URL=PLATFORM?'':'https://greg278974-maker.github.io/biznes-mir/';
 export function shareInfo(r){const me=r.find(q=>!q.bot)||r[0];const place=r.indexOf(me)+1;const bust=r.filter(q=>q.out&&q!==me).length;const own=Object.values(S.own).filter(o=>o.o===me.id).length;
- const txt=`Я сыграл в «Бизнес Мир»: ${place===1?'победил':place+'-е место'} и сколотил ${fmt(worth(me))}`+(bust?`, обанкротив ${bust} ${bust===1?'соперника':'соперников'}`:'')+(own?`, ${own} компаний в портфеле`:'')+`. Сможешь лучше?`;return{me,place,txt,own,bust}}
+ const txt=`Я сыграл в Dealtown: ${place===1?'победил':place+'-е место'} и сколотил ${fmt(worth(me))}`+(bust?`, обанкротив ${bust} ${bust===1?'соперника':'соперников'}`:'')+(own?`, ${own} компаний в портфеле`:'')+`. Сможешь лучше?`;return{me,place,txt,own,bust}}
 export function shareImg(r,info){const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,'#17382f');g.addColorStop(1,'#07110f');x.fillStyle=g;x.fillRect(0,0,1200,630);
- x.strokeStyle='#e2c27a';x.lineWidth=6;x.strokeRect(24,24,1152,582);x.lineWidth=1.5;x.strokeRect(40,40,1120,550);
- x.textAlign='center';x.fillStyle='#e2c27a';x.font='800 64px Manrope, sans-serif';x.fillText('БИЗНЕС МИР',600,140);
- x.fillStyle='#f3eee2';x.font='700 40px Manrope, sans-serif';x.fillText(info.place===1?info.me.name+' — победитель!':info.me.name+': '+info.place+'-е место',600,230);
- x.fillStyle='#e2c27a';x.font='800 96px Manrope, sans-serif';x.fillText(fmt(worth(info.me)),600,350);
- x.fillStyle='#c9d2c9';x.font='600 30px Manrope, sans-serif';x.fillText([info.own?`Компаний: ${info.own}`:'',info.bust?`Обанкротил соперников: ${info.bust}`:''].filter(Boolean).join(' · '),600,420);
- x.font='600 26px Manrope, sans-serif';x.fillStyle='#a9b3ab';x.fillText(r.slice(0,4).map((q,k)=>(k+1)+'. '+q.name+' '+(q.out?'банкрот':fmt(worth(q)))).join('   '),600,490);
- x.fillStyle='#f3eee2';x.font='700 28px Manrope, sans-serif';x.fillText('Сможешь лучше?',600,560);return c.toDataURL('image/png')}
+ const g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,'#4a2e1a');g.addColorStop(1,'#1c1008');x.fillStyle=g;x.fillRect(0,0,1200,630);
+ x.strokeStyle='#e8c77a';x.lineWidth=6;x.strokeRect(24,24,1152,582);x.lineWidth=1.5;x.strokeRect(40,40,1120,550);
+ x.textAlign='center';x.fillStyle='#e8c77a';x.font='700 68px Literata, serif';x.fillText('Dealtown',600,140);
+ x.fillStyle='#f4ead2';x.font='700 40px "EB Garamond", serif';x.fillText(info.place===1?info.me.name+' — победитель!':info.me.name+': '+info.place+'-е место',600,230);
+ x.fillStyle='#e8c77a';x.font='700 96px Literata, serif';x.fillText(fmt(worth(info.me)),600,350);
+ x.fillStyle='#e6dac0';x.font='600 30px "EB Garamond", serif';x.fillText([info.own?`Компаний: ${info.own}`:'',info.bust?`Обанкротил соперников: ${info.bust}`:''].filter(Boolean).join(' · '),600,420);
+ x.font='600 26px "EB Garamond", serif';x.fillStyle='#d0bd98';x.fillText(r.slice(0,4).map((q,k)=>(k+1)+'. '+q.name+' '+(q.out?'банкрот':fmt(worth(q)))).join('   '),600,490);
+ x.fillStyle='#f4ead2';x.font='700 28px "EB Garamond", serif';x.fillText('Сможешь лучше?',600,560);return c.toDataURL('image/png')}
 export function over(){S.over=true;goalsFinish();$('askov').hidden=true;$('peek').hidden=true;if(!S.fameDone){featSample();anSnap();anArchive(true)}hooks.clearSave();hooks.sfx('win');evEnd();if(NET.on&&NET.host)wakeOff();const r=[...S.ps].sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));
  /* строки титулов считает ведущий (или одиночная игра) и кладёт в состояние: у всех они одинаковые */
  if(!S.fameDone){S.fameDone=[];S.rows=fameRecord(r,NET.on?NET.seats.list:null,NET.me,{an:S.an,limit:S.limit});drawFame()}

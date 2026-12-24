@@ -31,7 +31,7 @@ for(const [w,h,touch] of [[1300,950,false],[390,844,true]]){
  await p.click('#quick');await p.waitForTimeout(500);await T(p,'(()=>{S.ps.forEach(q=>{q.cash=60000});const g=OWN.filter(i=>cells[i].g==="g1");S.own[g[0]]={o:0,br:0};S.own[g[1]]={o:0,br:0};S.own[OWN.find(i=>cells[i].g==="g3")]={o:0,br:0,m:1};S.phase="roll";S.turn=0;hooks.render()})()');await p.waitForTimeout(300);
  if(w<=600)await p.click('#mnav [data-tab="firms"]');await p.waitForTimeout(200);
  const ti=await p.evaluate(()=>({b:(document.querySelector('[data-b]')||{}).title,mg:(document.querySelector('[data-mg]')||{}).title,um:(document.querySelector('[data-um]')||{}).title,use:(document.querySelector('[data-use]')||{}).title}));
- ok(/филиал/.test(ti.b||'')&&/аренд/.test(ti.b)&&/отрасль/.test(ti.b),w+' «+ фил.»: '+ti.b);
+ ok(/дом/.test(ti.b||'')&&/аренд/.test(ti.b)&&/отрасль/.test(ti.b),w+' «+ дом»: '+ti.b);
  ok(/Заложить/.test(ti.mg||'')&&/аренды нет/.test(ti.mg),w+' «Залог»: '+ti.mg);
  ok(/55%/.test(ti.um||''),w+' «Выкуп»: '+ti.um);
  ok(/платный/.test(ti.use||''),w+' приём: '+ti.use);

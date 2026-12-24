@@ -15,7 +15,7 @@ export const rotName=(c,real,typo)=>PUBLIC_NAMES?PUB[real][0]:c.b.n===c.b.rn?rea
 export function rotSet(i,e){S.rot=S.rot||{};S.used=S.used||[];S.rot[i]=e;S.used.push(e.n);S.ipo[i]=e.cost/10;S.price[i]=S.prev[i]=S.ipo[i];if(S.feed)S.feed=S.feed.filter(e=>e.i!==i)}
 export const rotUsed=n=>!!(S.used&&S.used.includes(n));
 export const rotPool=g=>(POOL[g]||[]).filter(([real,typo])=>!rotUsed(rotName(cells.find(c=>c.g===g),real,typo)));
-/* заменять можно обычную компанию без филиалов, если отрасль не собрана одним игроком */
+/* заменять можно обычную компанию без домов, если отрасль не собрана одним игроком */
 export function rotAllowed(i){const c=cells[i];if(c.t!=='p')return false;const o=S.own[i];if(o&&o.br)return false;
  const gc=cells.filter(x=>x.g===c.g),f=S.own[gc[0].i];return!(f&&gc.every(x=>S.own[x.i]&&S.own[x.i].o===f.o))}
 export function rotReplace(i){const c=cells[i],list=rotPool(c.g),[real,typo,realCode]=list[Math.floor(rand01()*list.length)],name=rotName(c,real,typo);

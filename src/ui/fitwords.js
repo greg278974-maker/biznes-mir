@@ -1,10 +1,12 @@
 /* Этап 9м/9н: в верхнем и нижнем рядах (узкие клетки) шрифт названия один на оба ряда: наименьший из размеров, при которых самое длинное слово
    каждой обычной клетки лежит в одну строку по ширине клетки минус 6 px. Диапазон 13..9 px; если даже 9 px мало, межбуквенный интервал -0.02em и шрифт до 7.5 px.
    Подпись «аренда NNK»: размер числа как у цены (задаёт CSS), слово «аренда» не мельче 10 px, а если не влезает в клетку (около 38 px), показывается только число. Клетки событий (Случай, Новости, Налог, Роскошь) подгоняются каждая отдельно и не уменьшаются ради соседей.
-   Мерка: canvas с тем же шрифтом (800, Manrope). Левый и правый ряды и угловые клетки не трогаются. */
+   Мерка: canvas со шрифтом клетки. В левом и правом столбцах подгоняются только клетки событий, угловые не трогаются. */
 import {$} from './dom.js';
 const cv=document.createElement('canvas').getContext('2d');
-const wid=(t,px,sp)=>{cv.font='800 '+px+'px Manrope, system-ui, sans-serif';return cv.measureText(t).width+sp*px*t.length};
+/* шрифт мерки берётся у самой клетки (Dealtown: EB Garamond), чтобы расчёт не расходился с экраном */
+const FNT={w:'800',f:'serif'};
+const wid=(t,px,sp)=>{cv.font=FNT.w+' '+px+'px '+FNT.f;return cv.measureText(t).width+sp*px*t.length};
 /* наибольший размер в [min..max], при котором текст влезает в avail; sp - межбуквенный интервал в em */
 function best(text,max,min,avail,sp){if(wid(text,max,sp)<=avail)return max;const px=Math.floor(max*avail/wid(text,max,sp)*10)/10;return Math.max(min,px)}
 function put(el,px,sp,text,avail){el.style.fontSize=px+'px';el.style.letterSpacing=sp?'-.02em':'';el.classList.toggle('brk',wid(text,px,sp)>avail+.5)}
@@ -18,6 +20,9 @@ export function fitWords(){const b=$('board');if(!b||!b.offsetWidth)return;
  for(const[c,nm]of nms){if(!nm.dataset.s||!(c.classList.contains('side-l')||c.classList.contains('side-r')))continue;
   const cs=getComputedStyle(nm),w=nm.clientWidth,lw=longest(nm.dataset.f);if(!w)continue;cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
   const ls=parseFloat(cs.letterSpacing)||0;if(cv.measureText(lw).width+ls*lw.length>w+.5)txt(nm,nm.dataset.s)}
+ {const f0=nms[0]&&getComputedStyle(nms[0][1]);if(f0){FNT.w=f0.fontWeight;FNT.f=f0.fontFamily}}
+ /* события слева и справа: рядом со словом стоит рисунок, слову остаётся около половины клетки */
+ for(const[c,nm]of nms){if(!c.classList.contains('spc')||!(c.classList.contains('side-l')||c.classList.contains('side-r')))continue;const av=c.clientWidth*(c.classList.contains('t-tax')?.9:c.clientWidth>60?.58:.49),lw=longest(nm.textContent);nm.style.whiteSpace='nowrap';nm.style.fontSize=Math.max(8,Math.min(c.clientHeight<45?11.5:14,Math.floor(14*av/wid(lw,14,0)*10)/10))+'px'}
  const rows=[];
  for(const[c,nm]of nms){if(!(c.classList.contains('side-t')||c.classList.contains('side-b')))continue;
   const spc=c.classList.contains('spc'),avail=c.clientWidth-(spc?4:6);if(avail<10)continue;

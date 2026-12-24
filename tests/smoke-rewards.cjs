@@ -16,7 +16,7 @@ for(const [w,h] of [[1300,950],[360,640]]){
  await T(p,'S.ps[0].cash=99999;S.limit=12;over()');await p.waitForTimeout(700);
  let txt=await p.textContent('#mbody');ok(/Награды/.test(txt)&&/\+10/.test(txt)&&/жетонов/.test(txt),w+' итог с ботами: награда +10 жетонов');
  ok(/Партия с ботами: в лигу не засчитывается/.test(txt),w+' итог с ботами: строка про лигу осталась');
- ok(await p.evaluate(()=>!!document.querySelector('#mbody .rew .mdl.new[title*="ботов"],#mbody .rew .mdl.new[aria-label*="Победа над ботом"]')),w+' итог с ботами: новая медаль «Победа над ботом» подсвечена');
+ ok(await p.evaluate(()=>!!document.querySelector('#mbody .rew .mdl.new[title*="ботов"],#mbody .rew .mdl.new[aria-label*="Первая победа"]')),w+' итог с ботами: новая медаль «Первая победа» подсвечена');
  let ns=await noScroll(p);ok(ns.inside,w+' итог с ботами: окно внутри экрана ('+ns.c+'/'+ns.h+')');
  await p.screenshot({path:OUT+'/'+w+'-1-итог-с-ботами.png'});
  let f=await p.evaluate(()=>JSON.parse(localStorage.getItem('bm-fame')||'{}')['тест']);ok(f&&f.botWin===1&&f.games===0&&f.total===0,w+' зал славы: botWin 1, партии и накопленное не менялись');

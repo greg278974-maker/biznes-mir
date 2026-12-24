@@ -8,7 +8,7 @@ const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=2
 /* подвиги (этап 9р): ключ счётчика rec.feats, название, пороги бронза/серебро/золото, что нужно (шаблон {n}) */
 export const FEAT_MEDALS=[
  ['monopolies','Монополист',[1,5,20],'Собрать полный сектор: {n} раз'],
- ['build5','Застройщик',[1,5,20],'Довести компанию до 5 филиалов: {n} раз'],
+ ['build5','Застройщик',[1,5,20],'Построить отель: {n} раз'],
  ['bargains','Аукционщик',[1,5,20],'Выиграть аукцион дешевле 60% цены: {n} раз'],
  ['deals','Дипломат',[3,15,50],'Заключить сделок с игроками: {n}'],
  ['grit','Железные нервы',[1,5,15],'Победить, опускаясь ниже $100 000: {n} раз'],
@@ -22,5 +22,5 @@ export function medalsOf(rec){const r=rec||{},out=[];
  TITLES.forEach(([from,name],k)=>out.push({id:'l'+k,kind:'league',tier:'league',n:k,got:t>=k,label:'Лига '+(k+1),hint:'Накопить '+fmt(from)+': '+name}));
  if(r.feats&&typeof r.feats==='object')for(const[key,label,steps,hint]of FEAT_MEDALS){const v=Number.isFinite(r.feats[key])?r.feats[key]:0;
   steps.forEach((n,k)=>out.push({id:'f_'+key+'_'+n,kind:'feat',fk:key,tier:TIERS[k],n,got:v>=n,label,hint:hint.replace('{n}',n),val:v}))}
- if('botWin' in r)out.push({id:'bot',kind:'bot',tier:'bronze',n:1,got:!!r.botWin,label:'Победа над ботом',hint:'Выиграть партию против ботов'});
+ if('botWin' in r)out.push({id:'bot',kind:'bot',tier:'bronze',n:1,got:!!r.botWin,label:'Первая победа',hint:'Выиграть партию против ботов'});
  return out}

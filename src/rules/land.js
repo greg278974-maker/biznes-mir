@@ -27,7 +27,7 @@ export const CASES=[[CASES_TEXT[0],p=>gain(p,SUM.venture)],[CASES_TEXT[1],p=>pay
 [CASES_TEXT[2],p=>moveTo(p,CELL_AT.meet)],[CASES_TEXT[3],p=>{S.tele=teleAhead(p);S.phase='tele'}],
 [CASES_TEXT[4],p=>pay(p,SUM.hack*brCount(p))],[CASES_TEXT[5],p=>alive().forEach(q=>{if(q!==p)pay(q,SUM.crowd,p)})],
 [CASES_TEXT[6],p=>giveCard(p)],[CASES_TEXT[7],p=>{mvAdd(p,p.pos,(p.pos+45)%48,'back');p.pos=(p.pos+45)%48;land(p)}],
-[CASES_TEXT[8],p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' открывает бесплатный филиал в '+cells[opts[0]].n)}else{gain(p,SUM.freeBranch);log('Отрасль не собрана, вместо филиала +'+M(SUM.freeBranch))}}],
+[CASES_TEXT[8],p=>{const opts=OWN.filter(i=>{const o=S.own[i];return o&&o.o===p.id&&cells[i].t==='p'&&o.br<5&&groupOwned(p,cells[i].g)});if(opts.length){S.own[opts[0]].br++;log(p.name+' ставит бесплатный дом: '+cells[opts[0]].n)}else{gain(p,SUM.freeBranch);log('Отрасль не собрана, вместо дома +'+M(SUM.freeBranch))}}],
 [CASES_TEXT[9],p=>moveTo(p,0)],[CASES_TEXT[10],p=>moveTo(p,CELL_AT.present)],[CASES_TEXT[11],p=>moveTo(p,CELL_AT.conf)],[CASES_TEXT[12],p=>moveTo(p,CELL_AT.talks)]];
 export function richest(){return alive().slice().sort((a,b)=>worth(b)-worth(a))[0]}
 export function audit(p,t){const f=Math.max(20,Math.round(t.cash*.15));log(p.name+' сообщает в налоговую про '+t.name+': штраф '+fmt(f));pay(t,f)}
