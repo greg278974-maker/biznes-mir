@@ -17,4 +17,6 @@ export const paceBonus=()=>{PACE.bonus=600};
 export const msx=base=>{const b=PACE.bonus;PACE.bonus=0;return ms(base)+b};
 /* пауза бота, которую можно пропустить нажатием на поле: возвращает id таймера */
 export function paceWait(fn,base){const e={id:0,fn};e.id=setTimeout(()=>{PACE.pend=PACE.pend.filter(x=>x!==e);if(PACE.paused){PACE.held.push(fn);return}fn()},msx(base));PACE.pend.push(e);return e.id}
+/* партия закрыта: отложенные паузы больше не нужны */
+export function paceDrop(){PACE.pend.forEach(e=>clearTimeout(e.id));PACE.pend=[];PACE.held=[]}
 export function paceSkip(){if(PACE.paused)return false;const e=PACE.pend.shift();if(!e)return false;clearTimeout(e.id);e.fn();return true}

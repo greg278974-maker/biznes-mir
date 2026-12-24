@@ -446,3 +446,6 @@ body.tex .cube .f::after{background:linear-gradient(145deg,rgba(255,255,255,.08)
 .home .shm{display:contents}
 @media(min-width:769px){.home .shead .shm{display:flex;gap:12px;width:100%;justify-content:center}.home .shead.shead .shm>*{flex:0 1 220px;width:auto;min-width:0}}
 @media(max-width:768px){.home .shead.shead{display:grid;grid-template-columns:1fr 1fr;gap:8px}.home .shead.shead>*,.home .shead .shm>*{width:100%}}
+.home #aboutGame{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;text-decoration:none;text-align:center;border-radius:var(--rb);color:#f4ead2;border:1px solid #8a6a2e}
+@media(min-width:769px){.home #aboutGame{background:linear-gradient(#5a3820,#341e0f)}}
+.home #aboutGame:hover{filter:brightness(1.1)}

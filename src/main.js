@@ -26,7 +26,7 @@ import {tutStart} from './ui/tutorial.js';
 import './ui/blitz.js';
 import {BLITZ_MODE} from './data/rules.js';
 import {crisisPref,crisisSet,gameExtras,newSeed} from './state/options.js';
-import {PACE,PACE_N,paceSet,paceWait} from './ui/pace.js';
+import {PACE,PACE_N,paceDrop,paceSet,paceWait} from './ui/pace.js';
 import {plaqueLog} from './ui/plaque.js';
 import {coVal,money,fmt,cellInfo,cur,alive,value,shareVal,worth,brCount,groupOwned,factor,TR_RENT,priced,rentOf,mgVal,umVal,liquid,clampPrice,titleOf,nextTitle,titleIdx,stageOf} from './rules/math.js';
 import {S,NET,UI,FX,PERF,GREY,set as setS} from './state/store.js';
@@ -40,7 +40,7 @@ import {logWindow,mePlace,newsBar,newsOpen} from './ui/panels.js';
 import {render} from './ui/render.js';
 import {over,endGame,resign} from './ui/end.js';
 import {dispatch,apply} from './ui/dispatch.js';
-import {netPublish,netSend,netActs,netExit,netLabel,netModal,netRematch,netTable,roundText} from './ui/netui.js';
+import {netPublish,netSend,netActs,netExit,netFresh,netLabel,netModal,netRematch,netTable,roundText} from './ui/netui.js';
 import {autoSync,turnKey} from './ui/auto.js';
 import {abbr,iconSvg,cmoney,rentFree} from './ui/labels.js';
 import {botAct} from './ui/botloop.js';
@@ -99,9 +99,11 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('.pickb');if(!b
 if(!tutSeen()&&tutEnabled(navigator.webdriver,location.search)){['h','b','b','x'].forEach((v,k)=>{$('ty'+k).value=v});$('rounds').value='8'}
 drawSlots();drawHome();drawOpts();
 drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();platSound(snd);if(snd)SFX.card()};
-{const sv=saveRead();
+/* кнопка сохранённой партии: при загрузке и после выхода на главную */
+function resumeDraw(){const sv=saveRead();
  if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;$('overwrite').hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){UI.rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
+resumeDraw();
 const goStart=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=freeHero(typed);typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,((PLATFORM&&t==='h'?cleanName($('nm'+k).value.trim()):$('nm'+k).value.trim())||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
  ps.forEach(p=>{if(p.bot&&heroNo(p.name))faceWish[p.id]=heroNo(p.name)});giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real',gameExtras($('crisisOn').checked,newSeed()));S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
@@ -144,12 +146,14 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('rstov').hidden)
 $('gameActs').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S||S.over)return;
  if(b.dataset.end)return ask('Завершить партию сейчас? Победит самый богатый','Капитал: деньги, компании, дома и акции.','Завершить',endGame);
  const q=S.ps[+b.dataset.resign];ask('Сдаться, '+q.name+'?','Вы выбываете из партии, ваши компании возвращаются банку. Остальные продолжают.','Сдаться',()=>{if(S&&!S.over)dispatch({t:'resign',id:q.id})})};
+/* выход из своей партии без перезагрузки страницы: ждём конца броска, партия уже в автосейве */
+function soloExit(){if(!S||S.over||NET.on)return;if(UI.rolling)return setTimeout(soloExit,200);saveGame();paceDrop();netFresh();$('setup').hidden=false;drawHome();resumeDraw()}
 /* «На главную»: своя партия сохраняется и ждёт кнопки «Продолжить партию»; из комнаты сначала предупреждаем */
 $('homeBtn').onclick=e=>{e.stopPropagation();if(!S)return;
- if(!NET.on)return ask('Выйти на главную?','Партия сохранится. Вернуться в неё можно кнопкой «Продолжить партию».','Выйти',()=>location.reload());
+ if(!NET.on)return ask('Выйти на главную?','Партия сохранится. Вернуться в неё можно кнопкой «Продолжить партию».','Выйти',soloExit);
  ask('Выйти из партии на главную?',NET.host?'Вы ведущий этой комнаты: без вас партия у остальных может прерваться.':NET.me===null?'Вы смотрите эту партию как зритель.':'Остальные доиграют без вас, ваше место займёт бот.','Выйти',netExit)};
-/* страница об игре; на площадке ссылок на другие страницы нет */
-if(PLATFORM)$('aboutGame').remove();else $('aboutGame').onclick=()=>{location.href='dealtown/index.html'};
+/* на площадке ссылок на другие страницы нет */
+if(PLATFORM)$('aboutGame').remove();
 /* human input */
 document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))return;const b=e.target.closest('button');if(!b||!S||b.disabled||UI.rolling)return;if(b.dataset.a==='auback'){const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}return}if(S.debts&&S.debts.length){if(!NET.on)return debtUI();NET.mkey='';return netModal()}const p=cur();
  if(!myTurn())return;
