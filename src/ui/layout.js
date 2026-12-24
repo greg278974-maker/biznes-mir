@@ -28,13 +28,14 @@ import {frameFit} from './boardframe.js';
 export const cornerRO=new ResizeObserver(()=>{cornerClip()});
 export function mapMob(g,corner){let n=g.split('/').map(x=>parseInt(x));if(n.length===2)n=[n[0],n[1],n[0]+1,n[1]+1];const T=j=>j<=2?j:j<=13?j+1:j===14?16:17;
  const ax=(a,e)=>corner?(a===1?[1,4]:[15,18]):[T(a),T(e-1)+1];const[rs,re]=ax(n[0],n[2]),[cs,ce]=ax(n[1],n[3]);return rs+'/'+cs+'/'+re+'/'+ce}
+const HOUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>';
 export function placeMobile(fresh){const b=$('board');
  {const cc=$('ccard');if(cc&&cc.closest('.turn'))b.after(cc)}
  b.querySelectorAll('.c,.lane').forEach(el=>{if(el.dataset.ga===undefined)el.dataset.ga=el.style.gridArea;el.style.gridArea=MQ.matches?mapMob(el.dataset.ga,el.classList.contains('corner')):el.dataset.ga});
 if(fresh)document.querySelectorAll('.turn,.log').forEach(e=>{if(!b.contains(e))e.remove()});
  let ml=$('mlog');if(!ml){ml=document.createElement('div');ml.id='mlog';b.after(ml);const ps=document.createElement('div');ps.id='psum';ml.after(ps);const cc=document.createElement('div');cc.id='ccard';b.after(cc);cc.onclick=e=>{const b=e.target.closest('button');if(!b||!S)return;const p=cur();if(b.dataset.act==='back'){UI.mobSel=null;hooks.render()}else if(b.dataset.act==='trade'){tradeUI(p,S.ps[+b.dataset.pl])}}}
  const t=document.querySelector('.turn'),l=$('log'),mid=b.querySelector('.mid');if(!t||!l||!mid)return;
- {const sb=$('sndBtn'),pb=$('paceBtn'),dst=MQ.matches?ml:$('sndSlot');dst.appendChild(sb);if(pb)dst.appendChild(pb);hooks.sndLabel()}
+ {const sb=$('sndBtn'),pb=$('paceBtn'),hb=$('homeBtn'),dst=MQ.matches?ml:$('sndSlot');dst.appendChild(sb);if(pb)dst.appendChild(pb);if(hb){if(MQ.matches)dst.prepend(hb);else dst.appendChild(hb);hb.innerHTML=MQ.matches?HOUSE:'На главную'}hooks.sndLabel()}
  l.onclick=e=>{if(MQ.matches||e.target.closest('.logh'))hooks.logWindow(0)};
  if(MQ.matches){t.classList.add('dock');(LS.matches?b.parentNode:document.body).appendChild(t);if(!t._ro){t._ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',t.offsetHeight+'px'));t._ro.observe(t)}ml.appendChild(l)}else{t.classList.remove('dock');mid.appendChild(t);mid.appendChild(l)}
  if(!$('sdir')){const d=document.createElement('i');d.id='sdir';d.setAttribute('aria-hidden','true');mid.appendChild(d)}

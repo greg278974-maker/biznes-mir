@@ -1,0 +1,20 @@
+// Выход на главную из комнаты: гость и ведущий (LocalTransport, вкладки одного браузера). node net/home.js (из папки tests)
+const {chromium}=require('playwright-core');const fs=require('fs'),path=require('path'),http=require('http');
+const ROOT=path.join(__dirname,'..','..');const PF=process.env.BM_PLATFORM||'';const DIST=PF?'dist-pikabu-test':'dist-test';
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'};
+const serve=()=>new Promise(ok=>{const s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,DIST,u);if(!f.startsWith(path.join(ROOT,DIST))||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,()=>ok({url:'http://localhost:'+s.address().port+'/',close:()=>s.close()}))});
+let bad=0;const ok=(c,m,x)=>{console.log((c?'ОК ':'СБОЙ ')+m+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
+(async()=>{require('child_process').execSync('npx vite build --outDir dist-test',{cwd:ROOT,env:{...process.env,BM_TEST:'1'},stdio:'ignore'});
+ const srv=await serve(),b=await chromium.launch({channel:'msedge'}),ctx=await b.newContext({viewport:{width:1300,height:950}}),errs=[];
+ const T=(p,c)=>p.evaluate(x=>window.__t(x),c);
+ const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));await p.addInitScript(()=>localStorage.setItem('bm-anim',JSON.stringify({move:'o',dice:'o',build:'o'})));await p.goto(srv.url+'?local&events=1');await p.waitForFunction(()=>typeof window.__t==='function');return p};
+ const A=await open(),B=await open();
+ await A.click('#netBtn');await A.fill('#netName','Хост');await A.click('#netCreate');await A.waitForSelector('#netRoomCode');const code=await A.textContent('#netRoomCode');
+ await B.click('#netBtn');await B.fill('#netName','Гость');await B.fill('#netCode',code);await B.click('#netFind');await B.waitForSelector('[data-seat]');await B.fill('#netSeatName','Гость');await B.click('[data-seat="1"]');
+ await A.waitForFunction(()=>window.__t('!!NET.seats.list[1]'));await A.click('#netStart');await B.waitForFunction(()=>window.__t('!!S&&NET.me!==null'));
+const exit=async p=>{await p.evaluate(()=>{const m=document.getElementById('tutov');if(m)m.remove()});await p.click('#homeBtn');const q=await p.textContent('#askov');await p.click('#askYes');await p.waitForFunction(()=>!document.getElementById('setup').hidden,null,{timeout:8000});return q};
+ const qb=await exit(B);ok(/бот/.test(qb),'гостя предупредили',qb);ok(await T(B,'!NET.on&&!S'),'гость на главном экране');
+ ok(await T(A,'!!S&&!S.over&&NET.on'),'у ведущего партия продолжается');
+ const qa=await exit(A);ok(/ведущий/.test(qa),'ведущего предупредили',qa);ok(await T(A,'!NET.on&&!S'),'ведущий на главном экране');
+ ok(!errs.length,'консоль без ошибок',errs);
+ await b.close();srv.close();console.log(bad?'ПРОВАЛ: '+bad:'home пройден');process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

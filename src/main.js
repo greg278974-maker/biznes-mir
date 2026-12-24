@@ -144,6 +144,12 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('rstov').hidden)
 $('gameActs').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S||S.over)return;
  if(b.dataset.end)return ask('Завершить партию сейчас? Победит самый богатый','Капитал: деньги, компании, дома и акции.','Завершить',endGame);
  const q=S.ps[+b.dataset.resign];ask('Сдаться, '+q.name+'?','Вы выбываете из партии, ваши компании возвращаются банку. Остальные продолжают.','Сдаться',()=>{if(S&&!S.over)dispatch({t:'resign',id:q.id})})};
+/* «На главную»: своя партия сохраняется и ждёт кнопки «Продолжить партию»; из комнаты сначала предупреждаем */
+$('homeBtn').onclick=e=>{e.stopPropagation();if(!S)return;
+ if(!NET.on)return ask('Выйти на главную?','Партия сохранится. Вернуться в неё можно кнопкой «Продолжить партию».','Выйти',()=>location.reload());
+ ask('Выйти из партии на главную?',NET.host?'Вы ведущий этой комнаты: без вас партия у остальных может прерваться.':NET.me===null?'Вы смотрите эту партию как зритель.':'Остальные доиграют без вас, ваше место займёт бот.','Выйти',netExit)};
+/* страница об игре; на площадке ссылок на другие страницы нет */
+if(PLATFORM)$('aboutGame').remove();else $('aboutGame').onclick=()=>{location.href='dealtown/index.html'};
 /* human input */
 document.addEventListener('click',e=>{if(!e.target.closest('.panel,.turn'))return;const b=e.target.closest('button');if(!b||!S||b.disabled||UI.rolling)return;if(b.dataset.a==='auback'){const w=waiting();if(w){NET.mkey='';NET.on?netModal():w[1]()}return}if(S.debts&&S.debts.length){if(!NET.on)return debtUI();NET.mkey='';return netModal()}const p=cur();
  if(!myTurn())return;

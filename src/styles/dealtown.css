@@ -440,3 +440,9 @@ body i.bb.bb.bb{display:inline-block;width:auto!important;height:auto!important;
 /* кубики из Blender (24.12): свет уже в рендере, поэтому блик поверх граней слабее */
 .cube.cube b{background:#dcc9a3}
 body.tex .cube .f::after{background:linear-gradient(145deg,rgba(255,255,255,.08),transparent 40%)}
+
+/* выход на главную и ссылка на лендинг (24.12) */
+#gamebox #sndSlot #homeBtn{grid-column:1/-1}
+.home .shm{display:contents}
+@media(min-width:769px){.home .shead .shm{display:flex;gap:12px;width:100%;justify-content:center}.home .shead.shead .shm>*{flex:0 1 220px;width:auto;min-width:0}}
+@media(max-width:768px){.home .shead.shead{display:grid;grid-template-columns:1fr 1fr;gap:8px}.home .shead.shead>*,.home .shead .shm>*{width:100%}}
