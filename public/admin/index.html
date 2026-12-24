@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Dealtown: админка</title>
+<style>
+@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(../assets/fonts/eb-garamond-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(../assets/fonts/eb-garamond-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(../assets/fonts/literata-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(../assets/fonts/literata-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2212}
+:root{color-scheme:dark;--bg:#1c1008;--card:#2e1c0f;--line:#c9a45c57;--ink:#f4ead2;--soft:#cdb98f;--gold:#e8c77a;--s1:#c08a35;--s2:#4a86c5;--bad:#f0917d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "EB Garamond",Georgia,serif;font-variant-numeric:lining-nums;padding:20px 16px 48px}
+main,header{max-width:1180px;margin:0 auto}
+h1,h2,.big{font-family:Literata,Georgia,serif;font-weight:700;margin:0;color:var(--gold)}
+h1{font-size:26px}h2{font-size:19px;margin-bottom:4px}
+.hint{color:var(--soft);font-size:16px;margin:0 0 12px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:18px}
+header .sp{flex:1}
+button,input{font:inherit;color:var(--ink);background:#3a2414;border:1px solid #8a6a2e;border-radius:7px;padding:8px 14px;min-height:42px}
+button{cursor:pointer}button:hover{filter:brightness(1.15)}button[aria-pressed=true],button.main{background:var(--gold);color:#2a1f15;border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:16px 18px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.tiles .card{padding:12px 16px}.big{font-size:32px;line-height:1.2;color:var(--ink)}.tiles small{color:var(--soft);font-size:16px;display:block;line-height:1.25}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:4px 12px;align-items:center;margin:7px 0}
+.hb i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}.hb i.z{background:none}
+.hb b{font-weight:600;text-align:right}.hb b small{color:var(--soft);font-weight:500}
+.chart{position:relative}.chart svg{display:block;width:100%;height:190px;overflow:visible}
+.chart text{fill:var(--soft);font-size:14px}
+.tip{position:absolute;top:0;pointer-events:none;background:#170c05;border:1px solid #8a6a2e;border-radius:6px;padding:6px 10px;font-size:16px;white-space:nowrap;z-index:2}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;color:var(--soft);margin-bottom:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:17px}th{color:var(--soft);font-weight:500;text-align:left}td,th{padding:6px 10px 6px 0;border-bottom:1px solid #c9a45c2e;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:lining-nums tabular-nums}td.m{overflow-wrap:anywhere;min-width:220px}td small{color:var(--soft);display:block}
+details{margin-top:8px}summary{cursor:pointer;color:var(--soft);font-size:16px}
+#login{max-width:380px;margin:12vh auto 0;display:grid;gap:12px}#login label{display:grid;gap:4px}
+.err{color:var(--bad);margin:0}label.chk{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--soft)}label.chk input{min-height:0;width:20px;height:20px;accent-color:var(--gold)}
+</style></head><body>
+<form id="login" class="card" hidden><h1>Админка Dealtown</h1>
+ <label>Почта<input id="mail" type="email" autocomplete="username" required></label>
+ <label>Пароль<input id="pass" type="password" autocomplete="current-password" required></label>
+ <p class="err" id="lerr" role="alert" hidden></p><button class="main" id="enter">Войти</button></form>
+<div id="app" hidden>
+ <header><h1>Админка Dealtown</h1><div class="seg" id="seg" role="group" aria-label="Период"></div><span class="sp"></span><button id="reload">Обновить</button><button id="exit">Выйти</button></header>
+ <main><p class="err" id="aerr" role="alert" hidden></p><div id="out"></div>
+ <p style="margin-top:20px"><label class="chk"><input type="checkbox" id="nostat">Не считать мои партии в этом браузере</label></p></main></div>
+<script src="../config.js"></script>
+<script>
+/* Закрытая страница: сама ничего не знает, данные отдаёт функция stat_admin (sql/stat.sql) и только вошедшему из stat.admins. */
+const C=window.BM_CONFIG,$=i=>document.getElementById(i),KEY='bm-admin';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=n=>(+n||0).toLocaleString('ru-RU'),pct=(a,b)=>b?Math.round(a/b*100)+'%':'нет данных';
+const word=(n,a,b,c)=>{n=Math.abs(n)%100;const k=n%10;return n>10&&n<20?c:k===1?a:k>1&&k<5?b:c};
+const mins=s=>s==null?'нет данных':s<60?s+' с':Math.round(s/60)+' мин';
+const day=d=>d.slice(8,10)+'.'+d.slice(5,7);
+const when=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+let ses=null,days=7,run=0;try{ses=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const keep=s=>{ses=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch(e){}};
+async function auth(type,body){const r=await fetch(C.SUPABASE_URL+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,'content-type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token){const e=new Error(r.status===400||r.status===401||r.status===422?'Неверная почта или пароль.':'Сервер входа не отвечает, попробуйте через минуту.');e.auth=r.status<500&&r.status!==429;throw e}
+ keep({a:j.access_token,r:j.refresh_token,t:Date.now()+(j.expires_in||3600)*1000-60000})}
+async function token(){if(Date.now()>ses.t)await auth('refresh_token',{refresh_token:ses.r});return ses.a}
+async function load(){const r=await fetch(C.SUPABASE_URL+'/rest/v1/rpc/stat_admin',{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,authorization:'Bearer '+await token(),'content-type':'application/json'},body:JSON.stringify({p_days:days})});
+ if(r.ok)return r.json();const j=await r.json().catch(()=>({}));
+ if(j.code==='42501')throw new Error('У этой учётной записи нет доступа к админке.');
+ if(r.status===401){const e=new Error('Вход устарел, войдите ещё раз.');e.auth=true;throw e}
+ throw new Error(j.code==='PGRST202'?'В базе ещё нет статистики: выполните sql/stat.sql.':'Не удалось получить данные, попробуйте обновить.')}
+function screen(){$('login').hidden=!!ses;$('app').hidden=!ses}
+async function show(){screen();if(!ses)return;const me=++run;$('aerr').hidden=true;$('reload').disabled=true;
+ try{const d=await load();if(me===run)draw(d)}catch(e){if(me!==run)return;if(e.auth){keep(null);screen();$('lerr').textContent='Вход устарел, войдите ещё раз.';$('lerr').hidden=false}
+  else{$('aerr').textContent=e instanceof TypeError?'Нет связи с сервером.':e.message;$('aerr').hidden=false}}
+ if(me===run)$('reload').disabled=false}
+/* ---- части страницы ---- */
+const card=(t,h,b,w)=>`<section class="card${w?' wide':''}"><h2>${t}</h2>${h?`<p class="hint">${h}</p>`:''}${b}</section>`;
+const none='<p class="hint">Пока нет данных.</p>';
+/* rows: [подпись, число, приписка] */
+const bars=rows=>{const m=Math.max(...rows.map(r=>r[1]),1);return rows.length?rows.map(([k,v,x])=>`<div class="hb"><span>${esc(k)}</span><i class="${v?'':'z'}" style="width:${v/m*100}%"></i><b>${num(v)}${x?` <small>${esc(x)}</small>`:''}</b></div>`).join(''):none};
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th class="${i?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'n':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* столбики; series: [[имя, поле, цвет]], несколько рядов складываются снизу вверх */
+const charts=[];
+function columns(rows,label,series,tip){if(!rows.length)return none;const W=1000,H=190,B=26,T=14,sum=r=>series.reduce((s,x)=>s+r[x[1]],0);
+ const raw=Math.max(...rows.map(sum),1),p=10**Math.floor(Math.log10(raw)),top=raw<=4?4:[1,2,4,5,10].map(k=>k*p).find(v=>v>=raw),step=W/rows.length,bw=Math.min(step*.7,46),h=v=>v/top*(H-B-T),every=Math.ceil(rows.length/(innerWidth<760?6:12)),id=charts.length;charts.push({rows,tip,label});
+ const cols=rows.map((r,i)=>{let y=H-B;const x=i*step+(step-bw)/2;return series.map(s=>{const v=h(r[s[1]]);if(!v)return'';y-=v;const hh=Math.max(1,v-(y+v<H-B?2:0));return`<rect x="${x}" y="${y}" width="${bw}" height="${hh}" rx="3" fill="${s[2]}"/>`}).join('')}).join('');
+ const grid=[top/2,top].map(v=>`<line x1="0" x2="${W}" y1="${H-B-h(v)}" y2="${H-B-h(v)}" stroke="#c9a45c2e" vector-effect="non-scaling-stroke"/>`).join('');
+ return(series.length>1?`<div class="leg">${series.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]}</span>`).join('')}</div>`:'')+
+ `<div class="chart" data-c="${id}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" stroke="#c9a45c80" vector-effect="non-scaling-stroke"/>${cols}</svg>`+
+ [top/2,top].map(v=>`<span class="ax" style="position:absolute;left:0;top:${H-B-h(v)-20}px;color:var(--soft);font-size:14px;pointer-events:none">${num(v)}</span>`).join('')+
+ rows.map((r,i)=>i%every?'':`<span style="position:absolute;top:${H-B+3}px;left:${(i+.5)*100/rows.length}%;transform:translateX(-50%);color:var(--soft);font-size:14px">${label(r)}</span>`).join('')+`<div class="tip" hidden></div></div>`}
+document.addEventListener('pointermove',tipOn);document.addEventListener('pointerdown',tipOn);
+function tipOn(e){const c=e.target.closest&&e.target.closest('.chart');document.querySelectorAll('.tip').forEach(t=>{if(!c||!c.contains(t))t.hidden=true});if(!c)return;
+ const o=charts[c.dataset.c],b=c.getBoundingClientRect(),i=Math.max(0,Math.min(o.rows.length-1,Math.floor((e.clientX-b.left)/b.width*o.rows.length))),t=c.querySelector('.tip');t.innerHTML=o.tip(o.rows[i]);t.hidden=false;
+ t.style.left=Math.max(0,Math.min(b.width-t.offsetWidth,(i+.5)/o.rows.length*b.width-t.offsetWidth/2))+'px'}
+const DEV={pc:'Компьютер',phone:'Телефон',tablet:'Планшет','?':'Неизвестно'},MODE={bot:'С ботами',hot:'Вдвоём и больше за одним экраном',online:'По сети'};
+const len=l=>l===-1?'Блиц':l===0?'До банкротства':l+' '+word(l,'круг','круга','кругов');
+const ST={paid:'оплачено',refunded:'возврат',pending:'ожидает'};
+function draw(d){charts.length=0;const f=d.funnel,b=d.back,w=d.wins,wn=w.human+w.bot,A='var(--s1)',B='var(--s2)';
+ const quit=d.quit.reduce((s,q)=>s+q.left+q.surrender,0);
+ const tiles=[[num(d.now),'сейчас в игре'],[num(d.visitors),word(d.visitors,'человек зашёл','человека зашло','человек зашло')],[num(d.games),word(d.games,'партия начата','партии начато','партий начато')],[pct(d.finished,d.games),'партий доиграно'],[mins(d.med_sec),'обычная длина доигранной партии'],[pct(b.came,b.base),'вернулись на следующий день']];
+ $('out').innerHTML=`<div class="tiles">${tiles.map(([v,t])=>`<div class="card"><div class="big"${/\d/.test(v)?'':' style="font-size:20px;line-height:38px"'}>${v}</div><small>${t}</small></div>`).join('')}</div><div class="grid">`+
+ (d.days.length>1?card('Люди по дням','',columns(d.days,r=>day(r.d),[['Люди','people',A]],r=>`${day(r.d)}: <b>${num(r.people)}</b> чел.`),1)+
+  card('Партии по дням','',columns(d.days.map(r=>({...r,rest:r.games-r.finished})),r=>day(r.d),[['Доиграны','finished',A],['Не доиграны','rest',B]],r=>`${day(r.d)}: доиграно <b>${num(r.finished)}</b> из <b>${num(r.games)}</b>`)+
+  `<details><summary>Таблица по дням</summary>${table(['День','Люди','Партии','Доиграны'],[...d.days].reverse().map(r=>[day(r.d),num(r.people),num(r.games),num(r.finished)]))}</details>`,1):'')+
+ card('Путь игрока','Сколько людей дошло до каждого шага. Процент от зашедших.',bars([['Зашли в игру',f.came],['Начали партию',f.started,pct(f.started,f.came)],['Дошли до 3 круга',f.r3,pct(f.r3,f.came)],['Доиграли',f.finished,pct(f.finished,f.came)],['Сыграли ещё раз',f.again,pct(f.again,f.came)]]))+
+ card('На каком круге бросают',quit?`Не доиграли: ${num(quit)}. «Ушли» значит закрыли игру и не вернулись за полчаса.`:'',d.quit.length?columns(fill(d.quit),r=>r.round,[['Ушли','left',A],['Сдались или завершили сами','surrender',B]],r=>`${r.round} круг: ушли <b>${num(r.left)}</b>, сами <b>${num(r.surrender)}</b>`):none)+
+ card('Телефон или компьютер','Люди, и какая часть начавших доиграла.',bars(d.devices.map(x=>[DEV[x.k]||x.k,x.people,x.started?'доиграли '+pct(x.finished,x.started):''])))+
+ card('С кем играют','Партии, и какая часть доиграна.',bars(d.modes.map(x=>[MODE[x.k]||x.k,x.games,'доиграно '+pct(x.finished,x.games)])))+
+ card('Кто выигрывает',wn?`Доигранные партии, где были боты. Если бы все играли одинаково, люди выигрывали бы ${Math.round(w.fair*100)}%.`:'',wn?bars([['Люди',w.human,pct(w.human,wn)],['Боты',w.bot,pct(w.bot,wn)]]):none)+
+ card('Длина партии','',d.lens.length?table(['Режим','Партии','Доиграны','Обычно длится'],d.lens.map(x=>[len(x.k),num(x.games),pct(x.finished,x.games),mins(x.sec)])):none)+
+ card('Откуда приходят','',bars(d.sources.map(x=>[x.k,x.people])))+
+ card('Покупки','',d.buys.last.length?`<p>${d.buys.sum.map(x=>`<b class="big">${num(x.sum)} ${esc(x.cur)}</b> <span class="hint">${num(x.n)} ${word(x.n,'покупка','покупки','покупок')}</span>`).join('<br>')}</p>`+table(['Что','Сумма','Когда','Состояние'],d.buys.last.map(x=>[x.item,num(x.amount)+' '+x.cur,when(x.at),ST[x.status]||x.status])):'<p class="hint">Магазина ещё нет. Когда он откроется, здесь появятся выручка и список покупок.</p>')+
+ card('Ошибки в игре',d.errors.length?`Задели людей: ${num(d.errors_people)}. Сверху те, что мешают большему числу людей.`:'',d.errors.length?`<div class="scroll"><table><thead><tr><th>Ошибка</th><th class="n">Людей</th><th class="n">Раз</th><th>Где</th><th>Последняя</th></tr></thead><tbody>${d.errors.map(x=>`<tr><td class="m">${esc(x.msg)}<small>${esc(x.src)}</small></td><td class="n">${num(x.people)}</td><td class="n">${num(x.n)}</td><td>${esc((x.dev||'').split(',').map(k=>DEV[k]||k).join(', '))}</td><td>${when(x.last)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Ошибок не было.</p>',1)+
+ `</div><p class="hint" style="margin-top:14px">Данные на ${when(d.at)}. Дни считаются по времени Кызылорды. Один браузер считается одним человеком.</p>`}
+/* круги без потерь тоже видны на оси */
+function fill(q){const m=Math.max(...q.map(x=>x.round)),by=new Map(q.map(x=>[x.round,x]));return Array.from({length:Math.min(m,60)},(_,i)=>by.get(i+1)||{round:i+1,left:0,surrender:0})}
+$('seg').innerHTML=[[1,'Сегодня'],[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].map(([n,t])=>`<button data-d="${n}" aria-pressed="${n===days}">${t}</button>`).join('');
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));show()};
+$('login').onsubmit=async e=>{e.preventDefault();$('lerr').hidden=true;$('enter').disabled=true;
+ try{await auth('password',{email:$('mail').value.trim(),password:$('pass').value});$('pass').value='';show()}catch(x){$('lerr').textContent=x instanceof TypeError?'Нет связи с сервером.':x.message;$('lerr').hidden=false}$('enter').disabled=false};
+$('reload').onclick=show;$('exit').onclick=()=>{run++;keep(null);$('out').innerHTML='';$('reload').disabled=false;screen()};
+$('nostat').checked=localStorage.getItem('bm-nostat')==='1';$('nostat').onchange=e=>e.target.checked?localStorage.setItem('bm-nostat','1'):localStorage.removeItem('bm-nostat');
+show();
+</script></body></html>

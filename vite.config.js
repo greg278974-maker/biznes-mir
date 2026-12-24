@@ -47,6 +47,8 @@ const platformPlugin = {
   closeBundle() {
     // config.js из корня не нужен: адрес и публичный ключ вписаны в index.html из окружения
     for (const f of ['config.js', 'config.test.js']) rmSync(outDir + '/' + f, { force: true });
+    // админка живёт только на нашем сайте
+    rmSync(outDir + '/admin', { recursive: true, force: true });
   }
 };
 const platformPost = {

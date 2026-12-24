@@ -1,3 +1,4 @@
+import './ui/stat.js';
 import {netRandom,netIsLocal,netTransport} from './net/transport.js';
 import {seatOf,seatJoin,seatLeave,seatValid} from './net/seats.js';
 import {sessionSaved,sessionForget,sessionRemember} from './net/session.js';
