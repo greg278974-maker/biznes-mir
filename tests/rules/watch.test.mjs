@@ -1,6 +1,6 @@
 // Этап 17: чистая часть таймера хода и замены ушедшего (src/net/watch.js), имена ботов. Запуск: node tests/rules/watch.test.mjs
 import assert from 'node:assert/strict';
-const W=await import('../../src/net/watch.js');const {BOT_NAMES}=await import('../../src/data/botnames.js');const T=await import('../../src/net/timing.js');
+const W=await import('../../src/net/watch.js');const {BOT_NAMES}=await import('../../src/data/game.js');const T=await import('../../src/net/timing.js');
 let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
 const ps=[{id:0,bot:false,out:false},{id:1,bot:false,out:false},{id:2,bot:true,out:false},{id:3,bot:true,out:false}];
 const S=o=>Object.assign({ps:JSON.parse(JSON.stringify(ps)),turn:0,phase:'roll',round:1,own:{},gid:0},o);
@@ -22,9 +22,9 @@ t('безопасное действие по фазам',()=>{
 t('признак решения меняется при ответе игрока и не меняется сам по себе',()=>{
  const k=W.decisionKey(S());assert.equal(k,W.decisionKey(S()));assert.notEqual(k,W.decisionKey(S({phase:'buy'})));assert.notEqual(k,W.decisionKey(S({spin:{n:3}})));
  assert.notEqual(W.decisionKey(S({phase:'auction',au:{bid:50,cur:1}})),W.decisionKey(S({phase:'auction',au:{bid:60,cur:2}})))});
-t('имена ботов: не меньше 40, без повторов, без слова «Бот», выбор без повторов и без имён людей',()=>{
- assert.ok(BOT_NAMES.length>=40);assert.equal(new Set(BOT_NAMES.map(x=>x.toLowerCase())).size,BOT_NAMES.length);assert.ok(BOT_NAMES.every(x=>/^[А-ЯЁA-Z][а-яёa-z]+$/.test(x)));
+t('имена ботов: по одному на героя, без повторов, без слова «Бот», выбор без повторов и без имён людей',()=>{
+ assert.equal(BOT_NAMES.length,9);assert.equal(new Set(BOT_NAMES.map(x=>x.toLowerCase())).size,BOT_NAMES.length);assert.ok(BOT_NAMES.every(x=>/^[А-ЯЁA-Z][а-яёa-z]+$/.test(x)));
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- for(let i=0;i<50;i++){const got=W.pickBotNames(3,['Алия','тимур'],BOT_NAMES,rnd);assert.equal(got.length,3);assert.equal(new Set(got).size,3);assert.ok(!got.includes('Алия')&&!got.includes('Тимур'))}
+ for(let i=0;i<50;i++){const got=W.pickBotNames(3,['Рейнард','эдгар'],BOT_NAMES,rnd);assert.equal(got.length,3);assert.equal(new Set(got).size,3);assert.ok(!got.includes('Рейнард')&&!got.includes('Эдгар'))}
  assert.equal(W.pickBotNames(3,[],['Вера'],Math.random).length,3)});
 console.log('всего проверок',n);

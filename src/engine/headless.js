@@ -23,7 +23,7 @@ import {botStep,botRoll,botJudge} from '../bots/bot.js';
 function mulberry32(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 /* имена как в окне старта у партии из ботов: первый слот «Игрок», затем боты */
-const SLOT_NAMES=['Игрок','Бот Алия','Бот Арман',''];
+const SLOT_NAMES=['Игрок','Рейнард','Бенедикт',''];
 function botNames(n){const typed=SLOT_NAMES.slice(0,n);const out=[];for(let k=0;k<n;k++){let nm=typed[k];if(!nm){nm=BOT_NAMES.find(x=>!typed.includes(x));typed[k]=nm}out.push(nm)}return out}
 
 /* снимок круга в формате golden (tests/golden/expected-*.json) */

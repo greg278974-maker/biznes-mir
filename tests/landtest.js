@@ -8,7 +8,7 @@ const only=process.argv[2];let fails=0;
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));await p.goto(srv.url);
   const t=c=>p.evaluate(x=>window.__t(x),c);
   /* 4 игрока, длинные имена и большие суммы */
-  await p.evaluate(()=>{const s=[['Григорий','h'],['Алия','h'],['Бот Вера','b'],['Бот Арман','b']];s.forEach(([n,ty],k)=>{document.getElementById('nm'+k).value=n;document.getElementById('ty'+k).value=ty})});
+  await p.evaluate(()=>{const s=[['Григорий','h'],['Алия','h'],['Ламберт','b'],['Бенедикт','b']];s.forEach(([n,ty],k)=>{document.getElementById('nm'+k).value=n;document.getElementById('ty'+k).value=ty})});
   await p.tap('#go');await p.waitForTimeout(600);
   const check=async(phase,sels,shot=phase)=>{await p.waitForTimeout(450);
    const r=await p.evaluate(({sels,land})=>{const out=[],d=document.documentElement,W=innerWidth,H=innerHeight;

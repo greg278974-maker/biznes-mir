@@ -57,12 +57,12 @@ import {FX_WAIT,fxWait,fxBusy,cellName,fxCollect,fxRun,fxSkip,fxStop,fxReveal,fx
 import {$,esc} from './ui/dom.js';
 import {MQ,TP,TL,LS,STILL,myTurn,viewer,rentOfSafe} from './ui/common.js';
 import {drawHome} from './ui/home.js';
-import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,pickToken,pickFace,drawSlots,drawOpts,autoOn} from './ui/cosmetics.js';
+import {COS,OPT,BAD,cosSave,sprite,tokPic,tokenOf,avatarNo,isTok,isFace,initial,facePic,piece,preloadGame,giveTokens,giveAvatars,heroNo,freeHero,pickToken,pickFace,drawSlots,drawOpts,autoOn} from './ui/cosmetics.js';
 import {PUBLIC_NAMES,NETWORK_ENABLED,PLATFORM} from './data/flags.js';
 import {platInit,platSound,platBeforeGame} from './ui/platform.js';
 import {cleanName} from './data/badwords.js';
 import {pauseInit} from './ui/pause.js';
-import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,BOT_NAMES,UT_X} from './data/game.js';
+import {TRADE_LIMIT,PC,TOKEN_H,CAT,FIG_W,FACES,THEMES,TITLES,TITLE_TO,UT_X} from './data/game.js';
 import {M,EV_TEXT,CASES_TEXT,CARDS} from './data/events.js';
 import {PUB,ROTATE_EVERY,ROTATE_COUNT,ROTATE_PRICE_VAR,BENCH,PUB_CODE,POOL} from './data/companies.js';
 import {NEWS_T,NEWS_PCT,NEWS_KEEP,NEWS_OWNED,NEWS_START,NEWS_ROTATE_MS} from './data/news.js';
@@ -82,7 +82,7 @@ $('rulesBtn').onclick=openRules;
 $('howBtn').onclick=openHow;
 $('fameBtn').onclick=()=>infoBox($('fame').innerHTML);
 if(PUBLIC_NAMES){document.body.classList.add('pub');$('names').closest('.row').style.display='none'}
-const defs=[['Игрок','h'],['Бот Алия','b'],['Бот Арман','b'],['','x']];
+const defs=[['Игрок','h'],['Рейнард','b'],['Бенедикт','b'],['','x']];
 $('slots').innerHTML=defs.map((d,k)=>`<div class="row"><button type="button" class="pickb" id="tk${k}" style="--pc:${PC[k]}"></button><span class="nmw"><input id="nm${k}" value="${d[0]}" placeholder="Игрок ${k+1}"><span class="nmt" id="tt${k}"></span></span><select id="ty${k}"><option value="h"${d[1]==='h'?' selected':''}>Человек</option><option value="b"${d[1]==='b'?' selected':''}>Бот</option><option value="x"${d[1]==='x'?' selected':''}>Пусто</option></select></div>`).join('');
 $('slots').addEventListener('change',drawSlots);$('slots').addEventListener('input',drawSlots);
 /* главный экран: профиль и лиги следят за первой строкой стола; на телефоне стол открывается кнопкой */
@@ -102,9 +102,9 @@ drawFame();sndLabel();$('sndBtn').onclick=()=>{snd=!snd;sndSave(snd);sndLabel();
 {const sv=saveRead();
  if(sv&&sv.S&&!!sv.pub===PUBLIC_NAMES&&sv.cells&&sv.cells.length===cells.length){const b=$('resume');b.hidden=false;$('overwrite').hidden=false;const d=new Date(sv.t);b.textContent='Продолжить партию: круг '+sv.S.round+' · '+d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   b.onclick=()=>{sv.cells.forEach(([n,rn,pn,rv,fr],i)=>{Object.assign(cells[i],{n,rn,pn,rv,fresh:fr})});setS(sv.S);if(S.phase0){S.phase=S.phase0;delete S.phase0}$('setup').hidden=true;buildBoard();render();const p=cur();if(S.debts&&S.debts.length)debtUI();else if(S.phase==='offer')askOwner();else if(S.phase==='auction'&&S.au){UI.rolling=false;auNext()}else if(p.bot)setTimeout(botAct,750)}}}
-const goStart=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=BOT_NAMES.find(x=>!typed.includes(x));typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,((PLATFORM&&t==='h'?cleanName($('nm'+k).value.trim()):$('nm'+k).value.trim())||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
+const goStart=()=>{const ps=[],wish={},faceWish={},typed=[0,1,2,3].map(k=>$('nm'+k).value.trim());const botName=()=>{const n=freeHero(typed);typed.push(n);return n};for(let k=0;k<4;k++){const t=$('ty'+k).value;if(t==='x')continue;if(t==='h'){wish[ps.length]=COS.slots[k];faceWish[ps.length]=COS.faces[k]}ps.push(newPlayer(ps.length,((PLATFORM&&t==='h'?cleanName($('nm'+k).value.trim()):$('nm'+k).value.trim())||(t==='b'?botName():'Игрок '+(k+1))).slice(0,18),t==='b',PC[k]))}
  if(ps.length<2){$('go').textContent='Нужно минимум 2 игрока';return}
- giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real',gameExtras($('crisisOn').checked,newSeed()));S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
+ ps.forEach(p=>{if(p.bot&&heroNo(p.name))faceWish[p.id]=heroNo(p.name)});giveTokens(ps,wish);giveAvatars(ps,faceWish);startGame(ps,+$('rounds').value,$('names').value==='real',gameExtras($('crisisOn').checked,newSeed()));S.league=Math.max(0,titleNo(S.ps[0]));frameFit();tutStart();evStart()};
 $('go').onclick=()=>platBeforeGame(goStart);
 $('crisisOn').checked=crisisPref();$('crisisOn').onchange=()=>crisisSet($('crisisOn').checked);drawHome();
 /* Этап 22: панель разработчика (F9, Alt+Shift+S, пять щелчков по заголовку, #dev и ?dev) только в обычной сборке; на площадке не регистрируется */

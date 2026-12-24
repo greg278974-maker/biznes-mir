@@ -15,8 +15,8 @@ for(const [w,h] of [[1300,950],[390,844]]){const c=await b.newContext({viewport:
  const q=s=>p.evaluate(s=>{const e=document.querySelector(s);return e?e.textContent.replace(/ /g,' '):null},s);
  const lab=(await p.evaluate(()=>document.getElementById("mbody").innerText)).replace(/ /g," ");
  ok(!/тыс\./.test(lab),w+' слова «тыс.» нет в окне');
- ok(/Вы отдаёте: компании/.test(lab)&&/Вы доплачиваете:/.test(lab)&&/Вы получаете: компании/.test(lab)&&/Вам доплачивает Бот Алия:/.test(lab),w+' подписи колонок');
- ok(/У вас сейчас \$1 731 000/.test(lab)&&/У Бот Алия сейчас \$900 000/.test(lab),w+' остатки наличных под полями');
+ ok(/Вы отдаёте: компании/.test(lab)&&/Вы доплачиваете:/.test(lab)&&/Вы получаете: компании/.test(lab)&&/Вам доплачивает Рейнард:/.test(lab),w+' подписи колонок');
+ ok(/У вас сейчас \$1 731 000/.test(lab)&&/Рейнард: сейчас \$900 000/.test(lab),w+' остатки наличных под полями');
  ok(/Предложений в этот ход: 2 из 2/.test(lab)&&!/Осталось сделок/.test(lab),w+' «Предложений в этот ход: 2 из 2»');
  ok(/Компании с домами обменивать нельзя/.test(lab),w+' короткая подсказка про дома');
  ok(await p.evaluate(()=>document.getElementById('trGo').disabled)&&/Выберите компании или введите сумму/.test(lab),w+' «Предложить» отключена, пока пусто, с подсказкой');
@@ -29,7 +29,7 @@ for(const [w,h] of [[1300,950],[390,844]]){const c=await b.newContext({viewport:
  await p.click('[data-m="Mb"][data-all="1"]');ok(await p.inputValue('#trMb')==='1 730 000',w+' «Всё» ставит всю наличность (кратно 10 000)');
  await p.click('[data-m="Mb"][data-zero="1"]');ok(await p.inputValue('#trMb')==='0',w+' «Сброс»');
  await p.fill('#trMa','9999999');await p.waitForTimeout(100);
- ok(/У Бот Алия только \$900 000 наличными/.test(await q('#treMa')),w+' ошибка красным под полем соперника');
+ ok(/Рейнард: только \$900 000 наличными/.test(await q('#treMa')),w+' ошибка красным под полем соперника');
  const col=await p.evaluate(()=>getComputedStyle(document.getElementById('treMa')).color);ok(/^rgb\((2\d\d|1[5-9]\d), /.test(col),w+' цвет ошибки красноватый: '+col);
  await p.screenshot({path:OUT+'/'+w+'-error.png'});await p.press('#trMa','Tab');ok(await p.inputValue('#trMa')==='900 000',w+' поле зажато до доступного');
  await p.fill('#trMa','0');await p.fill('#trMb','abc');ok(await p.evaluate(()=>!document.getElementById('trGo').disabled)===false,w+' буквы дают 0, «Предложить» отключена');

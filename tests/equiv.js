@@ -6,7 +6,7 @@ async function run(b,file,seed,w,h){const ctx=await b.newContext({viewport:{widt
  pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&!/Failed to load/.test(m.text())&&errs.push(m.text()));
  await pg.addInitScript(sd=>{let a=sd;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};Math.random=r},seed);
  await pg.clock.install({time:0});await pg.goto('file:///'+file.split(path.sep).join('/'));await pg.clock.pauseAt(60000);
- await pg.selectOption('#ty1','h');await pg.fill('#nm1','Вторая');await pg.selectOption('#ty3','b');await pg.fill('#nm3','Бот Дана');await pg.click('#go');
+ await pg.selectOption('#ty1','h');await pg.fill('#nm1','Вторая');await pg.selectOption('#ty3','b');await pg.fill('#nm3','Хамфри');await pg.click('#go');
  let x=seed*7+1;const rnd=n=>{x=(x*48271)%2147483647;return x%n};const used={};let steps=0;
  while(steps++<900){await pg.clock.runFor(700);
   const st=await pg.evaluate(()=>window.__t("!S?'none':S.fameDone?'over':'go'"));if(st!=='go')break;

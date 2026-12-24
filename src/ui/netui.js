@@ -38,7 +38,7 @@ import {hooks} from '../rules/hooks.js';
 import {netFill,netBeatSec,netStaleSec,netLostSec,netWaitSec,netClaimSec,netClaimStep,netClaimRetrySec,netAbsentSec,netPingSec,netNewbieExtra,MISS_MAX} from '../net/timing.js';
 import {wakeOn,wakeOff} from '../net/wake.js';
 import {turnLimit,actorOf,decisionKey,safeAction,pickBotNames} from '../net/watch.js';
-import {BOT_NAMES} from '../data/botnames.js';
+import {BOT_NAMES,HEROES} from '../data/game.js';
 import {log} from '../rules/actions.js';
 import {drawHome} from './home.js';
 import {shareInvite,shareSupported} from './ads.js';
@@ -47,7 +47,6 @@ import {platBeforeGame} from './platform.js';
 import {cleanName} from '../data/badwords.js';
 /* ===== сетевая игра по комнатам. Ведущий (создатель комнаты) считает правила и ботов, гости шлют действия и рисуют снимок ===== */
 /* транспорт, места и запись сеанса: src/net/ */
-export const NET_BOTS=['Бот Вера','Бот Алия','Бот Арман','Бот Дана'];
 export const roundText=()=>S.over||S.limit&&S.round>S.limit?'Партия окончена':'Круг '+S.round+(S.limit?' из '+S.limit:'');
 export function netLabel(){return NET.on?' · комната '+NET.code+' · '+NET.status:''}
 export function netSetStatus(s){if(NET.status===s)return;NET.status=s;const a=$('netStat');if(a)a.textContent=s;if(S&&$('rnd'))$('rnd').textContent=roundText()+netLabel()}
@@ -255,7 +254,9 @@ export function netStart(){const L=NET.seats.list,ps=[],used=new Set(),seatOf=[]
  Array.from({length:L.length+extra},(_,k)=>L[k]||null).forEach((s,k)=>{if(s)delete s.pid;if(!s&&!NET.seats.bots)return;let name=s?s.name:botNames.shift();while(used.has(name))name=name.slice(0,16)+' 2';used.add(name);const p=newPlayer(ps.length,name,!s,PC[k]);if(s){s.pid=p.id;const total=k?s.total||0:fameOf(name).total;p.title=titleIdx(total);p.stage=stageOf(total)}seatOf.push(k);ps.push(p)});
  if(ps.length<2)return netError('Нужно минимум 2 игрока: дождитесь второго или включите ботов.');
  giveTokens(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].skin:bot[seatOf[p.id]]])));
- {const was=NET.seats.botFace||{};giveAvatars(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].avatar:was[seatOf[p.id]]])))}
+ {const was=NET.seats.botFace||{};giveAvatars(ps,Object.fromEntries(ps.map(p=>[p.id,L[seatOf[p.id]]?L[seatOf[p.id]].avatar:was[seatOf[p.id]]])));
+  /* бота зовут как его героя; если так же назвался человек, добавляем цифру */
+  const men=ps.filter(p=>!p.bot).map(p=>p.name);ps.forEach(p=>{if(p.bot){const n=HEROES[p.avatar-1][0];p.name=men.includes(n)?n+' 2':n}})}
  NET.seats.bot={};NET.seats.botFace={};ps.forEach(p=>{const k=seatOf[p.id];if(L[k]){L[k].skin=p.token;L[k].avatar=p.avatar}else{NET.seats.bot[k]=p.token;NET.seats.botFace[k]=p.avatar}});
  NET.me=L.find(x=>x&&x.uid===NET.uid).pid;$('netov').hidden=true;$('setup').hidden=true;startGame(ps,NET.seats.rounds,NET.seats.real,gameExtras(NET.seats.crisis!==false,seedOf(NET.code+':'+(NET.seats.gid||0))));S.league=Math.max(0,titleNo(S.ps[NET.me]));
  /* номер партии в комнате: по нему гости понимают, что началась новая */

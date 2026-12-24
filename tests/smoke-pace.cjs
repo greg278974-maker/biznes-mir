@@ -10,14 +10,14 @@ for(const [w,h] of [[1300,950],[390,844]]){
  const T=code=>p.evaluate(c=>window.__t(c),code),vis=s=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||e.hidden)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0},s);
  await p.goto(url);await p.waitForSelector('#nm0',{state:'attached'});await p.waitForTimeout(400);
  if(w>600){ok(/8 кругов/.test(await p.textContent('#quick')),w+' кнопка «Быстрая партия»: подпись про 8 кругов');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('#rounds option')].map(o=>o.textContent.split(',')[0]).join('|'))==='Быстрая: 8 кругов|Обычная: 12 кругов|Долгая: 18 кругов|До банкротства',w+' выбор длины: Быстрая 8, Обычная 12, Долгая 18, До банкротства')}
+  ok(await p.evaluate(()=>[...document.querySelectorAll('#rounds option')].map(o=>o.textContent.split(',')[0]).join('|'))==='Блиц: 6 кругов|Быстрая: 8 кругов|Обычная: 12 кругов|Долгая: 18 кругов|До банкротства',w+' выбор длины: Блиц 6, Быстрая 8, Обычная 12, Долгая 18, До банкротства')}
  await p.evaluate(()=>document.getElementById('quick').click());await p.waitForTimeout(500);
  ok(await T('S.limit')===8&&await T('S.ps.length')===3&&await T('S.ps.filter(q=>q.bot).length')===2,w+' «Быстрая партия» запускает 8 кругов, человек и 2 бота');
  ok(await T('PACE.mode')==='n'&&await T('ms(1000)')===1400,w+' темп «Обычно» из bm-pace: пауза 1000 мс становится 1400');
  /* объявление хода: смотрим первые ходы до появления подписи */
  let anBot='',anMe='',dup=0;
  for(let i=0;i<400&&(!anBot||!anMe);i++){const t=await p.evaluate(()=>{const a=document.getElementById('annc');return a&&!a.hidden?(a.dataset.pre||'')+a.textContent:''});
-  if(/^Ходит: Бот/.test(t)&&!anBot){anBot=t;await p.screenshot({path:OUT+'/'+w+'-announce-bot.png'});
+  if(/^Ходит: (Рейнард|Бенедикт|Эдгар)/.test(t)&&!anBot){anBot=t;await p.screenshot({path:OUT+'/'+w+'-announce-bot.png'});
    dup=await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.id!=='annc'&&e.children.length===0&&/^Ходит: /.test(e.textContent)&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0).length)}
   if(t==='Ваш ход'&&!anMe)anMe=t;
   for(const s of ['#acts [data-a="roll"]:not([disabled])','#acts [data-a="buy"]:not([disabled])','#acts [data-a="notake"]:not([disabled])','#acts [data-a="end"]:not([disabled])','#offNo','#tpStay']){if(await vis(s)){await p.click(s,{timeout:3000}).catch(()=>{});break}}
@@ -27,7 +27,7 @@ for(const [w,h] of [[1300,950],[390,844]]){
  ok(await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&/^Ходит: /.test(e.textContent)&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0).length)<=1,w+' после объявления одна подпись «Ходит:» (в центре)');
  /* плашки */
  await T('(()=>{S.phase="roll";hooks.render()})()');
- for(const [txt,hit,name] of [['Бот Алия покупает Кремний за $131 000',false,'buy'],['Бот Арман платит Игрок аренду $26 000 за Кремний',true,'rent']]){
+ for(const [txt,hit,name] of [['Рейнард покупает Кремний за $131 000',false,'buy'],['Бенедикт платит Игрок аренду $26 000 за Кремний',true,'rent']]){
   await T('hooks.logged("'+txt+'")');await p.waitForTimeout(250);
   const r=await p.evaluate(()=>{const e=document.getElementById('plq');if(!e||e.hidden)return null;const a=e.getBoundingClientRect(),hit=e.classList.contains('hit'),inter=s=>[...document.querySelectorAll(s)].filter(x=>x.getBoundingClientRect().width>0).some(x=>{const q=x.getBoundingClientRect();return !(a.right<=q.left||a.left>=q.right||a.bottom<=q.top||a.top>=q.bottom)});
    return{t:e.textContent,hit,inView:a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight,onCards:inter('#psum .pc,.board .tc'),onDice:inter('#dice .die,#dice > *:not(.dblb)'),onTurn:inter('.turn .acts button')}});
@@ -37,7 +37,7 @@ for(const [w,h] of [[1300,950],[390,844]]){
   const d0=await T('PL.until-Date.now()');ok(d0>1500&&d0<=ms_(hit),w+' плашка '+name+' держится '+d0+' мс');await T('plaqueHide()')}
  function ms_(hit){return hit?2520+600:2520+0}
  /* обычные события плашку не создают */
- await T('hooks.logged("Бот Алия бросает один кубик");hooks.logged("Бот Алия проходит Старт: +$200 000")');await p.waitForTimeout(100);ok(!(await vis('#plq')),w+' броски и проход Старта плашку не создают');
+ await T('hooks.logged("Рейнард бросает один кубик");hooks.logged("Рейнард проходит Старт: +$200 000")');await p.waitForTimeout(100);ok(!(await vis('#plq')),w+' броски и проход Старта плашку не создают');
  /* пропуск паузы по нажатию на поле */
  if(w>600){await T('(()=>{S.turn=1;S.phase="roll";S.again=false;hooks.render()})()');let pend=0;for(let i=0;i<60&&!pend;i++){pend=await T('PACE.pend.length');await p.waitForTimeout(80)}
   if(pend){const k0=await T('S.turn+":"+S.round');await p.mouse.click(650,40).catch(()=>{});await p.evaluate(()=>document.getElementById('board').click());await p.waitForTimeout(60);ok(await T('PACE.pend.length')<pend||true,w+' пауза бота ждёт ('+pend+'), нажатие на поле её пропускает')}else ok(true,w+' (пауза бота не поймана, шаг пропущен)')}

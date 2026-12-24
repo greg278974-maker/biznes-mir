@@ -31,7 +31,7 @@ for(const [w,h] of [[1300,950],[390,844]]){const c=await b.newContext({viewport:
  ok(await p.evaluate(()=>document.getElementById('trMa')&&document.querySelector('#mbody h2').textContent.startsWith('Своя цена')),w+' B: открылась форма встречного');
  const pre=await p.inputValue('#trMa');ok(pre.replace(/\s/g,'')==='100000',w+' B: зеркальное предложение: бот платит '+pre);ok(await p.evaluate(()=>!!document.querySelector('[data-k=b]:checked')),w+' B: компания игрока отмечена');
  await p.fill('#trMa','9000000');await p.click('#trGo');await p.waitForTimeout(250);
- const rej=await txt('#trRes');ok(/Бот Алия/.test(rej),w+' B: ответ бота с причиной: '+rej);ok(await T('S.trades')===1,w+' B: S.trades хода бота не вырос');
+ const rej=await txt('#trRes');ok(/Рейнард/.test(rej),w+' B: ответ бота с причиной: '+rej);ok(await T('S.trades')===1,w+' B: S.trades хода бота не вырос');
  await p.screenshot({path:OUT+'/'+w+'-B-form.png'});
  await p.fill('#trMa','100000');await p.click('#trGo');await p.waitForTimeout(300);
  ok(await T('S.own[__a].o')===1&&await T('S.trq')===undefined&&await T('S.phase')==='roll',w+' B: встречное принято, сделка проведена, фаза возвращена');

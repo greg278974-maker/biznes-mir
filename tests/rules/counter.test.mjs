@@ -11,7 +11,7 @@ import {newPlayer} from '../../src/rules/start.js';
 import {value,money} from '../../src/rules/math.js';
 let n=0;const t=(name,f)=>{f();n++;console.log('ОК',name)};
 const grp=OWN.filter(i=>cells[i].g==='g1'),[a,b,c]=[grp[0],grp[1],grp[2]];
-const mk=(botOwnsRest,cash=1500)=>{const ps=[newPlayer(0,'Игрок',false,'#fff'),newPlayer(1,'Бот Арман',true,'#000')];ps[1].cash=cash;ps[0].cash=500;
+const mk=(botOwnsRest,cash=1500)=>{const ps=[newPlayer(0,'Игрок',false,'#fff'),newPlayer(1,'Бенедикт',true,'#000')];ps[1].cash=cash;ps[0].cash=500;
  const price={},ipo={},prev={};OWN.forEach(i=>{ipo[i]=price[i]=prev[i]=cells[i].cost/10});
  set({ps,turn:1,round:2,price,ipo,prev,own:{},log:[],msg:'',phase:'offer',again:false,dbl:0,offer:a,built:{},trades:0,an:null});R.hooks.render=()=>{};R.hooks.net.on=false;
  S.own[a]={o:0,br:0};if(botOwnsRest)grp.slice(1).forEach(i=>{S.own[i]={o:1,br:0}});S.tk=money(value(a)*1.5)};
@@ -25,7 +25,7 @@ t('A: цена зажимается в диапазон (ниже предлож
 t('A: по сети и против человека не работает',()=>{mk(false);R.hooks.net.on=true;assert.equal(counterTake(S.tk).ok,false);R.hooks.net.on=false;S.ps[1].bot=false;assert.equal(counterTake(S.tk).ok,false)});
 const mkT=()=>{mk(true,3000);S.phase0='roll';S.phase='offer';S.ps[0].cash=500;S.own[a]={o:0,br:0};S.trades=1;S.trq={from:1,to:0,bot:true,T:{a:[a],b:[],ma:0,mb:100}}};
 t('B: встречное принимается, сделка проведена, лимит сделок хода бота не растёт, фаза возвращена',()=>{mkT();const r=counterTrade({a:[],b:[a],ma:value(a),mb:0});assert.equal(r.ok,true);assert.equal(S.own[a].o,1);assert.equal(S.trades,1);assert.equal(S.trq,undefined);assert.equal(S.phase,'roll');assert.equal(S.ps[0].cash,500+value(a))});
-t('B: слишком дорого: отказ с причиной или «добавите ещё», окно остаётся, S.trades не меняется',()=>{mkT();const r=counterTrade({a:[],b:[a],ma:value(a)*3,mb:0});assert.equal(r.ok,false);assert.match(r.msg,/Бот Арман/);assert.equal(S.own[a].o,0);assert.ok(S.trq);assert.equal(S.trades,1);assert.equal(r.left,COUNTER_TRADE_TRIES-1)});
+t('B: слишком дорого: отказ с причиной или «добавите ещё», окно остаётся, S.trades не меняется',()=>{mkT();const r=counterTrade({a:[],b:[a],ma:value(a)*3,mb:0});assert.equal(r.ok,false);assert.match(r.msg,/Бенедикт/);assert.equal(S.own[a].o,0);assert.ok(S.trq);assert.equal(S.trades,1);assert.equal(r.left,COUNTER_TRADE_TRIES-1)});
 t('B: лимит 3 встречных на одно предложение',()=>{mkT();for(let k=0;k<COUNTER_TRADE_TRIES;k++)assert.equal(counterTrade({a:[],b:[a],ma:value(a)*3,mb:0}).ok,false);const r=counterTrade({a:[],b:[a],ma:value(a),mb:0});assert.equal(r.over,true);assert.equal(S.own[a].o,0)});
 t('B: по сети и без предложения бота встречные недоступны',()=>{mkT();R.hooks.net.on=true;assert.equal(counterTrade({a:[],b:[a],ma:10,mb:0}).ok,false);R.hooks.net.on=false;delete S.trq.bot;assert.equal(counterTrade({a:[],b:[a],ma:10,mb:0}).ok,false)});
 t('текст строки сделок: «Предложений в этот ход: N из 2»',()=>{mk(false);S.trades=0;assert.equal(tradeNote(),'Предложений в этот ход: 2 из 2');S.trades=2;assert.equal(tradeNote(),'Предложений в этот ход: 0 из 2')});

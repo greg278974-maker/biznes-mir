@@ -2,7 +2,7 @@
 import {titleBar} from './titlebar.js';
 import {S} from '../state/store.js';
 import {hooks} from '../rules/hooks.js';
-import {CAT,PC,FIG_W,FACES,HEROES,THEMES,TITLES,TOKEN_H} from '../data/game.js';
+import {BOT_NAMES,CAT,PC,FIG_W,FACES,HEROES,THEMES,TITLES,TOKEN_H} from '../data/game.js';
 import {animLoad,animSave,autoLoad,autoSave,cosLoad,cosSave as cosSaveS,themeSave} from '../state/settings.js';
 import {fameOf} from '../state/fame.js';
 import {$,esc} from './dom.js';
@@ -17,6 +17,12 @@ export const avatarNo=q=>isFace(q.avatar)?q.avatar:q.id%FACES.length+1;
 /* свободные аватары раздаются без Math.random, чтобы не сдвигать случайности самой игры */
 export function giveAvatars(ps,wish){const used=[];for(const p of ps){const w=wish[p.id];if(isFace(w)&&!used.includes(w)){p.avatar=w;used.push(w)}else delete p.avatar}
  for(const p of ps)if(!p.avatar){const f=FACES.filter(n=>!used.includes(n)),a=new Uint32Array(1);crypto.getRandomValues(a);p.avatar=f[a[0]%f.length];used.push(p.avatar)}}
+/* боты носят имена героев: по имени находим портрет; свободный герой - не занятый людьми за столом и другими именами */
+export const heroNo=n=>HEROES.findIndex(h=>h[0]===n)+1;
+export const freeHero=taken=>{const men=[0,1,2,3].filter(k=>$('ty'+k).value==='h').map(k=>COS.faces[k]);return BOT_NAMES.find(n=>!taken.includes(n)&&!men.includes(heroNo(n)))};
+/* бот не повторяет героя человека и другого бота: занятое имя героя меняем на свободное, имена, вписанные руками, не трогаем */
+function botSlots(){const nm=[0,1,2,3].map(k=>$('nm'+k)),men=[0,1,2,3].filter(k=>$('ty'+k).value==='h').map(k=>COS.faces[k]);
+ for(let k=0;k<4;k++){if($('ty'+k).value!=='b')continue;const v=nm[k].value.trim(),rest=nm.filter((e,j)=>j!==k&&$('ty'+j).value!=='x').map(e=>e.value.trim());if(heroNo(v)&&(men.includes(heroNo(v))||rest.slice(0,k).includes(v)))nm[k].value=freeHero(rest)}}
 export const facePic=n=>sprite('avatars','a'+n,512,512).replace('<img','<img class="face"');
 /* что стоит на поле: фигурка выбранного героя; не загрузилась - прежняя фишка */
 export function piece(q){const n=avatarNo(q),key='figures/g'+n;if(!BAD[key])return{html:sprite('figures','g'+n,FIG_W[n-1],512),ratio:512/FIG_W[n-1]};
@@ -47,9 +53,9 @@ export function giveTokens(ps,wish){const used=[];for(const p of ps){const w=wis
 export function pickToken(now,taken,done){let tab=now[0];const box=$('pickov');
  const draw=()=>{box.innerHTML='<div class="dlg" role="dialog"><h2>Ваша фишка</h2><div class="tabs">'+[['t','Предметы'],['p','Персонажи']].map(([k,n])=>'<button type="button" class="'+(k===tab?'gold':'alt')+'" data-kind="'+k+'">'+n+'</button>').join('')+'</div><div class="pgrid">'+CAT.filter(c=>c.type==='token'&&c.id[0]===tab).map(c=>'<button type="button" class="alt'+(c.id===now?' on':'')+'" data-skin="'+c.id+'"'+(taken.includes(c.id)?' disabled':'')+'>'+tokPic(c.id,'#e2c27a')+c.name+'</button>').join('')+'</div><button type="button" class="alt" data-x="1">Закрыть</button></div>'};
  box.onclick=e=>{const b=e.target.closest('button');if(!b&&e.target!==box)return;if(b&&b.dataset.kind){tab=b.dataset.kind;return draw()}box.hidden=true;if(b&&b.dataset.skin)done(b.dataset.skin)};draw();box.hidden=false}
-export function drawSlots(){for(let k=0;k<4;k++){const b=$('tk'+k);if(!b)return;const man=$('ty'+k).value==='h';
-  {const el=$('tt'+k),f=fameOf($('nm'+k).value.trim()||'Игрок '+(k+1)),x=titleBar(f.total);el.innerHTML=man?TITLES[x.n][1]+' · '+x.to+x.bar:''}$('nm'+k).placeholder=$('ty'+k).value==='b'?'Бот Роза':$('ty'+k).value==='x'?'Свободно':'Игрок '+(k+1);
-  const face=COS.faces[k];b.disabled=!man;{/* без перерисовки под курсором: иначе нажатие сразу после ввода имени теряется */const pic=man?facePic(face):'бот';if(b._h!==pic){b._h=pic;b.innerHTML=pic}}b.setAttribute('aria-label','Герой: '+(man?HEROES[face-1][0]:'случайный'))}document.dispatchEvent(new Event('bm-slots'))}
+export function drawSlots(){if($('nm3')&&$('ty3'))botSlots();for(let k=0;k<4;k++){const b=$('tk'+k);if(!b)return;const man=$('ty'+k).value==='h';
+  {const el=$('tt'+k),f=fameOf($('nm'+k).value.trim()||'Игрок '+(k+1)),x=titleBar(f.total);el.innerHTML=man?TITLES[x.n][1]+' · '+x.to+x.bar:''}$('nm'+k).placeholder=$('ty'+k).value==='b'?freeHero([0,1,2,3].filter(j=>j!==k).map(j=>$('nm'+j).value.trim())):$('ty'+k).value==='x'?'Свободно':'Игрок '+(k+1);
+  const bot=$('ty'+k).value==='b',face=man?COS.faces[k]:bot?heroNo($('nm'+k).value.trim()||$('nm'+k).placeholder):0;b.disabled=!man;b.classList.toggle('fb',!man&&!!face);{/* без перерисовки под курсором: иначе нажатие сразу после ввода имени теряется */const pic=face?facePic(face):bot?'бот':'';if(b._h!==pic){b._h=pic;b.innerHTML=pic}}b.setAttribute('aria-label','Герой: '+(face?HEROES[face-1][0]:'случайный'))}document.dispatchEvent(new Event('bm-slots'))}
 /* ===== настройки анимаций: f полная, s короткая, o выкл ===== */
 export const OPT={move:'s',dice:'s',build:'s'};animLoad(OPT);
 export const autoOn=autoLoad;

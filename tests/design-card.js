@@ -33,7 +33,7 @@ const look=p=>p.evaluate(()=>{const e=document.getElementById('ccard'),R=x=>x.ge
    for(const[n,v]of Object.entries(r.fixed)){if(!v)continue;const key=n==='roll'?'roll'+(await T(p,'S.phase')):n;if(!seen[key])seen[key]=v;else if(seen[key]!==v&&!(n==='card'&&view==='field'&&false))(bad[k]=bad[k]||{})[n]=[seen[key],v]}
    const t=r.text;
    if(k==='свободная')ok(/Свободна/.test(t)&&/цена покупки \$/.test(t)&&r.rows===6&&!r.on.length&&/Дом/.test(t)&&/Залог/.test(t),name+' свободная: «Свободна», цена, шесть ступеней, дом и залог',t);
-   if(k==='чужая')ok(/Бот Алия/.test(t)&&/из 3 компаний/.test(t)&&r.on[0].startsWith('Без домов'),name+' чужая: владелец, прогресс отрасли, ступень подсвечена',[r.on,t]);
+   if(k==='чужая')ok(/Рейнард/.test(t)&&/из 3 компаний/.test(t)&&r.on[0].startsWith('Без домов'),name+' чужая: владелец, прогресс отрасли, ступень подсвечена',[r.on,t]);
    if(k==='своя с домами')ok(r.on[0]==='2 дома'&&r.on[1]===await T(p,'fmt(rentOf(3,0))')&&/2 из 2/.test(t)&&/вся отрасль, ×2/.test(t),name+' своя с домами: подсвечено «2 дома» '+r.on[1]+', равно списанию',[r.on,t]);
    if(k==='заложенная')ok(/в залоге/.test(t),name+' заложенная: пометка «в залоге»',t);
    if(k==='сервис')ok(r.rows===4&&r.on[0]==='2 компании'&&r.on[1]===await T(p,'fmt(rentOf(5,0))')&&/У владельца 2 из 4/.test(t),name+' сервис: 4 ступени, подсвечено 2 компании '+r.on[1],[r.on,t]);
