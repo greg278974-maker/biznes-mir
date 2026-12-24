@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dealtown: экономическая игра со зверями-торговцами</title>
+<meta name="description" content="Браузерная экономическая настолка в духе викторианского клуба торговцев. Бесплатно, без регистрации, с друзьями или ботами.">
+<link rel="icon" type="image/png" href="img/dealtown/icon.png">
+<link rel="apple-touch-icon" href="img/dealtown/icon.png">
+<meta name="theme-color" content="#1c1008">
+<!-- превью ссылки в мессенджерах -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Dealtown">
+<meta property="og:title" content="Dealtown: экономическая игра со зверями-торговцами">
+<meta property="og:description" content="Покупай. Торгуйся. Правь городом. Бесплатно, без регистрации, с друзьями или ботами.">
+<meta property="og:url" content="https://greg278974-maker.github.io/biznes-mir/dealtown/">
+<meta property="og:image" content="https://greg278974-maker.github.io/biznes-mir/dealtown/img/dealtown/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Great Vibes";font-weight:400;font-display:swap;src:url(fonts/great-vibes-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Great Vibes";font-weight:400;font-display:swap;src:url(fonts/great-vibes-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(fonts/literata-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Literata;font-weight:700;font-display:swap;src:url(fonts/literata-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"EB Garamond";font-weight:400 800;font-display:swap;src:url(fonts/eb-garamond-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--walnut:#3a2414;--walnut2:#4a2e1a;--brass:#c9a45c;--brass-l:#e8c77a;--brass-d:#8a6a2e;--emerald:#0f4a33;--emerald-d:#0b3324;--dark:#1c1008;--ivory:#f4ead2;--ivory-d:#e6dac0;--ink:#2a1f15;--disp:Literata,Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden}
+body{margin:0;background:#1c1008;color:var(--ivory);font:500 20px/1.42 "EB Garamond",Georgia,serif;font-variant-numeric:lining-nums;text-align:center;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h2,h3,p,figcaption{text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+@media(min-width:1600px){.wrap{max-width:1280px}}
+
+/* тонкая полоса: появляется, когда первый экран прокручен; на телефоне её заменяет кнопка внизу */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:5px max(4vw,16px);background:#24160bf5;border-bottom:1px solid var(--brass-d);box-shadow:0 4px 14px #0008;transition:transform .25s,visibility .25s}
+.top.off{transform:translateY(-110%);visibility:hidden}
+.top>a:first-child img{height:34px;width:auto}
+.top .gbtn.sm img{width:100px}
+
+/* кнопки */
+.gbtn{display:inline-block;vertical-align:top;line-height:0;text-decoration:none;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
+.gbtn img{width:240px;height:auto;filter:drop-shadow(0 6px 8px #000a)}
+.gbtn.sm img{width:128px}
+.gbtn .dn{display:none}
+.gbtn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.gbtn:active{transform:none;filter:brightness(.94)}.gbtn:active .up{display:none}.gbtn:active .dn{display:block}
+.gbtn:focus-visible{outline:3px solid var(--brass-l);outline-offset:4px;border-radius:12px}
+
+/* главный экран: на компьютере комната во всю ширину, логотип и кнопка лежат поверх неё */
+.scene{position:relative;display:flex;flex-direction:column;align-items:center;height:clamp(46vw,100vh,60vw);padding-top:10px;background:#1c1008;overflow:hidden}
+.scene .lg{position:relative;z-index:2;width:clamp(150px,12vw,300px);height:auto;filter:drop-shadow(0 6px 14px #000c)}
+.slogan{position:relative;z-index:2;margin:0;font:400 clamp(30px,3.5vw,92px)/1.25 "Great Vibes",cursive;white-space:nowrap;text-align:center;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 10px #000a)}
+/* отступы у слов нужны, чтобы золотая заливка не срезала росчерки букв */
+.slogan span{display:inline-block;padding:0 .18em;margin:0 -.06em;color:var(--brass-l);background:linear-gradient(180deg,#fff0c0 15%,#f0cf80 55%,#cfa04c 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.frame{position:absolute;inset:0}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1c1008cc 0,#1c100800 24%,#1c100800 66%,#1c1008e6 100%)}
+/* pointer-events: чтобы браузер не показывал поверх картинки свои кнопки */
+.frame img{width:100%;height:100%;object-fit:cover;object-position:center top;pointer-events:none}
+.cta{position:relative;z-index:3;margin-top:auto;padding:0 16px 20px}
+@media(min-width:801px){.cta .gbtn img{width:clamp(190px,13vw,330px)}}
+.free{margin:10px 0 0;font-weight:600;font-size:21px;color:var(--ivory);text-shadow:0 1px 3px #000,0 0 12px #000}
+
+/* секции и подложки */
+.sec{padding:clamp(44px,6vw,84px) 0}
+.sec h2{font:700 clamp(30px,4.2vw,52px)/1.1 var(--disp);color:var(--brass-l);margin:0 0 14px;text-shadow:0 2px 0 #000a}
+.sub{max-width:760px;margin:0 auto 32px;font-size:22px;line-height:1.35;color:var(--ivory)}
+.felt{background:radial-gradient(ellipse at 50% 30%,#125239,var(--emerald-d) 75%);border-top:3px solid var(--brass-d);border-bottom:3px solid var(--brass-d);box-shadow:inset 0 0 60px #0007}
+.wood{background:linear-gradient(#24140a,#2f1c0f 50%,#1c1008);border-top:2px solid var(--brass-d)}
+.panel{background:linear-gradient(var(--walnut2),var(--walnut));border:2px solid var(--brass-d);border-radius:10px;box-shadow:inset 0 0 0 4px #2a1a0e,inset 0 0 0 5px var(--brass-d),0 18px 40px #000a}
+
+/* как играть */
+/* поле в центре, шаги 1 и 2 слева, 3 и 4 справа; все четыре блока одного размера */
+.how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:clamp(18px,2vw,28px) clamp(22px,2.4vw,36px)}
+.boardpic{position:relative;border:2px solid #b8893a;border-radius:4px;box-shadow:0 0 0 6px #1b110b,0 0 0 8px var(--brass-d),0 24px 50px #000b;margin:8px;grid-column:2;grid-row:1/3;align-self:center}
+.boardpic .dice{position:absolute;left:31%;top:31%;width:15%;transform:translate(-50%,-50%);filter:sepia(.45) brightness(.96) drop-shadow(0 6px 6px #000a)}
+.boardpic img{width:100%;height:auto}
+.steps{display:contents;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(20px,calc(4.6vw - 33px),42px) 18px 20px;text-align:center}
+.steps li:nth-child(1){grid-area:1/1}.steps li:nth-child(2){grid-area:2/1}.steps li:nth-child(3){grid-area:1/3}.steps li:nth-child(4){grid-area:2/3}
+.steps li::before{content:counter(s);width:54px;height:54px;margin-bottom:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 28px/1 var(--disp);color:var(--ink);background:linear-gradient(#f0d894,#c9a45c 55%,#a88436);box-shadow:inset 0 1px 0 #fff6c8aa,0 2px 4px #0009}
+.steps h3{font:700 clamp(22px,1.8vw,28px)/1.15 var(--disp);color:var(--brass-l);margin:0 0 8px}
+.steps p{margin:0;font-size:19.5px;line-height:1.3;color:var(--ivory-d)}
+
+/* метки на поле, номера совпадают с шагами */
+.pin{position:absolute;transform:translate(-50%,-50%);width:clamp(26px,3.4vw,40px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 clamp(15px,1.9vw,22px)/1 var(--disp);color:var(--ink);background:linear-gradient(#f0d894,#c9a45c 55%,#a88436);box-shadow:0 0 0 3px #1b110b,0 4px 10px #000c}
+
+/* как растёт аренда */
+.grow{margin-top:clamp(48px,6vw,80px)}
+.grow h3{font:700 clamp(26px,3vw,38px)/1.15 var(--disp);color:var(--brass-l);margin:0 0 10px}
+.stairs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px}
+.stairs li{position:relative;padding:0 16px 22px;color:var(--ink);background:linear-gradient(#f8f0dc,#e9dcbd);border:2px solid var(--brass-d);border-top:16px solid #24996a;border-radius:10px;box-shadow:inset 0 0 0 5px #f8f0dc,inset 0 0 0 6px #b8944e,0 18px 34px #0009}
+.stairs li+li::before{content:"";position:absolute;left:-44px;top:50%;width:30px;height:34px;margin-top:-17px;background:var(--brass-l);clip-path:polygon(0 32%,48% 32%,48% 0,100% 50%,48% 100%,48% 68%,0 68%)}
+.stairs .im{height:190px;display:flex;align-items:flex-end;justify-content:center;padding-top:22px}
+.stairs img{max-height:100%;width:auto;filter:drop-shadow(0 6px 6px #0005)}
+.stairs .shop{max-height:75%}
+.stairs b{display:block;margin-top:14px;font:700 23px/1.15 var(--disp)}
+.stairs span{display:block;margin-top:8px;font-size:18px;line-height:1.3;color:#5a4730}
+.stairs strong{display:block;font:700 clamp(26px,3vw,36px)/1.1 var(--disp);color:#0f4a33;white-space:nowrap}
+.grow .note{max-width:640px;margin:26px auto 0}
+
+/* цитата */
+.quote{background:linear-gradient(#24140a,#1a0e07);border-bottom:2px solid var(--brass-d);padding:34px 20px}
+.quote p{max-width:860px;margin:0 auto;font:700 clamp(20px,2.4vw,30px)/1.3 var(--disp)}
+
+/* клуб */
+#club{background:radial-gradient(ellipse 80% 70% at 50% 40%,#2f1c0f,#1c1008 85%)}
+.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cast figure{margin:0;padding:18px 14px 22px}
+.cast .ph{height:320px;display:flex;align-items:flex-end;justify-content:center}
+.cast .ph img{max-height:100%;width:auto;filter:drop-shadow(0 8px 10px #000a)}
+.cast .nm{height:44px;width:auto;margin:12px auto 8px;filter:drop-shadow(0 2px 3px #000b)}
+.cast figcaption{font-size:19.5px;line-height:1.3;color:var(--ivory-d)}
+.cast figcaption b{display:block;font-size:20.5px;color:var(--ivory)}
+
+/* лиги */
+.lg6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 28px;max-width:1160px;margin:0 auto}
+.lg6 img{width:min(100%,360px);height:auto;aspect-ratio:551/584;object-fit:cover;object-position:bottom;margin:0 auto;filter:drop-shadow(0 6px 8px #000a)}
+/* корона есть только у Магната: в рядах без неё срезаем пустой верх картинки */
+.lg6 div:nth-child(-n+3) img{aspect-ratio:551/504}
+/* звание написано на ленте герба, отдельная строка видна только на телефоне */
+@media(min-width:801px){.lg6 b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lg6 div span{margin-top:10px;font-size:22px;color:var(--ivory)}}
+.lg6 b{display:block;font:700 26px/1.1 var(--disp);color:var(--brass-l);margin:6px 0 4px}
+.lg6 span{display:block;font-size:19.5px;line-height:1.25;color:var(--ivory-d);text-wrap:balance}
+
+/* финал */
+.end{padding:clamp(56px,8vw,100px) 16px;background:radial-gradient(ellipse 60% 90% at 50% 40%,#3a2414,#1c1008 80%)}
+.end .gbtn img{width:min(620px,88vw)}
+footer{padding:26px 16px 30px;color:#b9a98a;font-size:17px;background:var(--dark);border-top:2px solid var(--brass-d)}
+.sticky{display:none}
+
+@media(max-width:1020px){
+.how{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr 1fr;gap:14px;max-width:640px;margin:0 auto}
+.boardpic{grid-column:1/3;grid-row:1;margin-bottom:18px}
+.steps li{padding:18px 14px}
+.steps li:nth-child(1){grid-area:2/1}.steps li:nth-child(2){grid-area:2/2}.steps li:nth-child(3){grid-area:3/1}.steps li:nth-child(4){grid-area:3/2}
+}
+@media(max-width:800px){
+.top{display:none}
+.scene{height:auto;padding-top:14px}
+.scene .lg{width:200px}
+.slogan{font-size:clamp(38px,12vw,60px);line-height:1.12;margin:6px 0 2px}
+.slogan span{display:block;margin:0}
+.frame{position:static;width:100%;margin-top:-6px}.frame::after{display:none}
+.frame img{height:auto;aspect-ratio:690/540}
+.cta{margin-top:-12px;padding-bottom:28px}
+.free{font-size:20px;line-height:1.3;max-width:320px;margin-left:auto;margin-right:auto}
+.sub{font-size:20.5px}
+.steps li::before{width:44px;height:44px;margin-bottom:10px;font-size:23px}.steps h3{font-size:20px}.steps p{font-size:18.5px;line-height:1.25}
+.stairs{grid-template-columns:minmax(0,1fr);gap:34px;max-width:420px;margin:0 auto}
+.stairs li{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:14px;align-content:center;text-align:left;padding:14px 16px 16px;border-top-width:12px}
+.stairs .im{grid-row:1/4;height:104px;padding:0;align-items:center}
+.stairs b{margin:0;font-size:21px}.stairs span{margin-top:4px;font-size:17px}
+.stairs li+li::before{left:50%;top:-41px;margin:0 0 0 -15px;width:30px;height:26px;clip-path:polygon(32% 0,68% 0,68% 48%,100% 48%,50% 100%,0 48%,32% 48%)}
+.cast{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cast figure{padding:12px 10px 16px}.cast .ph{height:200px}.cast .nm{height:32px}.cast figcaption{font-size:17.5px}.cast figcaption b{font-size:min(17px,4.3vw);white-space:nowrap;margin:0 -8px}
+.lg6{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px}
+.lg6 div:nth-child(4) img{aspect-ratio:551/504}.lg6 b{font-size:min(21px,5.4vw)}.lg6 span{font-size:17.5px}
+.sticky{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#1c1008f2;border-top:2px solid var(--brass-d);transition:transform .25s,visibility .25s}
+.sticky.off{transform:translateY(100%);visibility:hidden}
+.sticky .gbtn img{width:170px}
+footer{padding-bottom:110px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="top off" id="top"><a href="#" aria-label="Dealtown, наверх"><img src="img/dealtown/logo-brass.webp" alt="Dealtown" width="160" height="44"></a><a class="gbtn sm" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть"><img src="img/dealtown/btn-small.webp" alt="Играть"></a></header>
+<main>
+<section class="scene">
+<img class="lg" src="img/dealtown/logo-victorian.webp" alt="Dealtown">
+<h1 class="slogan"><span>Покупай.</span> <span>Торгуйся.</span> <span>Правь городом.</span></h1>
+<picture class="frame"><source media="(max-width:800px)" srcset="img/dealtown/hero-table-m.webp"><img src="img/dealtown/hero-room.webp" alt="Звери-торговцы играют за столом в Dealtown" fetchpriority="high"></picture>
+<div class="cta" id="cta"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть бесплатно"><img class="up" src="img/dealtown/btn-main-w.webp" alt="Играть бесплатно"><img class="dn" src="img/dealtown/btn-main-w-down.webp" alt="" aria-hidden="true"></a><p class="free">Без регистрации, с&nbsp;друзьями или ботами</p></div>
+</section>
+
+<section class="sec felt" id="how"><div class="wrap"><h2>Как играть</h2><p class="sub">Найди номер на поле и посмотри, что там происходит.</p>
+<div class="how"><div class="boardpic"><img src="img/dealtown/board-top-v2.webp" alt="Игровое поле Dealtown: 48 клеток вокруг изумрудного сукна" loading="lazy"><img class="dice" src="img/dealtown/dice-pair.webp" alt="" loading="lazy"><i class="pin" style="left:22.5%;top:24%" aria-hidden="true">1</i><i class="pin" style="left:20.5%;top:68.4%" aria-hidden="true">2</i><i class="pin" style="left:74.6%;top:20.5%" aria-hidden="true">3</i><i class="pin" style="left:79.5%;top:56%" aria-hidden="true">4</i></div>
+<ol class="steps">
+<li class="panel"><h3>Брось кубики</h3><p>Сколько выпало, столько клеток пройдёшь. За каждый круг банк платит $200 000.</p></li>
+<li class="panel"><h3>Купи компанию</h3><p>Клетка с цветной полосой свободна? Купи её, и соперники будут платить аренду.</p></li>
+<li class="panel"><h3>Собери цвет</h3><p>Скупи все компании одного цвета. Аренда удвоится, и на них можно строить.</p></li>
+<li class="panel"><h3>Лови случай</h3><p>Клетки со свитком и сундуком меняют планы: премия, штраф или новость с биржи.</p></li>
+</ol></div>
+<div class="grow"><h3>Чем больше построишь, тем больше тебе платят</h3><p class="sub">Белкин Торговый Дом стоит&nbsp;$300&nbsp;000. Вот&nbsp;сколько&nbsp;платит соперник, который на него встал.</p>
+<ol class="stairs">
+<li><div class="im"><img class="shop" src="img/dealtown/company-shop.webp" alt="" loading="lazy"></div><b>Купил</b><span>Аренда</span><strong>$21 000</strong></li>
+<li><div class="im"><img src="img/dealtown/house2-small.webp" alt="" loading="lazy"></div><b>Построил дом</b><span>Аренда</span><strong>$105 000</strong></li>
+<li><div class="im"><img src="img/dealtown/hotel2-small.webp" alt="" loading="lazy"></div><b>Построил отель</b><span>Аренда</span><strong>$924 000</strong></li>
+</ol><p class="note">Отель ставится после четырёх домов.</p></div>
+</div></section>
+
+<section class="quote"><p>Классическая монополия съедает вечер и дружбу. Здесь быстрая партия идёт от двенадцати минут, а друзей зовёшь одной ссылкой.</p></section>
+
+<section class="sec" id="club"><div class="wrap"><h2>Клуб торговцев Dealtown</h2><p class="sub">Выбери того, кто похож на тебя. Герой меняет только внешний вид, шансы у всех равные.</p>
+<div class="cast">
+<figure class="panel"><div class="ph"><img src="img/dealtown/rollo.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-rollo-gold.webp" alt="Ролло" loading="lazy"><figcaption><b>Енот-мэр</b>Всегда знает цену.</figcaption></figure>
+<figure class="panel"><div class="ph"><img src="img/dealtown/fox.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-reynard-gold.webp" alt="Рейнард" loading="lazy"><figcaption><b>Лис-аукционист</b>Торгуется до последней монеты.</figcaption></figure>
+<figure class="panel"><div class="ph"><img src="img/dealtown/beaver.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-benedict-gold.webp" alt="Бенедикт" loading="lazy"><figcaption><b>Бобёр-банкир</b>Считает каждую копейку.</figcaption></figure>
+<figure class="panel"><div class="ph"><img src="img/dealtown/raven.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-edgar-gold.webp" alt="Эдгар" loading="lazy"><figcaption><b>Ворон-инвестор</b>Видит выгоду издалека.</figcaption></figure>
+<figure class="panel"><div class="ph"><img src="img/dealtown/lamb.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-lambert-gold.webp" alt="Ламберт" loading="lazy"><figcaption><b>Ягнёнок-лавочник</b>С виду милый, продаёт дорого.</figcaption></figure>
+<figure class="panel"><div class="ph"><img src="img/dealtown/hamster.webp" alt="" loading="lazy"></div><img class="nm" src="img/dealtown/ln-humphrey-gold.webp" alt="Хамфри" loading="lazy"><figcaption><b>Хомяк-кладовщик</b>Запасает на чёрный день.</figcaption></figure>
+</div></div></section>
+
+<section class="sec wood" id="league"><div class="wrap"><h2>Репутация в Dealtown</h2><p class="sub">Копи капитал в партиях с живыми соперниками и расти в звании. Каждое новое меняет рамку поля и эмблему у твоего имени.</p>
+<div class="lg6">
+<div><img src="img/dealtown/league-1.webp?v=4" alt="" loading="lazy"><b>Ученик</b><span>Первые партии</span></div>
+<div><img src="img/dealtown/league-2.webp?v=4" alt="" loading="lazy"><b>Приказчик</b><span>Знает цену каждой клетки</span></div>
+<div><img src="img/dealtown/league-3.webp?v=4" alt="" loading="lazy"><b>Торговец</b><span>Держит свою улицу</span></div>
+<div><img src="img/dealtown/league-4.webp?v=4" alt="" loading="lazy"><b>Купец</b><span>Скупает целые кварталы</span></div>
+<div><img src="img/dealtown/league-5.webp?v=4" alt="" loading="lazy"><b>Старшина</b><span>Слово в совете гильдии</span></div>
+<div><img src="img/dealtown/league-6.webp?v=4" alt="" loading="lazy"><b>Магнат</b><span>Хозяин Dealtown</span></div>
+</div></div></section>
+
+<section class="end"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Твой ход. Играть бесплатно"><img src="img/dealtown/btn-turn.webp" alt="Твой ход. Играть бесплатно" width="1584" height="686" loading="lazy"></a></section>
+</main>
+<div class="sticky off" id="sticky"><a class="gbtn" href="https://greg278974-maker.github.io/biznes-mir/" aria-label="Играть бесплатно"><img class="up" src="img/dealtown/btn-main-w.webp" alt="Играть бесплатно"><img class="dn" src="img/dealtown/btn-main-w-down.webp" alt="" aria-hidden="true"></a></div>
+<footer>Dealtown. Все компании и герои в игре вымышленные.</footer>
+<script>
+/* полоса сверху на компьютере и закреплённая кнопка на телефоне: видна, только когда на экране нет большой кнопки */
+function hideNear(s,els){var seen=new Set();
+if(!('IntersectionObserver' in window)){s.classList.remove('off');return}
+var o=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?seen.add(e.target):seen.delete(e.target)});s.classList.toggle('off',seen.size>0)});
+els.forEach(function(e){o.observe(e)})}
+var last=document.querySelector('.end .gbtn');
+hideNear(document.getElementById('top'),[document.querySelector('.scene'),last]);
+hideNear(document.getElementById('sticky'),[document.getElementById('cta'),last]);
+</script>
+</body></html>
